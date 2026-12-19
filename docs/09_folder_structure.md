@@ -1,72 +1,63 @@
-# Project Folder Structure - Zibonbaba.com
+# Zibonbaba.com — Project Folder Structure
 
-This document describes the directories and file patterns inside the Zibonbaba monorepo workspace.
+This document describes the organized monorepo structure of **Zibonbaba.com**.
 
-## 1. Directory Tree Overview
-
+```text
+zibonbaba.com/
+├── README.md                       # Repository overview & quick start
+├── package.json                    # Root workspace scripts
+├── docker-compose.yml              # Local container orchestration
+├── .env.example                    # Environment variable template (no secrets)
+├── .gitignore                      # Git ignore rules
+├── frontend/                       # Primary Next.js App Router + Prisma + API application (Vercel Root)
+│   ├── prisma/
+│   │   ├── schema.prisma           # 70 PostgreSQL models (Supabase)
+│   │   └── migrations/             # Versioned SQL migrations
+│   ├── public/                     # Static brand assets, icons, PWA manifest
+│   ├── scripts/
+│   │   ├── tests/                  # 10 active automated verification suites (*.mjs)
+│   │   └── legacy/                 # Historical one-off utility scripts (*.js)
+│   └── src/
+│       ├── app/
+│       │   ├── api/                # REST API routes (auth, admin, seller, reseller, delivery, member, products, orders, etc.)
+│       │   ├── admin/              # Admin Control Center & Enterprise Consoles (hierarchy, finance, delivery-network, identity)
+│       │   ├── seller/             # 10-tab Seller Dashboard, KYC, Staff & Auth
+│       │   ├── reseller/           # 11-tab Reseller Dashboard & Auth
+│       │   ├── delivery/           # Mobile-first Deliveryman Dashboard, Profile & Auth
+│       │   ├── staff/              # Operational Staff Dashboards (delivery manager, accountant, manager, support, warehouse)
+│       │   ├── member/             # Sales Hierarchy Member & Supervisor Dashboard
+│       │   ├── dashboard/          # Customer Dashboard (/account redirects here)
+│       │   ├── customer/auth/      # Canonical Unified Customer Login & Registration
+│       │   ├── store/[id]/         # Public Seller Storefronts
+│       │   ├── categories/         # Category & Subcategory browsing (/category/[slug])
+│       │   ├── brands/             # Official Brands directory
+│       │   ├── offers/             # Active Promotional Offers
+│       │   ├── shops/              # Verified Shops directory
+│       │   ├── product/[id]/       # Product Details & Catalog (/product)
+│       │   ├── erp/                # ERP & POS modules
+│       │   └── superadmin/         # Super Admin Governance Portal
+│       ├── components/
+│       │   ├── ui/glass.tsx        # Unified Light Mode Glassmorphism Design System primitives
+│       │   ├── admin/              # Admin Layout, TopNav, Sidebar & Modules
+│       │   ├── seller/             # Modular Seller Dashboard views
+│       │   ├── reseller/           # Modular Reseller Dashboard views
+│       │   ├── delivery/           # Modular Delivery Manager views
+│       │   └── ...                 # Shared marketplace Navbar, Footer, MobileHeader, ProductCard
+│       ├── lib/
+│       │   ├── auth.ts             # JWT & Role-Based Access Control guards
+│       │   ├── prisma.ts           # Prisma Client singleton
+│       │   ├── constants/          # Centralized roles & official Customer Care config (01834424723)
+│       │   └── services/           # Commission engine, AES-256-GCM encryption, order state machine
+│       ├── store/useStore.ts       # Client Zustand store
+│       ├── utils/roleRoutes.ts     # Role-to-dashboard route resolver
+│       └── middleware.ts           # Edge RBAC route protection
+├── backend/                        # Legacy/auxiliary backend services
+└── docs/
+    ├── 01_prd.md .. 15_enterprise_upgrade_report.md
+    ├── MASTER_ARCHITECTURE.md
+    ├── audit/                      # 20 architecture, database, security & financial audit reports
+    ├── guides/                     # Deployment & operations guides (DEPLOYMENT_GUIDE.md)
+    ├── proposals/                  # Client & team project proposals (PDF / DOCX)
+    ├── prompts/                    # Historical specification prompts
+    └── archive/                    # Legacy reference text files
 ```
-Zibonbaba.com/
-├── docs/                             # Architecture and Design manuals
-│   ├── 01_prd.md
-│   ├── 02_ui_ux_design_system.md
-│   ├── ...
-├── frontend/                         # Next.js 15 Client Project
-│   ├── src/
-│   │   ├── app/                      # Next.js App Router Page modules
-│   │   │   ├── layout.tsx            # HTML Root wrapper and body tag
-│   │   │   ├── globals.css           # Tailwind custom imports and root utilities
-│   │   │   ├── page.tsx              # E-commerce Homepage
-│   │   │   ├── product/
-│   │   │   │   ├── page.tsx          # Product listing with filters
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx      # Product detailed specifications page
-│   │   │   ├── cart/
-│   │   │   │   └── page.tsx          # Shopping cart overview
-│   │   │   ├── checkout/
-│   │   │   │   └── page.tsx          # Payment process checkouts
-│   │   │   ├── tracking/
-│   │   │   │   └── page.tsx          # Live delivery milestone page
-│   │   │   ├── dashboard/
-│   │   │   │   └── page.tsx          # Customer dashboard base
-│   │   │   ├── vendor/
-│   │   │   │   └── page.tsx          # Vendor dashboard base
-│   │   │   ├── admin/
-│   │   │   │   └── page.tsx          # Admin dashboard base
-│   │   │   └── erp/
-│   │   │       ├── page.tsx          # ERP Home
-│   │   │       └── pos/
-│   │   │           └── page.tsx      # POS Interface page
-│   │   ├── components/               # Custom UI Component Library
-│   │   │   ├── ui/                   # Modular blocks: Buttons, Inputs, Dialogs
-│   │   │   ├── navbar.tsx            # Sticky premium navbar
-│   │   │   ├── mega-menu.tsx         # Categories navigation dropdown
-│   │   │   ├── product-card.tsx      # Product thumbnail display item
-│   │   │   └── footer.tsx            # Structured customer footer
-│   │   ├── store/
-│   │   │   └── useStore.ts           # State machine (Zustand) for Cart, Wishlist, Auth
-│   │   └── types/
-│   │       └── index.ts              # Common interfaces
-│   ├── tailwind.config.ts            # Palette mappings & style setups
-│   ├── next.config.ts                # Next.js options
-│   ├── tsconfig.json                 # TypeScript rules
-│   └── package.json                  # Next dependencies
-└── backend/                          # Express.js API project
-    ├── prisma/
-    │   └── schema.prisma             # DB schemas definition
-    ├── src/
-    │   ├── server.ts                 # Main startup file
-    │   ├── controllers/              # Request handlers
-    │   ├── middlewares/              # JWT validations and RBAC checks
-    │   ├── routes/                   # Routing configuration
-    │   └── utils/                    # Password crypt, string helpers
-    ├── tsconfig.json                 # TypeScript rules
-    └── package.json                  # Node backend packages
-```
-
----
-
-## 2. File Guidelines
-
-* **Page Routing**: The Next.js client uses file-based app routing. Folders inside `src/app/` correspond to browser URLs. Dynamic routes are represented with brackets `[id]`.
-* **State Management**: `frontend/src/store/` contains Zustand slices to manage cross-component parameters like the shopping cart status, user profile details, and active POS items.
-* **Database Access**: `backend/prisma/` specifies database connections, models, and migrations, translating schemas automatically into Javascript/TypeScript clients.
