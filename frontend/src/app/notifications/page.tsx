@@ -118,7 +118,7 @@ export default function NotificationCenterPage() {
           </div>
           <h1 className="text-xl font-black text-white mb-2">Authentication Required</h1>
           <p className="text-xs text-slate-400 mb-6">Please log in to customize and view your notification center alerts.</p>
-          <Link href="/login" className="bg-[#FFC107] text-slate-950 font-black text-xs px-6 py-3 rounded-2xl block w-full">
+          <Link href="/customer/auth?mode=login&redirect=%2Fnotifications" className="bg-[#FFC107] text-slate-950 font-black text-xs px-6 py-3 rounded-2xl block w-full">
             Proceed to Login
           </Link>
         </div>

@@ -205,7 +205,7 @@ export default function MobileHeader() {
             </Link>
           ) : (
             <Link
-              href="/login"
+              href="/customer/auth?mode=login"
               className="p-1.5 hover:bg-neutral-light rounded-full text-neutral-dark active:scale-90 transition-transform ml-0.5"
               title="Sign In"
             >
@@ -314,7 +314,7 @@ export default function MobileHeader() {
                       <p className="text-[9px] text-slate-400">Sign in for member perks</p>
                     </div>
                     <Link
-                      href="/login"
+                      href="/customer/auth?mode=login"
                       onClick={() => setShowDrawerMenu(false)}
                       className="bg-amber-500 hover:bg-amber-600 text-slate-950 text-[10px] font-black px-3 py-1.5 rounded-lg shadow-sm"
                     >

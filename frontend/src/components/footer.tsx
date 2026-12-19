@@ -91,12 +91,12 @@ export default function Footer() {
           </h4>
           <ul className="flex flex-col gap-2.5 text-xs text-slate-400">
             <li>
-              <Link href="/login" className="hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
+              <Link href="/customer/auth?mode=login" className="hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
                 Customer Sign In
               </Link>
             </li>
             <li>
-              <Link href="/register" className="hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
+              <Link href="/customer/auth?mode=register" className="hover:text-amber-400 transition-colors inline-flex items-center gap-1.5">
                 Create Customer Account
               </Link>
             </li>

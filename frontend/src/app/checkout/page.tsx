@@ -170,7 +170,7 @@ export default function CheckoutPage() {
             </div>
           </div>
           <Link
-            href="/login"
+            href="/customer/auth?mode=login&redirect=%2Fcheckout"
             className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs px-4 py-2 rounded-xl transition-all whitespace-nowrap shadow-sm"
           >
             Sign In / Register

@@ -118,6 +118,7 @@ export function middleware(request: NextRequest) {
 
   // 5. CUSTOMER AUTH ROUTES (allow public access without redirect loops)
   if (
+    pathname === '/customer/auth' ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/customer/login' ||
@@ -129,7 +130,8 @@ export function middleware(request: NextRequest) {
   // 5. CUSTOMER ACCOUNT AREA PROTECTION
   if (pathname.startsWith('/account')) {
     if (!token) {
-      const loginUrl = new URL('/login', request.url);
+      const loginUrl = new URL('/customer/auth', request.url);
+      loginUrl.searchParams.set('mode', 'login');
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
     }

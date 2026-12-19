@@ -12,7 +12,7 @@ export default function CustomerPageRedirect() {
     if (isLoggedIn) {
       router.replace('/dashboard');
     } else {
-      router.replace('/login');
+      router.replace('/customer/auth?mode=login');
     }
   }, [router, isLoggedIn]);
 

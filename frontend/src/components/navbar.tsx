@@ -14,286 +14,6 @@ import { translations } from '@/utils/translations';
 import { getDashboardForRole } from '@/utils/roleRoutes';
 
 // ─────────────────────────────────────────────
-// Auth Modal Component
-// ─────────────────────────────────────────────
-function AuthModal({ onClose }: { onClose: () => void }) {
-  const { login, language } = useStore();
-  const t = translations[language];
-  const [tab, setTab] = useState<'login' | 'register'>('login');
-  const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-
-  // Login form
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-
-  // Customer Register form
-  const [regName, setRegName] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regPhone, setRegPhone] = useState('');
-
-  const router = useRouter();
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!loginEmail || !loginPassword) {
-      setError(language === 'en' ? 'Please fill in all fields.' : 'সব তথ্য পূরণ করুন।');
-      return;
-    }
-    setError('');
-    setLoading(true);
-    const ok = await login(loginEmail, loginPassword);
-    setLoading(false);
-    if (ok) {
-      let userRole = '';
-      if (typeof window !== 'undefined') {
-        const uStr = localStorage.getItem('zibonbaba_user');
-        if (uStr) {
-          try { userRole = JSON.parse(uStr).role; } catch (_) {}
-        }
-      }
-      const targetPath = getDashboardForRole(userRole || useStore.getState().role);
-      router.push(targetPath);
-      onClose();
-    } else {
-      setError(language === 'en' ? 'Invalid credentials or account is locked. Please try again.' : 'ভুল ইমেইল বা পাসওয়ার্ড। পুনরায় চেষ্টা করুন।');
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!regName || !regEmail || !regPassword) {
-      setError(language === 'en' ? 'Name, email and password are required.' : 'নাম, ইমেইল এবং পাসওয়ার্ড আবশ্যক।');
-      return;
-    }
-    if (regPassword.length < 6) {
-      setError(language === 'en' ? 'Password must be at least 6 characters.' : 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
-      return;
-    }
-    setError('');
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: regEmail,
-          password: regPassword,
-          fullName: regName,
-          phone: regPhone,
-          role: 'CUSTOMER'
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || (language === 'en' ? 'Registration failed. Try again.' : 'রেজিস্ট্রেশন ব্যর্থ হয়েছে।'));
-      } else {
-        setSuccess(language === 'en' ? 'Customer account created! Signing you in…' : 'ক্রেতা অ্যাকাউন্ট তৈরি হয়েছে! লগইন করা হচ্ছে...');
-        const loginOk = await login(regEmail, regPassword);
-        if (loginOk) {
-          let userRole = '';
-          if (typeof window !== 'undefined') {
-            const uStr = localStorage.getItem('zibonbaba_user');
-            if (uStr) {
-              try { userRole = JSON.parse(uStr).role; } catch (_) {}
-            }
-          }
-          const targetPath = getDashboardForRole(userRole || useStore.getState().role);
-          router.push(targetPath);
-        }
-        onClose();
-      }
-    } catch {
-      setError(language === 'en' ? 'Connection error. Please try again.' : 'সার্ভার সংযোগ সমস্যা। পুনরায় চেষ্টা করুন।');
-    }
-    setLoading(false);
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-      style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)' }}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up">
-        {/* Header */}
-        <div className="bg-slate-900 px-8 pt-7 pb-5">
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 text-white/60 hover:text-white transition-colors p-1 rounded-full"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-xl shadow-md">
-              Z
-            </div>
-            <div>
-              <p className="font-extrabold text-white text-lg leading-tight">
-                Zibon<span className="text-amber-500">baba</span>
-              </p>
-              <p className="text-[11px] text-amber-400 font-bold uppercase tracking-wider">
-                {language === 'en' ? 'Customer Account' : 'ক্রেতা একাউন্ট'}
-              </p>
-            </div>
-          </div>
-          {/* Tab switcher */}
-          <div className="flex gap-1 bg-white/10 rounded-xl p-1">
-            <button
-              onClick={() => { setTab('login'); setError(''); }}
-              className={`flex-1 py-2 rounded-lg text-xs font-extrabold transition-all ${tab === 'login' ? 'bg-amber-500 text-slate-950 shadow' : 'text-white/70 hover:text-white'}`}
-            >
-              {language === 'en' ? 'Customer Sign In' : 'ক্রেতা লগইন'}
-            </button>
-            <button
-              onClick={() => { setTab('register'); setError(''); }}
-              className={`flex-1 py-2 rounded-lg text-xs font-extrabold transition-all ${tab === 'register' ? 'bg-amber-500 text-slate-950 shadow' : 'text-white/70 hover:text-white'}`}
-            >
-              {language === 'en' ? 'Create Customer Account' : 'নতুন একাউন্ট খুলুন'}
-            </button>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div className="px-8 py-6">
-          {error && (
-            <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-xs font-medium mb-4">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-xs font-medium mb-4">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              {success}
-            </div>
-          )}
-
-          {tab === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.emailLabel}</label>
-                <input
-                  type="email"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="customer@example.com"
-                  className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.passwordLabel}</label>
-                <div className="relative">
-                  <input
-                    type={showPass ? 'text' : 'password'}
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                  />
-                  <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <div className="text-right mt-1.5">
-                  <Link href="/forgot-password" onClick={onClose} className="text-[11px] text-amber-600 hover:underline font-bold">
-                    {t.forgotPassword}
-                  </Link>
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm py-3 rounded-xl transition-all disabled:opacity-60 shadow-sm"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ChevronRight className="w-4 h-4" />}
-                {loading ? (language === 'en' ? 'Signing in…' : 'লগইন হচ্ছে...') : (language === 'en' ? 'Sign In as Customer' : 'ক্রেতা হিসেবে লগইন করুন')}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.fullName}</label>
-                <input
-                  type="text"
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  placeholder="John Smith"
-                  className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.emailLabel}</label>
-                <input
-                  type="email"
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.passwordLabel}</label>
-                <div className="relative">
-                  <input
-                    type={showPass ? 'text' : 'password'}
-                    value={regPassword}
-                    onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder={language === 'en' ? 'Min 6 characters' : 'কমপক্ষে ৬ অক্ষরের'}
-                    className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                  />
-                  <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">{t.phone} ({language === 'en' ? 'optional' : 'ঐচ্ছিক'})</label>
-                <input
-                  type="tel"
-                  value={regPhone}
-                  onChange={(e) => setRegPhone(e.target.value)}
-                  placeholder="+880 1700 000000"
-                  className="w-full border-2 border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-amber-500 transition-colors placeholder:text-slate-400 font-medium"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-sm py-3 rounded-xl transition-all disabled:opacity-60 shadow-sm mt-1"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-                {loading ? (language === 'en' ? 'Creating account…' : 'অ্যাকাউন্ট তৈরি হচ্ছে…') : (language === 'en' ? 'Create Customer Account' : 'ক্রেতা একাউন্ট খুলুন')}
-              </button>
-            </form>
-          )}
-        </div>
-
-        {/* Merchant / Seller Redirect Footer */}
-        <div className="px-8 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
-          <span className="text-slate-500 font-semibold">
-            {language === 'en' ? 'Want to sell on Zibonbaba?' : 'পণ্য বিক্রি করতে চান?'}
-          </span>
-          <Link
-            href="/seller/login"
-            onClick={onClose}
-            className="text-amber-600 hover:text-amber-700 font-extrabold flex items-center gap-1 hover:underline"
-          >
-            <span>{language === 'en' ? 'Seller Center' : 'সেলার সেন্টার'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─────────────────────────────────────────────
 // Profile Dropdown Component
 // ─────────────────────────────────────────────
 function ProfileDropdown({ onClose }: { onClose: () => void }) {
@@ -562,7 +282,6 @@ export default function Navbar() {
     return cat;
   };
 
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showNotificationsDropdown, setShowNotificationsDropdown] = useState(false);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
@@ -840,14 +559,14 @@ export default function Navbar() {
                   <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
                 </button>
               ) : (
-                <button
+                <Link
                   id="signin-btn"
-                  onClick={() => setShowAuthModal(true)}
+                  href="/customer/auth?mode=login"
                   className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-amber-600 hover:bg-amber-50/70 py-2.5 px-3.5 rounded-xl transition-all cursor-pointer border border-slate-200/80 hover:border-amber-400 shadow-xs"
                 >
                   <User className="w-4.5 h-4.5 text-amber-500" />
                   <span className="whitespace-nowrap">{language === 'en' ? 'Login or Register' : 'লগইন বা রেজিস্টার'}</span>
-                </button>
+                </Link>
               )}
               {showProfileDropdown && isLoggedIn && (
                 <ProfileDropdown onClose={() => setShowProfileDropdown(false)} />
@@ -975,8 +694,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Auth Modal */}
-      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </>
   );
 }

@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation';
 
 /**
- * Legacy compatibility route -> redirects to the single canonical customer registration at /register,
- * preserving any ?redirect= or ?ref= query parameters.
+ * Legacy compatibility route -> redirects to canonical /customer/auth?mode=register
  */
 export default async function LegacyCustomerRegisterRedirect({
   searchParams
@@ -11,10 +10,11 @@ export default async function LegacyCustomerRegisterRedirect({
 }) {
   const params = await searchParams;
   const qs = new URLSearchParams();
+  qs.set('mode', 'register');
   for (const [key, val] of Object.entries(params || {})) {
+    if (key === 'mode') continue;
     if (typeof val === 'string') qs.set(key, val);
     else if (Array.isArray(val) && val[0]) qs.set(key, val[0]);
   }
-  const suffix = qs.toString() ? `?${qs.toString()}` : '';
-  redirect(`/register${suffix}`);
+  redirect(`/customer/auth?${qs.toString()}`);
 }

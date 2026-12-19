@@ -148,7 +148,7 @@ function ForgotPasswordContent() {
               </p>
               {!isResetMode && <p className="text-primary font-medium text-sm mb-6 break-all">{email}</p>}
               <Link
-                href="/login"
+                href="/customer/auth?mode=login"
                 className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-accent text-gray-900 font-bold px-8 py-3 rounded-lg transition-all shadow-glow"
               >
                 <ArrowLeft size={16} /> Back to Sign In
@@ -301,7 +301,7 @@ function ForgotPasswordContent() {
 
               <div className="mt-6 pt-6 border-t border-white/10 flex items-center justify-center">
                 <Link
-                  href="/login"
+                  href="/customer/auth?mode=login"
                   className="flex items-center gap-2 text-sm text-gray-400 hover:text-primary transition-colors font-medium"
                 >
                   <ArrowLeft size={15} />
