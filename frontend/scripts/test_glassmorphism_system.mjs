@@ -22,14 +22,30 @@ for (const cls of [
   assert.ok(css.includes(cls), `globals.css missing Glassmorphism token/rule: ${cls}`);
 }
 
-// 2. Verify reusable Glass UI primitives exist
+// 2. Verify all 10 reusable Glass UI primitives exist
 const glassUi = fs.readFileSync(path.join(root, 'src/components/ui/glass.tsx'), 'utf8');
-for (const exp of ['export function GlassSurface', 'export function GlassCard', 'export function GlassButton', 'export function GlassModal']) {
+const expectedExports = [
+  'export function GlassSurface',
+  'export function GlassCard',
+  'export function GlassButton',
+  'export function GlassModal',
+  'export function GlassInput',
+  'export function GlassSelect',
+  'export function GlassBadge',
+  'export function GlassStatCard',
+  'export function GlassTable',
+  'export function GlassEmptyState'
+];
+for (const exp of expectedExports) {
   assert.ok(glassUi.includes(exp), `glass.tsx missing export: ${exp}`);
 }
 
-// 3. Verify key global navigation, auth, and admin surfaces use Glassmorphism classes
+// 3. Verify comprehensive coverage across navigation, auth, storefront, dashboards, and admin consoles
 const checks = [
+  ['src/app/page.tsx', 'glass-'],
+  ['src/app/checkout/page.tsx', 'glass-'],
+  ['src/app/product/[id]/page.tsx', 'glass-'],
+  ['src/app/wishlist/page.tsx', 'glass-'],
   ['src/app/customer/auth/page.tsx', 'glass-primary'],
   ['src/components/navbar.tsx', 'glass-nav'],
   ['src/components/mobile-header.tsx', 'glass-nav'],
@@ -40,7 +56,10 @@ const checks = [
   ['src/app/admin/hierarchy/page.tsx', 'glass-primary'],
   ['src/app/admin/finance/page.tsx', 'glass-primary'],
   ['src/app/admin/delivery-network/page.tsx', 'glass-primary'],
-  ['src/app/admin/identity/page.tsx', 'glass-primary']
+  ['src/app/admin/identity/page.tsx', 'glass-primary'],
+  ['src/app/seller/page.tsx', 'glass-'],
+  ['src/app/delivery/page.tsx', 'glass-'],
+  ['src/app/staff/warehouse/page.tsx', 'glass-']
 ];
 
 for (const [rel, token] of checks) {
@@ -48,8 +67,8 @@ for (const [rel, token] of checks) {
   assert.ok(content.includes(token), `${rel} should use ${token}`);
 }
 
-console.log('ALL GLASSMORPHISM DESIGN SYSTEM CHECKS PASSED:', {
+console.log('ALL COMPLETE GLASSMORPHISM DESIGN SYSTEM CHECKS PASSED:', {
   surfaceTokensVerified: 11,
-  reusablePrimitivesVerified: 4,
+  reusablePrimitivesVerified: expectedExports.length,
   transformedSurfacesVerified: checks.length
 });

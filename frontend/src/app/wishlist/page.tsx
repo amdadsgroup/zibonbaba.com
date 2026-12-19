@@ -68,7 +68,7 @@ export default function WishlistPage() {
   // --- Not logged in ---
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-screen zb-ambient-bg flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <Lock className="w-9 h-9 text-yellow-500" />
@@ -95,12 +95,12 @@ export default function WishlistPage() {
   // --- Loading skeleton ---
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 px-4 py-10">
+      <div className="min-h-screen zb-ambient-bg px-4 py-10">
         <div className="max-w-6xl mx-auto">
           <div className="h-8 w-48 bg-gray-200 rounded-lg animate-pulse mb-8" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm animate-pulse">
+              <div key={i} className="glass-primary rounded-2xl overflow-hidden border border-gray-100 shadow-sm animate-pulse">
                 <div className="aspect-square bg-gray-200" />
                 <div className="p-4 space-y-3">
                   <div className="h-4 bg-gray-200 rounded w-3/4" />
@@ -119,7 +119,7 @@ export default function WishlistPage() {
   // --- Empty state ---
   if (wishlistProducts.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-screen zb-ambient-bg flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <div className="relative mx-auto mb-6 w-28 h-28">
             <div className="w-28 h-28 bg-pink-50 rounded-full flex items-center justify-center">
@@ -151,7 +151,7 @@ export default function WishlistPage() {
 
   // --- Wishlist grid ---
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen zb-ambient-bg pb-20">
       {/* Header */}
       <div className="bg-white border-b border-gray-100 sticky top-0 z-10 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -192,7 +192,7 @@ export default function WishlistPage() {
             return (
               <div
                 key={product.id}
-                className={`bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group ${
+                className={`glass-primary rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group ${
                   isRemoving ? 'opacity-40 scale-95 pointer-events-none' : ''
                 }`}
               >
@@ -293,7 +293,7 @@ export default function WishlistPage() {
         </div>
 
         {/* Summary Footer */}
-        <div className="mt-12 bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-12 glass-primary rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <p className="text-sm font-black text-gray-900">
               {wishlistProducts.length} {language === 'en' ? 'items saved' : 'টি পণ্য সংরক্ষিত'}

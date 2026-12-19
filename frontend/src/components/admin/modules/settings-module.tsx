@@ -167,7 +167,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
       </div>
 
       {/* Tab Panels */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div className="glass-primary rounded-2xl border border-slate-200 shadow-sm p-6">
         {/* 1. GENERAL TAB */}
         {activeTab === 'general' && (
           <div className="space-y-6">
@@ -390,7 +390,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
                     type="number"
                     value={insideDhakaFee}
                     onChange={(e) => setInsideDhakaFee(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
                   />
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1.5">Standard 24-48h Dhaka Metro rate</p>
@@ -404,7 +404,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
                     type="number"
                     value={outsideDhakaFee}
                     onChange={(e) => setOutsideDhakaFee(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
                   />
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1.5">All 64 districts 48-72h rate</p>
@@ -418,7 +418,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
                     type="number"
                     value={freeShippingThreshold}
                     onChange={(e) => setFreeShippingThreshold(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
                   />
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1.5">Orders above this qualify for free shipping</p>

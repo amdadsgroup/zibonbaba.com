@@ -125,7 +125,7 @@ export default function MarketingModule({ categories }: MarketingModuleProps) {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-white border border-neutral-200 rounded-2xl shadow-2xs w-fit">
+      <div className="flex items-center gap-1 p-1 glass-primary border border-neutral-200 rounded-2xl shadow-2xs w-fit">
         {[
           { id: 'campaigns', label: 'Campaigns', icon: Megaphone },
           { id: 'flash', label: 'Flash Sales', icon: Zap },
@@ -158,7 +158,7 @@ export default function MarketingModule({ categories }: MarketingModuleProps) {
           {campaigns.map((cmp) => (
             <div
               key={cmp.id}
-              className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col justify-between"
+              className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-3 mb-2">
@@ -205,7 +205,7 @@ export default function MarketingModule({ categories }: MarketingModuleProps) {
 
       {/* Tab 2: Flash Sales */}
       {activeTab === 'flash' && (
-        <div className="bg-white p-6 rounded-2xl border border-neutral-200/90 shadow-2xs space-y-4">
+        <div className="glass-primary p-6 rounded-2xl border border-neutral-200/90 shadow-2xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
             <div>
               <h3 className="font-bold text-sm text-neutral-900 uppercase tracking-wider">
@@ -244,7 +244,7 @@ export default function MarketingModule({ categories }: MarketingModuleProps) {
 
       {/* Tab 3: Coupons */}
       {activeTab === 'coupons' && (
-        <div className="bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden">
+        <div className="glass-primary rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-neutral-100 bg-neutral-50/60 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
@@ -302,7 +302,7 @@ export default function MarketingModule({ categories }: MarketingModuleProps) {
           {banners.map((ban) => (
             <div
               key={ban.id}
-              className="bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden"
+              className="glass-primary rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden"
             >
               <div className="h-40 bg-neutral-100 overflow-hidden relative">
                 <img src={ban.desktopImage} alt={ban.title} className="w-full h-full object-cover" />

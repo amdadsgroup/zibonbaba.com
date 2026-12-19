@@ -139,14 +139,14 @@ export function AuditModule({ logs = SAMPLE_LOGS }: AuditModuleProps) {
         </div>
         <button
           onClick={handleExport}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs rounded-xl shadow-sm transition-all focus:outline-none"
+          className="inline-flex items-center gap-2 px-4 py-2 glass-secondary hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs rounded-xl shadow-sm transition-all focus:outline-none"
         >
           <Download className="w-4 h-4 text-slate-500" /> Export Audit Log
         </button>
       </div>
 
       {/* Search & Filter */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 glass-secondary p-4 rounded-xl border border-slate-200 shadow-sm">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -176,7 +176,7 @@ export function AuditModule({ logs = SAMPLE_LOGS }: AuditModuleProps) {
       </div>
 
       {/* Log Feed */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

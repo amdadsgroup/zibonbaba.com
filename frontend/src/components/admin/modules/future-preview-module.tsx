@@ -112,7 +112,7 @@ export function FuturePreviewModule() {
         {futureModules.map((mod) => (
           <div 
             key={mod.id} 
-            className="p-6 rounded-2xl border border-slate-200 bg-white shadow-sm flex flex-col justify-between hover:border-slate-300 transition-all group"
+            className="p-6 rounded-2xl border border-slate-200 glass-primary shadow-sm flex flex-col justify-between hover:border-slate-300 transition-all group"
           >
             <div>
               <div className="flex items-center justify-between mb-4">

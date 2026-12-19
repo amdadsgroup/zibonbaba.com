@@ -63,7 +63,7 @@ export default function ManagerDashboard() {
   const filteredTasks = activeTab === 'all' ? tasks : tasks.filter(t => t.status.toLowerCase().replace(' ', '-') === activeTab);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -86,7 +86,7 @@ export default function ManagerDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
+          <div key={s.label} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
             <div className={`p-3 rounded-xl ${s.color}`}>
               <s.icon size={22} />
             </div>
@@ -101,7 +101,7 @@ export default function ManagerDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Department Cards */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
             <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <LayoutDashboard size={18} className="text-[#FFC107]" /> Departments
             </h2>
@@ -132,7 +132,7 @@ export default function ManagerDashboard() {
 
         {/* Task List */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
                 <ListTodo size={18} className="text-[#FFC107]" /> Task List

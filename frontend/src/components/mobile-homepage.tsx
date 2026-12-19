@@ -233,7 +233,7 @@ export default function MobileHomepage() {
             return (
               <div key={p.id} className="w-[145px] shrink-0 bg-slate-50 border border-slate-200/60 rounded-2xl p-3 snap-start shadow-sm flex flex-col justify-between">
                 <div className="relative">
-                  <Link href={`/product/${p.id}`} className="block relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                  <Link href={`/product/${p.id}`} className="block relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
                   <span className="absolute top-1.5 left-1.5 bg-red-500 text-white font-black text-[8px] px-2 py-0.5 rounded-full shadow-sm">
@@ -294,7 +294,7 @@ export default function MobileHomepage() {
                   -{discountPercent}% OFF
                 </span>
                 
-                <div className="relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                <div className="relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                   <Link href={`/product/${p.id}`}>
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
@@ -349,7 +349,7 @@ export default function MobileHomepage() {
                   FEATURED
                 </span>
                 
-                <div className="relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                <div className="relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                   <Link href={`/product/${p.id}`}>
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
@@ -429,7 +429,7 @@ export default function MobileHomepage() {
             const isWished = wishlist.includes(p.id);
             return (
               <div key={p.id} className="bg-slate-50 border border-slate-200/50 rounded-2xl p-3 flex flex-col justify-between shadow-sm">
-                <div className="relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                <div className="relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                   <Link href={`/product/${p.id}`}>
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
@@ -474,7 +474,7 @@ export default function MobileHomepage() {
                   {salesCount} Sold
                 </span>
                 
-                <div className="relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                <div className="relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                   <Link href={`/product/${p.id}`}>
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
@@ -521,7 +521,7 @@ export default function MobileHomepage() {
                   98% Match
                 </span>
                 
-                <div className="relative aspect-square bg-white rounded-xl overflow-hidden mb-2 border border-slate-100">
+                <div className="relative aspect-square glass-secondary rounded-xl overflow-hidden mb-2 border border-slate-100">
                   <Link href={`/product/${p.id}`}>
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full" />
                   </Link>
@@ -672,7 +672,7 @@ export default function MobileHomepage() {
           ].map((item, idx) => {
             const IconComp = item.icon;
             return (
-              <div key={idx} className={`bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center ${idx === 4 ? 'col-span-2' : ''}`}>
+              <div key={idx} className={`glass-primary p-3.5 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center ${idx === 4 ? 'col-span-2' : ''}`}>
                 <div className="w-8 h-8 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mb-2 shrink-0">
                   <IconComp className="w-4 h-4" />
                 </div>

@@ -442,7 +442,7 @@ export default function HomePage() {
                   return (
                     <div key={p.id} className="bg-slate-50 border border-slate-200/60 rounded-3xl p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
                       <div className="relative">
-                        <Link href={`/product/${p.id}`} className="block relative aspect-[16/10] bg-white rounded-2xl overflow-hidden mb-4 border border-slate-100">
+                        <Link href={`/product/${p.id}`} className="block relative aspect-[16/10] glass-primary rounded-2xl overflow-hidden mb-4 border border-slate-100">
                           <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
                         </Link>
                         {/* Tags */}
@@ -531,7 +531,7 @@ export default function HomePage() {
                   const finalPrice = (p.price * 80 * (1 - discountPercent/100)).toFixed(0);
 
                   return (
-                    <div key={p.id} className="group bg-white rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full relative">
+                    <div key={p.id} className="group glass-primary rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full relative">
                       {/* Badge indicator */}
                       <span className="absolute top-3 left-3 bg-amber-500 text-slate-900 text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider z-20 shadow-md">
                         -{discountPercent}% OFF
@@ -696,7 +696,7 @@ export default function HomePage() {
                 {(activeHomeTab === 'trending' ? products.slice(2, 6) : [...products].reverse().slice(0, 4)).map((p) => {
                   const isWished = wishlist.includes(p.id);
                   return (
-                    <div key={p.id} className="group bg-white rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-lg transition-all duration-300 flex flex-col justify-between h-full relative">
+                    <div key={p.id} className="group glass-primary rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-lg transition-all duration-300 flex flex-col justify-between h-full relative">
                       <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden border-b border-slate-100">
                         <Link href={`/product/${p.id}`}>
                           <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
@@ -836,7 +836,7 @@ export default function HomePage() {
                   { name: 'FashionBox', logo: 'FB', rating: '4.9', products: 82, followers: 490, category: 'Clothing & Accessories', warehouse: language === 'en' ? 'Central Warehouse Dhaka' : 'সেন্ট্রাল ওয়্যারহাউস ঢাকা' },
                   { name: 'Zibonbaba Brand Store', logo: 'ZB', rating: '5.0', products: 45, followers: 1200, category: 'General & Groceries', warehouse: language === 'en' ? 'Multiple Branches' : 'একাধিক শাখা' }
                 ].map((v, i) => (
-                  <div key={i} className="bg-white p-6 rounded-3xl border border-slate-200/50 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-amber-500 transition-all duration-300">
+                  <div key={i} className="glass-primary p-6 rounded-3xl border border-slate-200/50 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-amber-500 transition-all duration-300">
                     <div className="flex items-center gap-4">
                       <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center font-black text-amber-600 text-xl border-2 border-amber-500 shrink-0">
                         {v.logo}
@@ -926,7 +926,7 @@ export default function HomePage() {
                 {[...products].reverse().slice(0, 4).map((p) => {
                   const isWished = wishlist.includes(p.id);
                   return (
-                    <div key={p.id} className="bg-white border border-slate-200/50 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-500 transition-all duration-300 flex flex-col justify-between h-full relative">
+                    <div key={p.id} className="glass-primary border border-slate-200/50 rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:border-amber-500 transition-all duration-300 flex flex-col justify-between h-full relative">
                       <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100">
                         <Link href={`/product/${p.id}`}>
                           <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500" />
@@ -1084,7 +1084,7 @@ export default function HomePage() {
 
             {/* Collapsible Advanced Filters Panel */}
             {showFilters && (
-              <div className="bg-white border border-slate-200 p-6 rounded-3xl mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-up shadow-sm">
+              <div className="glass-primary border border-slate-200 p-6 rounded-3xl mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-up shadow-sm">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-2">{language === 'en' ? 'Category Filter' : 'ক্যাটাগরি ফিল্টার'}</label>
                   <div className="flex flex-wrap gap-2">
@@ -1146,7 +1146,7 @@ export default function HomePage() {
 
             {/* Product Grid */}
             {filteredProducts.length === 0 ? (
-              <div className="text-center py-16 bg-white border border-slate-200 rounded-3xl shadow-sm">
+              <div className="text-center py-16 glass-primary border border-slate-200 rounded-3xl shadow-sm">
                 <Package className="w-12 h-12 text-slate-300 mx-auto mb-2" />
                 <h3 className="text-base font-black text-slate-800">{language === 'en' ? 'No products found' : 'কোন পণ্য পাওয়া যায়নি'}</h3>
                 <p className="text-xs text-slate-400 mt-1">{language === 'en' ? 'Try resetting search filters or keywords.' : 'অনুগ্রহ করে ফিল্টার বা কিওয়ার্ড রিসেট করুন।'}</p>
@@ -1158,7 +1158,7 @@ export default function HomePage() {
                   return (
                     <div
                       key={p.id}
-                      className="group bg-white rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-xl transition-all duration-300 flex flex-col h-full"
+                      className="group glass-primary rounded-3xl overflow-hidden border border-slate-200/50 hover:border-amber-500 hover:shadow-xl transition-all duration-300 flex flex-col h-full"
                     >
                       {/* Image */}
                       <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
@@ -1278,7 +1278,7 @@ export default function HomePage() {
               ].map((item, idx) => {
                 const IconComp = item.icon;
                 return (
-                  <div key={idx} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:border-amber-500 hover:shadow-md transition-all duration-300">
+                  <div key={idx} className="glass-primary p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center text-center group hover:border-amber-500 hover:shadow-md transition-all duration-300">
                     <div className="w-12 h-12 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
                       <IconComp className="w-6 h-6" />
                     </div>
@@ -1339,7 +1339,7 @@ export default function HomePage() {
               <h2 className="text-3xl font-black uppercase tracking-tight">Stay Ahead of the Market</h2>
               <p className="text-xs text-slate-400 mt-2 font-medium leading-relaxed">Subscribe to receive exclusive coupons, trend digests, and price drop notifications.</p>
               
-              <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to newsletter catalog!'); }} className="mt-8 flex flex-col sm:flex-row gap-3 rounded-2xl overflow-hidden bg-white/5 border border-white/10 p-1.5 backdrop-blur-sm">
+              <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to newsletter catalog!'); }} className="mt-8 flex flex-col sm:flex-row gap-3 rounded-2xl overflow-hidden glass-primary/5 border border-white/10 p-1.5 backdrop-blur-sm">
                 <input
                   type="email"
                   placeholder="Enter your email address..."

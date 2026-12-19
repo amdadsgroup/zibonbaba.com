@@ -120,14 +120,14 @@ export default function CommissionModule({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/hierarchy"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-secondary border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
           >
             <GitBranch size={14} className="text-amber-600" />
             <span>Global Hierarchy Rates</span>
           </Link>
           <Link
             href="/admin/finance"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl glass-secondary border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
           >
             <BookOpen size={14} className="text-amber-600" />
             <span>8-Category Ledger</span>
@@ -159,7 +159,7 @@ export default function CommissionModule({
 
       {/* Live Ledger Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-amber-600 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Vendor Platform Commission</span>
             <Percent size={18} />
@@ -172,7 +172,7 @@ export default function CommissionModule({
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-emerald-600 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Net Vendor Earnings</span>
             <Store size={18} />
@@ -185,7 +185,7 @@ export default function CommissionModule({
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-neutral-600 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider">Hierarchy Commission</span>
             <DollarSign size={18} />
@@ -214,7 +214,7 @@ export default function CommissionModule({
       )}
 
       {/* Independent Vendor Commission Table */}
-      <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+      <div className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="font-bold text-sm text-neutral-900 uppercase tracking-wider">

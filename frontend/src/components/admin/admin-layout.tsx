@@ -127,7 +127,7 @@ export default function AdminLayout({
               </div>
 
               {/* Date Range Selector Pills */}
-              <div className="flex items-center gap-1 p-1 bg-white rounded-xl border border-neutral-200 shadow-2xs overflow-x-auto max-w-full">
+              <div className="flex items-center gap-1 p-1 glass-secondary rounded-xl border border-neutral-200 shadow-2xs overflow-x-auto max-w-full">
                 <Calendar size={14} className="text-neutral-400 ml-2 shrink-0 hidden sm:block" />
                 {dateRangeOptions.map((opt) => (
                   <button

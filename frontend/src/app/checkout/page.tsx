@@ -100,7 +100,7 @@ export default function CheckoutPage() {
           <p className="text-xs text-slate-500">Thank you for shopping on Zibonbaba. Your order has been registered.</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xl text-left space-y-3">
+        <div className="glass-primary p-5 rounded-2xl border border-slate-100 shadow-xl text-left space-y-3">
           <div className="flex justify-between items-center text-xs border-b border-slate-100 pb-2.5 font-bold">
             <span className="text-slate-400">Order ID:</span>
             <span className="font-mono text-amber-600 font-extrabold">{createdOrder.id || 'ZB-ORD-' + Date.now().toString().slice(-6)}</span>
@@ -187,7 +187,7 @@ export default function CheckoutPage() {
       )}
 
       {validCart.length === 0 ? (
-        <div className="text-center py-16 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-4">
+        <div className="text-center py-16 glass-primary border border-slate-100 rounded-2xl shadow-sm space-y-4">
           <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
           <h3 className="text-base font-bold text-slate-800">Your shopping cart is empty</h3>
           <p className="text-xs text-slate-500 max-w-xs mx-auto">Explore the marketplace catalog to add verified products before checking out.</p>
@@ -203,7 +203,7 @@ export default function CheckoutPage() {
           {/* Inputs Section */}
           <div className="lg:col-span-2 space-y-6">
             {/* Delivery address */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+            <div className="glass-primary p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
               <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-3 flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">1</span>
                 Delivery Coordinates
@@ -267,7 +267,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Payment Method */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+            <div className="glass-primary p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
               <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-3 flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">2</span>
                 Payment Method & Gateway
@@ -309,7 +309,7 @@ export default function CheckoutPage() {
 
           {/* Checkout Review Panel */}
           <div className="space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+            <div className="glass-primary p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
               <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-3 flex items-center justify-between">
                 <span>Order Summary</span>
                 <span className="text-[10px] font-extrabold text-slate-400">({validCart.length} SKUs)</span>

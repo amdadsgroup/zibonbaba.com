@@ -53,7 +53,7 @@ export default function AccountantDashboard() {
     : vendors.filter(v => v.status.toLowerCase() === activeFilter);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -76,7 +76,7 @@ export default function AccountantDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div key={s.label} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
             <div className="flex items-center justify-between mb-3">
               <div className={`p-3 rounded-xl ${s.color}`}>
                 <s.icon size={20} />
@@ -93,7 +93,7 @@ export default function AccountantDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Revenue Bar Chart */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="lg:col-span-2 glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <h2 className="text-lg font-semibold text-gray-800 mb-6 flex items-center gap-2">
             <BarChart3 size={18} className="text-[#FFC107]" /> Monthly Revenue (Last 6 Months)
           </h2>
@@ -117,7 +117,7 @@ export default function AccountantDashboard() {
         </div>
 
         {/* Expense Categories */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <h2 className="text-lg font-semibold text-gray-800 mb-5">Expense Breakdown</h2>
           <div className="space-y-4">
             {expenses.map((e) => (
@@ -144,7 +144,7 @@ export default function AccountantDashboard() {
       </div>
 
       {/* Vendor Payout Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+      <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-800">Vendor Payout Summary</h2>
           <div className="flex gap-1 bg-gray-100 rounded-lg p-1">

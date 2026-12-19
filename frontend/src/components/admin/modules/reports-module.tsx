@@ -97,7 +97,7 @@ export function ReportsModule({
         <div className="flex items-center gap-2">
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 glass-secondary border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"
           >
             <Printer className="w-3.5 h-3.5" /> Print Statement
           </button>
@@ -193,7 +193,7 @@ export function ReportsModule({
       </div>
 
       {/* Report Data Preview Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
           <h3 className="font-bold text-slate-900 text-sm">
             {reportType === 'sales' && 'Sales Transaction Breakdown'}

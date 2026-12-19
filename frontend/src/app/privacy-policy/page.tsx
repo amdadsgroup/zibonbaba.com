@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Hero Header */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
+        <div className="glass-primary border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
           <div className="flex items-center gap-3 text-amber-500 mb-3">
             <Shield className="w-6 h-6" />
@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Content Sections */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm space-y-10 text-slate-700 text-sm leading-relaxed">
+        <div className="glass-primary border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm space-y-10 text-slate-700 text-sm leading-relaxed">
           <section className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-400" />

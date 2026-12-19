@@ -117,7 +117,7 @@ export default function DashboardModule({
 
           if (isLoading) {
             return (
-              <div key={idx} className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-xs animate-pulse">
+              <div key={idx} className="glass-primary p-4 rounded-2xl border border-neutral-200 shadow-xs animate-pulse">
                 <div className="w-8 h-8 rounded-xl bg-neutral-100 mb-3" />
                 <div className="w-16 h-3 bg-neutral-100 rounded mb-2" />
                 <div className="w-24 h-6 bg-neutral-200 rounded" />
@@ -128,7 +128,7 @@ export default function DashboardModule({
           return (
             <div
               key={idx}
-              className="bg-white p-4 rounded-2xl border border-neutral-200/90 shadow-2xs hover:shadow-xs transition-shadow flex flex-col justify-between"
+              className="glass-primary p-4 rounded-2xl border border-neutral-200/90 shadow-2xs hover:shadow-xs transition-shadow flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-neutral-500 truncate">{kpi.title}</span>
@@ -161,7 +161,7 @@ export default function DashboardModule({
       {/* 2. Interactive Revenue & Order Funnel Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Interactive Chart */}
-        <div className="lg:col-span-2 bg-white p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="lg:col-span-2 glass-primary p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div>
               <h2 className="text-sm font-black text-neutral-900 uppercase tracking-wider">
@@ -242,7 +242,7 @@ export default function DashboardModule({
         </div>
 
         {/* Order Lifecycle Funnel */}
-        <div className="bg-white p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col justify-between">
+        <div className="glass-primary p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-black text-neutral-900 uppercase tracking-wider">
@@ -290,7 +290,7 @@ export default function DashboardModule({
       {/* 3. Top Vendors & Recent Orders Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Top Vendors Leaderboard */}
-        <div className="bg-white p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="glass-primary p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-neutral-900 uppercase tracking-wider">
@@ -338,7 +338,7 @@ export default function DashboardModule({
         </div>
 
         {/* Recent Orders Stream */}
-        <div className="lg:col-span-2 bg-white p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="lg:col-span-2 glass-primary p-5 md:p-6 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-black text-neutral-900 uppercase tracking-wider">

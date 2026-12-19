@@ -233,7 +233,7 @@ function CustomerDashboardContent() {
               { label: 'Total Spent', value: `৳${totalSpent.toFixed(2)}`, icon: CreditCard, color: 'text-emerald-600' },
               { label: 'Active Shipments', value: orders.filter(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length, icon: Truck, color: 'text-blue-500' },
             ].map((stat, i) => (
-              <div key={i} className="bg-white p-5 rounded-2xl border border-neutral-light shadow-xs">
+              <div key={i} className="glass-primary p-5 rounded-2xl border border-neutral-light shadow-xs">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-[10px] text-neutral-muted font-black uppercase tracking-wider">{stat.label}</p>
                   <stat.icon className={`w-4 h-4 ${stat.color}`} />
@@ -244,7 +244,7 @@ function CustomerDashboardContent() {
           </div>
 
           {/* Recent Orders Preview */}
-          <div className="bg-white p-6 rounded-2xl border border-neutral-light shadow-xs">
+          <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs">
             <div className="flex items-center justify-between mb-4 border-b border-neutral-light pb-3">
               <h2 className="text-xs font-black text-neutral-dark uppercase tracking-wider">Recent Orders</h2>
               <button 
@@ -286,7 +286,7 @@ function CustomerDashboardContent() {
 
           {/* Active Order Tracking Node for the most recent active order */}
           {orders.filter(o => o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length > 0 && (
-            <div className="bg-white p-6 rounded-2xl border border-neutral-light shadow-xs">
+            <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs">
               <h2 className="text-xs font-black text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-3 mb-6">
                 Active Shipment Milestone
               </h2>
@@ -330,7 +330,7 @@ function CustomerDashboardContent() {
         <div className="space-y-4 animate-slide-up">
           <h2 className="text-sm font-black text-neutral-dark mb-4">All Purchase Orders</h2>
           {orders.length === 0 ? (
-            <div className="text-center py-20 bg-white border border-neutral-light rounded-2xl shadow-xs">
+            <div className="text-center py-20 glass-primary border border-neutral-light rounded-2xl shadow-xs">
               <ShoppingBag className="w-10 h-10 text-neutral-muted mx-auto mb-3" />
               <p className="text-sm font-bold text-neutral-dark">No orders placed yet</p>
               <p className="text-xs text-neutral-muted mt-1">Explore the marketplace to place your first order.</p>
@@ -340,7 +340,7 @@ function CustomerDashboardContent() {
             </div>
           ) : (
             orders.map((order) => (
-              <div key={order.id} className="bg-white p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
+              <div key={order.id} className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
                 {/* Order header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-light pb-3">
                   <div>
@@ -385,7 +385,7 @@ function CustomerDashboardContent() {
         <div className="animate-slide-up">
           <h2 className="text-sm font-black text-neutral-dark mb-6">My Saved Wishlist ({wishlistProducts.length} items)</h2>
           {wishlistProducts.length === 0 ? (
-            <div className="text-center py-20 bg-white border border-neutral-light rounded-2xl shadow-xs">
+            <div className="text-center py-20 glass-primary border border-neutral-light rounded-2xl shadow-xs">
               <Heart className="w-10 h-10 text-neutral-muted mx-auto mb-3" />
               <p className="text-sm font-bold text-neutral-dark">Your wishlist is empty</p>
               <p className="text-xs text-neutral-muted mt-1">Browse products and save items you want to buy later.</p>
@@ -396,7 +396,7 @@ function CustomerDashboardContent() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {wishlistProducts.map((p) => (
-                <div key={p.id} className="bg-white rounded-2xl border border-neutral-light shadow-xs overflow-hidden hover:border-amber-400 transition-all group">
+                <div key={p.id} className="glass-primary rounded-2xl border border-neutral-light shadow-xs overflow-hidden hover:border-amber-400 transition-all group">
                   <Link href={`/product/${p.id}`} className="relative aspect-video bg-neutral-light overflow-hidden block">
                     <img src={p.image} alt={p.name} className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300" />
                   </Link>
@@ -441,7 +441,7 @@ function CustomerDashboardContent() {
       {activeTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-slide-up">
           {/* Profile form */}
-          <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-neutral-light shadow-xs space-y-5">
+          <div className="lg:col-span-2 glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs space-y-5">
             <h2 className="text-xs font-black text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-3">
               Personal Profile & Contact
             </h2>
@@ -512,7 +512,7 @@ function CustomerDashboardContent() {
 
           {/* Account security panel */}
           <div className="space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
+            <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
               <h2 className="text-xs font-black text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-3">Account Security</h2>
               <div className="space-y-3 text-xs">
                 <div className="flex items-center justify-between p-3 bg-neutral-light/50 rounded-xl">
@@ -534,7 +534,7 @@ function CustomerDashboardContent() {
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
+            <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-xs space-y-4">
               <h2 className="text-xs font-black text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-3">Notifications</h2>
               <div className="space-y-3 text-xs">
                 {['Order updates via SMS', 'Promotional deals', 'Live tracking alerts'].map((item, i) => (

@@ -134,7 +134,7 @@ export default function AdminTopNav({
           </button>
 
           {quickActionOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-neutral-200 py-1.5 z-30 animate-fade-in text-xs font-semibold text-neutral-700">
+            <div className="absolute right-0 mt-2 w-48 glass-secondary rounded-xl shadow-xl border border-neutral-200 py-1.5 z-30 animate-fade-in text-xs font-semibold text-neutral-700">
               <button
                 onClick={() => {
                   onNavigate('products');
@@ -207,7 +207,7 @@ export default function AdminTopNav({
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden z-30 animate-fade-in">
+            <div className="absolute right-0 mt-2 w-80 glass-primary rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden z-30 animate-fade-in">
               <div className="p-3.5 border-b border-neutral-100 flex items-center justify-between">
                 <span className="font-bold text-xs text-neutral-900">Notifications</span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
@@ -268,7 +268,7 @@ export default function AdminTopNav({
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-neutral-200 py-2 z-30 animate-fade-in text-xs font-semibold text-neutral-700">
+            <div className="absolute right-0 mt-2 w-56 glass-primary rounded-2xl shadow-2xl border border-neutral-200 py-2 z-30 animate-fade-in text-xs font-semibold text-neutral-700">
               <div className="px-3.5 py-2.5 border-b border-neutral-100">
                 <p className="text-xs font-bold text-neutral-900 truncate">{adminUser.name}</p>
                 <p className="text-[11px] text-neutral-400 font-mono truncate">{adminUser.email}</p>

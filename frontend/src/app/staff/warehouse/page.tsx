@@ -51,7 +51,7 @@ export default function WarehouseDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">Warehouse Operations</h1>
@@ -61,7 +61,7 @@ export default function WarehouseDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
+          <div key={s.label} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
             <div className={`p-3 rounded-xl ${s.color}`}>
               <s.icon size={20} />
             </div>
@@ -81,7 +81,7 @@ export default function WarehouseDashboard() {
           </h2>
           <div className="space-y-2">
             {lowStockItems.map((item) => (
-              <div key={item.sku} className="bg-white rounded-xl p-3 border border-red-200 flex items-center justify-between">
+              <div key={item.sku} className="glass-secondary rounded-xl p-3 border border-red-200 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-bold text-red-600 mr-2">{item.sku}</span>
                   <span className="text-sm font-medium text-gray-800">{item.product}</span>
@@ -99,7 +99,7 @@ export default function WarehouseDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Inventory Table */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="lg:col-span-2 glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <Package size={18} className="text-[#FFC107]" /> Inventory Table
           </h2>
@@ -140,7 +140,7 @@ export default function WarehouseDashboard() {
         </div>
 
         {/* Stock Transfer Form */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <ArrowRightLeft size={18} className="text-[#FFC107]" /> Stock Transfer
           </h2>
@@ -207,7 +207,7 @@ export default function WarehouseDashboard() {
       </div>
 
       {/* Receiving Log */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+      <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
         <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
           <Truck size={18} className="text-[#FFC107]" /> Recent Receiving Log
         </h2>

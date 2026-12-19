@@ -63,7 +63,7 @@ export default function SupportDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">Support Center</h1>
@@ -73,7 +73,7 @@ export default function SupportDashboard() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
+          <div key={s.label} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
             <div className={`p-3 rounded-xl ${s.color}`}>
               <s.icon size={20} />
             </div>
@@ -92,7 +92,7 @@ export default function SupportDashboard() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {urgentTickets.map((t) => (
-            <div key={t.id} className="bg-white rounded-xl p-3 border border-red-200 shadow-sm">
+            <div key={t.id} className="glass-secondary rounded-xl p-3 border border-red-200 shadow-sm">
               <div className="flex justify-between items-start">
                 <span className="text-xs font-bold text-red-600">{t.id}</span>
                 <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-semibold">URGENT</span>
@@ -106,7 +106,7 @@ export default function SupportDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Ticket Table */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="lg:col-span-2 glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">All Tickets</h2>
             <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
@@ -160,7 +160,7 @@ export default function SupportDashboard() {
         </div>
 
         {/* Quick Reply */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <Zap size={18} className="text-[#FFC107]" /> Quick Reply
           </h2>

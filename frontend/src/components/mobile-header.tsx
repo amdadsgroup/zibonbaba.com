@@ -138,7 +138,7 @@ export default function MobileHeader() {
 
             {/* Notification Drawer Popover */}
             {notificationsOpen && (
-              <div className="absolute right-0 mt-2 w-72 bg-white border border-neutral-light shadow-modal rounded-xl py-2.5 z-50 animate-slide-up">
+              <div className="absolute right-0 mt-2 w-72 glass-secondary border border-neutral-light shadow-modal rounded-xl py-2.5 z-50 animate-slide-up">
                 <div className="flex items-center justify-between px-4 pb-2 border-b border-neutral-light/70 mb-1.5">
                   <span className="text-xs font-bold text-neutral-dark">Notifications</span>
                   <button 
@@ -260,7 +260,7 @@ export default function MobileHeader() {
                     {language === 'en' ? 'English (EN)' : 'বাংলা (BN)'}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-inner">
+                <div className="grid grid-cols-2 gap-1.5 p-1 glass-secondary border border-slate-200 rounded-xl shadow-inner">
                   <button
                     type="button"
                     onClick={() => setLanguage('en')}

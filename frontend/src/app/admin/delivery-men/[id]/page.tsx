@@ -137,7 +137,7 @@ export default function AdminDeliveryManDetailPage() {
             </button>
             <Link
               href="/admin"
-              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold"
+              className="px-3 py-1.5 rounded-xl bg-white/5 hover:glass-secondary/10 border border-white/10 text-xs font-bold"
             >
               All Couriers
             </Link>
@@ -339,7 +339,7 @@ export default function AdminDeliveryManDetailPage() {
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">Vehicle Type & Model</span>
               <span className="font-bold text-white mt-1 block">
                 {dp.vehicleType || 'MOTORCYCLE'} {dp.vehicleModel ? `• ${dp.vehicleModel}` : ''}
@@ -347,7 +347,7 @@ export default function AdminDeliveryManDetailPage() {
               <span className="text-[10px] text-slate-500 font-mono mt-0.5 block">Ownership: {dp.vehicleOwnership || 'OWNED'}</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">Registration Plate</span>
               <span className="font-mono font-bold text-amber-400 mt-1 block">
                 {dp.vehicleNumber || 'DHAKA METRO-HA-12-3456'}
@@ -355,7 +355,7 @@ export default function AdminDeliveryManDetailPage() {
               <span className="text-[10px] text-slate-500 mt-0.5 block">Color: {dp.vehicleColor || 'Black'}</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5">
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">Driving License & NID</span>
               <span className="font-mono text-slate-200 mt-1 block">DL: {dp.drivingLicense || 'DL-8802938192'}</span>
               <span className="font-mono text-slate-400 mt-0.5 block">NID: {dp.nidNumber || '19942691234567890'}</span>
@@ -372,7 +372,7 @@ export default function AdminDeliveryManDetailPage() {
           <div className="space-y-2 text-xs">
             {d.auditLogs && d.auditLogs.length > 0 ? (
               d.auditLogs.map((log: any) => (
-                <div key={log.id} className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
+                <div key={log.id} className="p-3 rounded-xl glass-secondary/[0.02] border border-white/5 flex items-center justify-between">
                   <span className="font-mono text-slate-300">{log.action}</span>
                   <span className="text-[10px] text-slate-500 font-mono">{new Date(log.createdAt).toLocaleString()}</span>
                 </div>

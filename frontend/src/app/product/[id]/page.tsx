@@ -112,7 +112,7 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Main product columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-white p-6 lg:p-10 rounded-2xl border border-neutral-light shadow-card">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-primary p-6 lg:p-10 rounded-2xl border border-neutral-light shadow-card">
         {/* Left Column: Image Container */}
         <div className="space-y-4">
           <div className="relative aspect-square bg-neutral-light rounded-xl overflow-hidden border border-neutral-light">
@@ -238,7 +238,7 @@ export default function ProductDetailPage() {
       {/* Review System Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Reviews List */}
-        <div className="lg:col-span-2 bg-white p-6 lg:p-8 rounded-2xl border border-neutral-light shadow-card space-y-6">
+        <div className="lg:col-span-2 glass-primary p-6 lg:p-8 rounded-2xl border border-neutral-light shadow-card space-y-6">
           <h2 className="text-lg font-bold text-neutral-dark border-b border-neutral-light pb-3">
             Customer Reviews ({reviews.length})
           </h2>
@@ -264,7 +264,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Write a Review Form */}
-        <div className="bg-white p-6 rounded-2xl border border-neutral-light shadow-card h-fit space-y-4">
+        <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-card h-fit space-y-4">
           <h2 className="text-xs font-bold text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-2">
             Write verified Review
           </h2>

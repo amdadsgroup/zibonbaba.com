@@ -110,7 +110,7 @@ export default function VendorModule({
         <div className="flex items-center gap-2">
           <button
             onClick={onRefresh}
-            className="px-3 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors"
+            className="px-3 py-2 rounded-xl glass-secondary border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors"
           >
             Refresh Records
           </button>
@@ -118,7 +118,7 @@ export default function VendorModule({
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="glass-primary p-4 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
@@ -154,7 +154,7 @@ export default function VendorModule({
       </div>
 
       {/* Vendors Data Table */}
-      <div className="bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden">
+      <div className="glass-primary rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -392,7 +392,7 @@ export default function VendorModule({
             <div className="p-5 border-t border-neutral-100 bg-neutral-50 flex items-center justify-between">
               <button
                 onClick={() => setSelectedVendor(null)}
-                className="px-4 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-100"
+                className="px-4 py-2 rounded-xl glass-secondary border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-100"
               >
                 Close Drawer
               </button>
@@ -429,7 +429,7 @@ export default function VendorModule({
       {/* Reject / Suspend Reason Required Modal */}
       {rejectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-neutral-200 p-6">
+          <div className="w-full max-w-md glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <AlertTriangle size={24} />
               <h3 className="font-black text-base text-neutral-900">

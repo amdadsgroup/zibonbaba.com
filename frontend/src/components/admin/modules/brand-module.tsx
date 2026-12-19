@@ -108,7 +108,7 @@ export default function BrandModule({
           </button>
           <button
             onClick={onRefresh}
-            className="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors"
+            className="px-3.5 py-2 rounded-xl glass-secondary border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors"
           >
             Refresh
           </button>
@@ -116,7 +116,7 @@ export default function BrandModule({
       </div>
 
       {/* Search */}
-      <div className="bg-white p-4 rounded-2xl border border-neutral-200/90 shadow-2xs">
+      <div className="glass-primary p-4 rounded-2xl border border-neutral-200/90 shadow-2xs">
         <div className="relative">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
@@ -134,7 +134,7 @@ export default function BrandModule({
         {filtered.map((brand) => (
           <div
             key={brand.id}
-            className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
+            className="glass-primary p-5 rounded-2xl border border-neutral-200/90 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center gap-3 mb-3">
@@ -186,7 +186,7 @@ export default function BrandModule({
       {/* Add / Edit Brand Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-neutral-200 p-6">
+          <div className="w-full max-w-md glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-100 mb-5">
               <h3 className="font-black text-base text-neutral-900">
                 {editingBrand ? 'Edit Brand' : 'Register New Brand'}

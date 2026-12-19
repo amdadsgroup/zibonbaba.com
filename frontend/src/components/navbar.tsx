@@ -66,7 +66,7 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full mt-2.5 w-80 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-[100] animate-slide-up"
+      className="absolute right-0 top-full mt-2.5 w-80 glass-primary rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-[100] animate-slide-up"
     >
       {/* Profile Header */}
       <div className="bg-slate-900 px-5 py-4 border-b border-slate-800">
@@ -188,7 +188,7 @@ function NotificationsDropdown({ onClose }: { onClose: () => void }) {
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-megamenu border border-neutral-light overflow-hidden z-[100] animate-slide-up"
+      className="absolute right-0 top-full mt-2 w-80 glass-primary rounded-2xl shadow-megamenu border border-neutral-light overflow-hidden z-[100] animate-slide-up"
     >
       <div className="bg-neutral-dark px-5 py-4 flex items-center justify-between text-white border-b border-white/10">
         <h4 className="font-extrabold text-sm flex items-center gap-1.5">
@@ -474,7 +474,7 @@ export default function Navbar() {
 
             {/* AI Live Search Suggestions dropdown */}
             {searchFocused && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white shadow-2xl border border-slate-100 rounded-2xl p-4 z-[100] animate-slide-up">
+              <div className="absolute top-full left-0 right-0 mt-1.5 glass-primary shadow-2xl border border-slate-100 rounded-2xl p-4 z-[100] animate-slide-up">
                 <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
                   <span>AI Live Smart Suggestions</span>
@@ -593,7 +593,7 @@ export default function Navbar() {
 
                 {/* Categories Dropdown Popover */}
                 {showCategoriesDropdown && (
-                  <div className="absolute top-full left-0 mt-1.5 w-60 bg-white shadow-2xl border border-slate-100 rounded-2xl py-2 z-[100] animate-slide-up">
+                  <div className="absolute top-full left-0 mt-1.5 w-60 glass-primary shadow-2xl border border-slate-100 rounded-2xl py-2 z-[100] animate-slide-up">
                     {['All', 'Electronics', 'Home & Kitchen', 'Apparel', 'Grocery', 'Beauty', 'Health', 'Sports', 'Automotive', 'Baby', 'Books'].map((cat) => (
                       <button
                         key={cat}
@@ -677,7 +677,7 @@ export default function Navbar() {
       {/* Listening Voice Search Popup */}
       {listening && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[9999] flex items-center justify-center">
-          <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100 flex flex-col items-center">
+          <div className="glass-primary rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100 flex flex-col items-center">
             <div className="w-20 h-20 bg-amber-500 rounded-full flex items-center justify-center text-white mb-6 relative">
               <div className="absolute inset-0 rounded-full border-4 border-amber-500 animate-ping opacity-60"></div>
               <Mic className="w-10 h-10" />

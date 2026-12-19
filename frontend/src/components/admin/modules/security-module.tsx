@@ -156,7 +156,7 @@ export function SecurityModule({
       </div>
 
       {/* Active Sessions Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
             <Activity className="w-4 h-4 text-emerald-600" /> Active Authenticated Sessions
@@ -224,7 +224,7 @@ export function SecurityModule({
       </div>
 
       {/* Blocked Threats & Brute Force Log */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-red-50/50 flex items-center justify-between">
           <h3 className="font-bold text-red-900 text-sm flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-red-600" /> Suspicious Login Attempts & IP Blacklist

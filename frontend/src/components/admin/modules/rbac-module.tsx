@@ -141,7 +141,7 @@ export function RBACModule() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 glass-secondary border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
           </button>
@@ -208,7 +208,7 @@ export function RBACModule() {
       </div>
 
       {/* Permissions Matrix Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">

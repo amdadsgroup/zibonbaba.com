@@ -153,7 +153,7 @@ export function NotificationModule() {
       </div>
 
       {/* Recent Dispatches List */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <h3 className="font-bold text-slate-900 text-sm">Dispatched Announcements Feed</h3>
           <span className="text-xs text-slate-400">Live archive</span>
@@ -199,7 +199,7 @@ export function NotificationModule() {
       {/* Compose Modal */}
       {isComposeOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+          <div className="glass-primary rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <h3 className="font-bold text-slate-900 flex items-center gap-2">
                 <Send className="w-5 h-5 text-[#FFC107]" /> Broadcast New Announcement

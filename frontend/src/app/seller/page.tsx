@@ -955,7 +955,7 @@ export default function SellerPortalPage() {
                         {sellerProducts.map(p => (
                           <tr key={p.id} className="hover:bg-white/5 transition-colors">
                             <td className="py-3 px-3">
-                              <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                              <div className="w-10 h-10 rounded-xl overflow-hidden glass-secondary/5 border border-white/10 flex items-center justify-center shrink-0">
                                 {p.image ? (
                                   <img
                                     src={p.image}

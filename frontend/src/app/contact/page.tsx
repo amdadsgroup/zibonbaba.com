@@ -36,7 +36,7 @@ export default function ContactPage() {
         </div>
 
         {/* Hero Header */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
+        <div className="glass-primary border border-slate-200/80 rounded-2xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
           <div className="flex items-center gap-3 text-amber-500 mb-3">
             <MessageSquare className="w-6 h-6" />
@@ -52,7 +52,7 @@ export default function ContactPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Contact Details Card */}
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-sm text-slate-700">
+          <div className="glass-primary border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6 text-sm text-slate-700">
             <h2 className="text-base font-bold text-slate-900">Corporate Headquarters</h2>
 
             <div className="space-y-4 text-xs">
@@ -100,7 +100,7 @@ export default function ContactPage() {
           </div>
 
           {/* Interactive Form */}
-          <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div className="lg:col-span-2 glass-primary border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
             {submitted ? (
               <div className="py-12 text-center space-y-4">
                 <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">

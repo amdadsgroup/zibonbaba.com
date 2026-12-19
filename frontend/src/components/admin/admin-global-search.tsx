@@ -101,7 +101,7 @@ export default function AdminGlobalSearch({ isOpen, onClose, onNavigate }: Admin
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden"
+        className="w-full max-w-2xl glass-primary rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}

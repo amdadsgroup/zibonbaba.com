@@ -57,7 +57,7 @@ export default function SellerKYCPage() {
   const overallStatus = 'Under Review';
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -71,7 +71,7 @@ export default function SellerKYCPage() {
       </div>
 
       {/* Progress Tracker */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+      <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
         <div className="flex items-center">
           {steps.map((step, index) => {
             const isCompleted = completedSteps.includes(step.id);
@@ -99,7 +99,7 @@ export default function SellerKYCPage() {
       </div>
 
       {/* Step Content */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+      <div className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
 
         {/* Step 1: Business Info (completed) */}
         {currentStep === 1 && (

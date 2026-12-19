@@ -674,7 +674,7 @@ export default function CustomerAuthPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center text-sm text-gray-500">
+        <div className="min-h-screen zb-ambient-bg flex items-center justify-center text-sm text-gray-500">
           Loading authentication...
         </div>
       }

@@ -148,7 +148,7 @@ export default function SellerStaffPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 font-sans">
+    <div className="min-h-screen zb-dashboard-bg p-6 font-sans">
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
@@ -166,7 +166,7 @@ export default function SellerStaffPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         {stats.map((s) => (
-          <div key={s.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
+          <div key={s.label} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5 flex items-center gap-4">
             <div className={`p-3 rounded-xl ${s.color}`}>
               <s.icon size={20} />
             </div>
@@ -194,7 +194,7 @@ export default function SellerStaffPage() {
       {/* Staff Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
         {staff.map((member) => (
-          <div key={member.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <div key={member.id} className="glass-secondary rounded-xl shadow-sm border border-gray-100 p-5">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center text-white font-bold text-lg shadow">

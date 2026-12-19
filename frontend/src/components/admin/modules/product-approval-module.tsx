@@ -87,7 +87,7 @@ export default function ProductApprovalModule({
 
         <button
           onClick={onRefresh}
-          className="px-3.5 py-2 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-xl glass-secondary border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-50 shadow-2xs transition-colors self-start sm:self-auto"
         >
           Refresh Queue
         </button>
@@ -95,11 +95,11 @@ export default function ProductApprovalModule({
 
       {/* Queue Content */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-neutral-200 p-12 text-center text-xs text-neutral-400">
+        <div className="glass-primary rounded-2xl border border-neutral-200 p-12 text-center text-xs text-neutral-400">
           Loading submission queue...
         </div>
       ) : pendingProducts.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-neutral-200 p-12 text-center shadow-2xs">
+        <div className="glass-primary rounded-2xl border border-neutral-200 p-12 text-center shadow-2xs">
           <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
             <CheckCircle2 size={24} />
           </div>
@@ -113,7 +113,7 @@ export default function ProductApprovalModule({
           {pendingProducts.map((p) => (
             <div
               key={p.id}
-              className="bg-white rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden flex flex-col justify-between hover:shadow-xs transition-shadow"
+              className="glass-primary rounded-2xl border border-neutral-200/90 shadow-2xs overflow-hidden flex flex-col justify-between hover:shadow-xs transition-shadow"
             >
               <div>
                 {/* Image and Badges */}
@@ -199,7 +199,7 @@ export default function ProductApprovalModule({
       {/* Rejection Reason Modal */}
       {rejectModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-neutral-200 p-6">
+          <div className="w-full max-w-md glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <ShieldAlert size={24} />
               <h3 className="font-black text-base text-neutral-900">

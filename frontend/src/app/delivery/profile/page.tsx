@@ -703,7 +703,7 @@ export default function DeliveryProfilePage() {
               <button
                 type="button"
                 onClick={openHistoryModal}
-                className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-white/5 hover:glass-secondary/10 border border-white/10 text-white font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <History size={14} /> History
               </button>
@@ -1514,7 +1514,7 @@ export default function DeliveryProfilePage() {
                 <div className="py-12 text-center text-xs text-gray-400">No delivery records matching filter.</div>
               ) : (
                 historyList.map((item) => (
-                  <div key={item.id} className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2">
+                  <div key={item.id} className="p-4 rounded-2xl glass-primary/[0.02] border border-white/5 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-bold text-xs text-primary">{item.orderDisplayId}</span>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
