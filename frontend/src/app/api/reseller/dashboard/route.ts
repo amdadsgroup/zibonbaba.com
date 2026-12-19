@@ -100,7 +100,7 @@ export async function GET(request: Request) {
             price: item.price,
             profit: 0,
             salesCount: 0,
-            image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500'
+            image: null as string | null
           };
           current.salesCount += item.quantity;
           current.profit += (ro.resellerProfit / Math.max(1, ro.order.items.length));
@@ -124,10 +124,15 @@ export async function GET(request: Request) {
       .filter(w => w.status === 'COMPLETED')
       .reduce((sum, w) => sum + w.amount, 0);
 
-    // Reseller product catalog count
-    const catalogCount = await prisma.resellerProduct.count({
-      where: { resellerId: userId, isActive: true }
-    });
+    // Reseller product catalog count & real referral attributions count
+    const [catalogCount, referredCustomersCount] = await Promise.all([
+      prisma.resellerProduct.count({
+        where: { resellerId: userId, isActive: true }
+      }),
+      prisma.referralAttribution.count({
+        where: { referrerUserId: userId }
+      })
+    ]);
 
     // Recent 8 orders formatted
     const recentOrders = resellerOrders.slice(0, 8).map(ro => ({
@@ -158,6 +163,7 @@ export async function GET(request: Request) {
         pendingPayout: pendingPayoutAmount,
         totalWithdrawn,
         catalogCount,
+        referredCustomersCount,
         counts: {
           pending: pendingOrdersCount,
           inTransit: inTransitOrdersCount,
@@ -169,6 +175,7 @@ export async function GET(request: Request) {
       monthlyTrends: Array.from(monthlyMap.values()),
       recentOrders,
       topProducts,
+      referralCode: user?.referralCode || null,
       profile: user?.resellerProfile || null
     });
   } catch (err: any) {

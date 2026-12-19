@@ -8,15 +8,31 @@ import {
   Plus, Search, Filter, RefreshCw, X, Check, CheckCircle2, Clock, Lock,
   ShieldAlert, LogOut, ArrowRight, ExternalLink, Edit, Trash2, CreditCard,
   Building2, MapPin, Phone, Mail, Eye, Sparkles, ChevronRight, BarChart3,
-  Sliders, ArrowDownRight, Layers, HelpCircle
+  Sliders, ArrowDownRight, Layers, HelpCircle, Share2, FileSpreadsheet, Bell
 } from 'lucide-react';
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar
 } from 'recharts';
 import { useStore } from '@/store/useStore';
+import {
+  ResellerReferralsModule,
+  ResellerReportsModule,
+  ResellerNotificationsModule
+} from '@/components/reseller/reseller-extra-modules';
 
-type ResellerTab = 'dashboard' | 'products' | 'orders' | 'customers' | 'wallet' | 'withdrawals' | 'analytics' | 'profile';
+type ResellerTab =
+  | 'dashboard'
+  | 'products'
+  | 'referrals'
+  | 'orders'
+  | 'customers'
+  | 'wallet'
+  | 'withdrawals'
+  | 'analytics'
+  | 'reports'
+  | 'notifications'
+  | 'profile';
 
 export default function ResellerPortalPage() {
   const router = useRouter();
@@ -507,11 +523,14 @@ export default function ResellerPortalPage() {
             {[
               { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
               { id: 'products', label: 'Product Catalog', icon: Package },
+              { id: 'referrals', label: 'Referral Links & Ledger', icon: Share2 },
               { id: 'orders', label: 'Customer Orders', icon: ShoppingBag },
               { id: 'customers', label: 'My Customers', icon: Users },
               { id: 'wallet', label: 'Wallet & Ledger', icon: Wallet },
               { id: 'withdrawals', label: 'Withdrawals', icon: CreditCard },
               { id: 'analytics', label: 'Analytics', icon: TrendingUp },
+              { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
+              { id: 'notifications', label: 'Notifications', icon: Bell },
               { id: 'profile', label: 'Business Profile', icon: Building2 }
             ].map((tab) => {
               const Icon = tab.icon;
@@ -1400,6 +1419,14 @@ export default function ResellerPortalPage() {
               </form>
             </div>
           )}
+
+          {activeTab === 'referrals' && <ResellerReferralsModule />}
+
+          {activeTab === 'reports' && (
+            <ResellerReportsModule orders={orders} withdrawals={withdrawals} />
+          )}
+
+          {activeTab === 'notifications' && <ResellerNotificationsModule />}
         </main>
       </div>
 
