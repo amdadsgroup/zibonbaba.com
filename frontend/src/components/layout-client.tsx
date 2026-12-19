@@ -22,6 +22,13 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
   const [toast, setToast] = useState<any | null>(null);
 
   const hideStorefront = shouldHideStorefrontHeader(pathname, role, isLoggedIn);
+  const isStandaloneAuthRoute =
+    pathname === '/customer/auth' ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/customer/login' ||
+    pathname === '/customer/register' ||
+    pathname === '/forgot-password';
 
   // Strict Client-Side Role Isolation Guard
   useEffect(() => {
@@ -94,7 +101,14 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
       {/* Hide website storefront header & footer on admin, seller, staff, and management dashboards */}
       <PlatformSyncProvider>
-        {hideStorefront ? (
+        {isStandaloneAuthRoute ? (
+          <div className="flex flex-col min-h-[100dvh] zb-ambient-bg text-[#1F2937] overflow-x-hidden">
+            <PWARegister />
+            <main className="flex-grow flex flex-col w-full relative">
+              {children}
+            </main>
+          </div>
+        ) : hideStorefront ? (
           <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 overflow-x-hidden">
             <PWARegister />
             <main className="flex-grow flex flex-col w-full relative">
