@@ -251,8 +251,7 @@ export default function MobileHomepage() {
                   <p className="text-[9px] text-slate-400 font-bold mt-0.5">{p.vendor}</p>
                   
                   <div className="flex items-baseline gap-1.5 mt-1.5">
-                    <span className="text-sm font-black text-slate-800">৳{(p.price * 80 * 0.8).toFixed(0)}</span>
-                    <span className="text-[9px] text-slate-450 line-through font-bold">৳{(p.price * 80).toFixed(0)}</span>
+                    <span className="text-sm font-black text-slate-800">৳{Number(p.price).toLocaleString()}</span>
                   </div>
                   
                   <div className="w-full bg-slate-200 h-1.5 rounded-full mt-2.5 overflow-hidden">
@@ -286,7 +285,7 @@ export default function MobileHomepage() {
           {products.slice(0, 4).map((p) => {
             const isWished = wishlist.includes(p.id);
             const discountPercent = p.stock <= 5 ? 25 : 15;
-            const finalPrice = (p.price * 80 * (1 - discountPercent/100)).toFixed(0);
+            const finalPrice = Number(p.price).toLocaleString();
 
             return (
               <div key={p.id} className="bg-slate-50 border border-slate-200/50 rounded-2xl p-3 flex flex-col justify-between shadow-sm relative">
@@ -315,7 +314,7 @@ export default function MobileHomepage() {
                   
                   <div className="flex items-baseline gap-1 mt-2">
                     <span className="text-xs font-black text-slate-800">৳{finalPrice}</span>
-                    <span className="text-[9px] text-slate-400 line-through font-bold">৳{(p.price * 80).toFixed(0)}</span>
+                    <span className="text-[9px] text-emerald-600 font-bold">In Stock</span>
                   </div>
                 </div>
 
@@ -364,7 +363,7 @@ export default function MobileHomepage() {
                 <div>
                   <h4 className="text-[11px] font-black text-slate-800 line-clamp-1 leading-tight">{p.name}</h4>
                   <div className="flex items-baseline gap-1 mt-2">
-                    <span className="text-xs font-black text-slate-800">৳{(p.price * 80).toFixed(0)}</span>
+                    <span className="text-xs font-black text-slate-800">৳{Number(p.price).toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -442,7 +441,7 @@ export default function MobileHomepage() {
                 </div>
                 <div>
                   <h4 className="text-[11px] font-black text-slate-805 line-clamp-1 leading-tight">{p.name}</h4>
-                  <span className="text-xs font-black text-slate-800 mt-1 block">৳{(p.price * 80).toFixed(0)}</span>
+                  <span className="text-xs font-black text-slate-800 mt-1 block">৳{Number(p.price).toLocaleString()}</span>
                 </div>
                 <button
                   onClick={() => { addToCart(p); alert(`${p.name} added to cart!`); }}
@@ -489,7 +488,7 @@ export default function MobileHomepage() {
                 <div>
                   <h4 className="text-[11px] font-black text-slate-800 line-clamp-1 leading-tight">{p.name}</h4>
                   <div className="flex items-baseline gap-1 mt-2">
-                    <span className="text-xs font-black text-slate-800">৳{(p.price * 80).toFixed(0)}</span>
+                    <span className="text-xs font-black text-slate-800">৳{Number(p.price).toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -535,7 +534,7 @@ export default function MobileHomepage() {
 
                 <div>
                   <h4 className="text-[11px] font-black text-slate-800 line-clamp-1 leading-tight">{p.name}</h4>
-                  <span className="text-xs font-black text-slate-800 mt-1 block">৳{(p.price * 80).toFixed(0)}</span>
+                  <span className="text-xs font-black text-slate-800 mt-1 block">৳{Number(p.price).toLocaleString()}</span>
                 </div>
 
                 <button
