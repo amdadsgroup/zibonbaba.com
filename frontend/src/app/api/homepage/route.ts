@@ -99,8 +99,8 @@ export async function GET() {
       }
     ];
 
-    // Parallelize category and product queries with selective column projections
-    const [categories, products] = await Promise.all([
+    // Parallelize category, product, and approved store queries
+    const [categories, products, stores] = await Promise.all([
       prisma.category.findMany({
         select: { name: true },
         orderBy: { name: 'asc' }
@@ -114,7 +114,7 @@ export async function GET() {
           basePrice: true,
           description: true,
           category: { select: { name: true } },
-          store: { select: { name: true } },
+          store: { select: { id: true, name: true } },
           variants: {
             take: 1,
             select: {
@@ -122,6 +122,18 @@ export async function GET() {
               inventory: { select: { quantity: true } }
             }
           }
+        }
+      }),
+      prisma.store.findMany({
+        where: { isApproved: true },
+        take: 8,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          logo: true,
+          description: true,
+          _count: { select: { products: true } }
         }
       })
     ]);
@@ -153,7 +165,14 @@ export async function GET() {
       banners,
       categories: ['All', ...categories.map((c) => c.name)],
       products: formattedProducts,
-      flashSales: formattedProducts.slice(0, 6)
+      flashSales: formattedProducts.slice(0, 6),
+      featuredStores: stores.map((s) => ({
+        id: s.id,
+        name: s.name,
+        logo: s.logo || null,
+        description: s.description || 'Verified Zibonbaba multi-vendor merchant',
+        productCount: s._count?.products || 0
+      }))
     };
 
     // Cache computed payload in memory
