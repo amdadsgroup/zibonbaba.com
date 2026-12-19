@@ -274,35 +274,47 @@ export default function Footer() {
 
       {/* Bottom Copyright */}
       <div className="bg-slate-950 py-5 border-t border-slate-800/80 text-center text-xs text-slate-400">
-        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 justify-center md:justify-start">
-            <p className="flex items-center gap-1.5">
+        <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex flex-col gap-3">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+            <p className="flex items-center gap-1.5 whitespace-nowrap">
               © {new Date().getFullYear()} Zibonbaba.com. All Rights Reserved.
             </p>
-            <span className="hidden sm:inline text-slate-700">•</span>
-            <p className="inline-flex items-center gap-1.5 text-slate-400">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-amber-400/10 border border-amber-400/20 text-amber-400 font-mono text-[11px] font-bold">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-slate-400 text-xs">
+              <Link href="/privacy-policy" className="hover:text-amber-400 transition-colors">Privacy Policy</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/terms" className="hover:text-amber-400 transition-colors">Terms of Service</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/return-policy" className="hover:text-amber-400 transition-colors">Return & Refund</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/delivery-policy" className="hover:text-amber-400 transition-colors">Delivery Policy</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/payment-policy" className="hover:text-amber-400 transition-colors">Payment Policy</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/cancellation-policy" className="hover:text-amber-400 transition-colors">Cancellation</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/seller-agreement" className="hover:text-amber-400 transition-colors">Seller Agreement</Link>
+              <span className="text-slate-700">•</span>
+              <Link href="/contact" className="hover:text-amber-400 transition-colors">Contact Us</Link>
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-slate-800/60 flex items-center justify-center">
+            <a
+              href="https://amdadsgroup.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-400 hover:text-amber-400 transition-colors"
+            >
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-amber-400/10 border border-amber-400/20 text-amber-400 font-mono text-[11px] font-bold shrink-0">
                 &lt;/&gt;
               </span>
-              <span>Built With <strong className="text-white font-semibold tracking-wide hover:text-amber-400 transition-colors">AMDADS GROUP</strong></span>
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-slate-400 text-xs">
-            <Link href="/privacy-policy" className="hover:text-amber-400 transition-colors">Privacy Policy</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/terms" className="hover:text-amber-400 transition-colors">Terms of Service</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/return-policy" className="hover:text-amber-400 transition-colors">Return & Refund</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/delivery-policy" className="hover:text-amber-400 transition-colors">Delivery Policy</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/payment-policy" className="hover:text-amber-400 transition-colors">Payment Policy</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/cancellation-policy" className="hover:text-amber-400 transition-colors">Cancellation</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/seller-agreement" className="hover:text-amber-400 transition-colors">Seller Agreement</Link>
-            <span className="text-slate-700">•</span>
-            <Link href="/contact" className="hover:text-amber-400 transition-colors">Contact Us</Link>
+              <span className="whitespace-nowrap">
+                Software Developed By{' '}
+                <strong className="text-white font-semibold tracking-wide hover:text-amber-400 transition-colors">
+                  Amdads Group
+                </strong>
+              </span>
+            </a>
           </div>
         </div>
       </div>
