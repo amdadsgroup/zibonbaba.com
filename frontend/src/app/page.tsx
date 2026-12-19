@@ -327,7 +327,7 @@ export default function HomePage() {
             3. FLASH DEALS & SPECIAL OFFERS (REAL PRODUCTS, NO FAKE COUNTDOWNS)
            ===================================================================== */}
         {flashDeals.length > 0 && (
-          <section aria-label="Featured Deals" className="glass-primary rounded-3xl p-5 sm:p-6 space-y-5">
+          <section id="flash-sale" aria-label="Featured Deals" className="glass-primary rounded-3xl p-5 sm:p-6 space-y-5 scroll-mt-44">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="w-10 h-10 rounded-2xl bg-[#FFC107] text-[#1F2937] flex items-center justify-center shadow-xs">
@@ -487,7 +487,7 @@ export default function HomePage() {
             5. FEATURED VERIFIED SHOPS (REAL APPROVED DB STORES)
            ===================================================================== */}
         {featuredStores.length > 0 && (
-          <section aria-label="Featured Shops" className="space-y-4">
+          <section id="vendors" aria-label="Featured Shops" className="space-y-4 scroll-mt-44">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black text-[#1F2937] tracking-tight">
