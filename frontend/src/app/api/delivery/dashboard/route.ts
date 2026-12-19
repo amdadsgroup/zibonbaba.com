@@ -95,7 +95,7 @@ export async function GET(request: Request) {
       const ro = a.order?.resellerOrder;
       const cust = a.order?.customer;
       const recipientName = ro?.customerName || cust?.profile?.fullName || 'Valued Customer';
-      const recipientPhone = ro?.customerPhone || cust?.phone || '+8801700000000';
+      const recipientPhone = ro?.customerPhone || cust?.phone || null;
       const shippingAddress = ro?.shippingAddress || 'Customer Address, Bangladesh';
 
       return {

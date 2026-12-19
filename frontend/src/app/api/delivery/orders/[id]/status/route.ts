@@ -16,7 +16,7 @@ export async function POST(
     const { id } = await params;
     const userId = context.user.id;
     const body = await request.json();
-    const { newStatus, otp, failedReason, proofNotes, codCollected, expectedVersion } = body;
+    const { newStatus, otp, failedReason, proofNotes, codCollected, expectedVersion, latitude, longitude } = body;
 
     if (!newStatus) {
       return NextResponse.json({ error: 'Target status is required.' }, { status: 400 });
@@ -34,6 +34,8 @@ export async function POST(
       return NextResponse.json({ error: 'Delivery assignment not found or access denied.' }, { status: 404 });
     }
 
+    const previousStatus = assignment.status;
+
     const result = await executeOrderStatusTransition({
       orderId: assignment.orderId,
       targetStatus: newStatus,
@@ -48,6 +50,20 @@ export async function POST(
       proofNotes,
       codCollected,
       failedReason
+    });
+
+    // Record immutable DeliveryStatusHistory audit row
+    await prisma.deliveryStatusHistory.create({
+      data: {
+        deliveryAssignmentId: assignment.id,
+        previousStatus,
+        newStatus: String(newStatus).toUpperCase(),
+        changedById: userId,
+        changedByRole: context.user.role,
+        reason: failedReason || proofNotes || null,
+        latitude: typeof latitude === 'number' ? latitude : null,
+        longitude: typeof longitude === 'number' ? longitude : null
+      }
     });
 
     return NextResponse.json({

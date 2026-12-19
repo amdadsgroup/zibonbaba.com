@@ -42,8 +42,9 @@ import {
   Info
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
+import { DeliveryManagerAnalyticsModule } from '@/components/delivery/delivery-manager-analytics';
 
-type HubTab = 'dispatch' | 'fleet' | 'inbound' | 'hubs';
+type HubTab = 'dispatch' | 'fleet' | 'inbound' | 'hubs' | 'analytics';
 
 export default function DeliveryHubPage() {
   const { isLoggedIn, role, username, logout } = useStore();
@@ -729,6 +730,18 @@ export default function DeliveryHubPage() {
               <Building2 size={15} />
               Hub Directory ({hubs.length})
             </button>
+
+            <button
+              onClick={() => setActiveTab('analytics')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeTab === 'analytics'
+                  ? 'bg-[#FFC107] text-slate-950 shadow-md'
+                  : 'text-gray-700 hover:text-[#1F2937] hover:glass-secondary'
+              }`}
+            >
+              <ClipboardList size={15} />
+              Analytics & Exceptions
+            </button>
           </div>
 
           {/* Bulk Actions if Orders Selected */}
@@ -1255,6 +1268,10 @@ export default function DeliveryHubPage() {
               ))}
             </div>
           </div>
+        )}
+
+        {activeTab === 'analytics' && (
+          <DeliveryManagerAnalyticsModule orders={orders} riders={riders} />
         )}
       </main>
 
