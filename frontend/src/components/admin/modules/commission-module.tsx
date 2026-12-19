@@ -1,17 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Percent,
   DollarSign,
-  TrendingUp,
   Store,
-  FolderTree,
-  Save,
   CheckCircle2,
   AlertCircle,
-  HelpCircle,
-  ArrowRight
+  GitBranch,
+  BookOpen,
+  RefreshCw
 } from 'lucide-react';
 import { CategoryItem, VendorItem } from '../types';
 
@@ -23,31 +22,87 @@ interface CommissionModuleProps {
 }
 
 export default function CommissionModule({
-  categories,
   vendors,
   isLoading,
   onRefresh
 }: CommissionModuleProps) {
-  const [globalRate, setGlobalRate] = useState('10.0');
-  const [categoryRates, setCategoryRates] = useState<Record<string, string>>({
-    'Electronics & Gadgets': '5.0',
-    'Apparel & Fashion': '8.0',
-    'Health & Beauty': '10.0',
-    'Home & Kitchen': '7.5',
-    'Groceries & Staples': '4.0',
-    'Books & Stationery': '6.0'
-  });
-  const [isSaved, setIsSaved] = useState(false);
+  const [ledgerSummary, setLedgerSummary] = useState<Record<string, { credits: number; debits: number; net: number; count: number }>>({});
+  const [policy, setPolicy] = useState<any>(null);
+  const [vendorRates, setVendorRates] = useState<Record<string, string>>({});
+  const [savingVendorId, setSavingVendorId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [loadingLedger, setLoadingLedger] = useState(true);
 
-  // Financial Estimates
-  const grossVolume = 284500;
-  const platformRevenue = 28450;
-  const vendorPayouts = grossVolume - platformRevenue;
-
-  const handleSaveRates = () => {
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 3000);
+  const loadLiveData = async () => {
+    setLoadingLedger(true);
+    setErrorMessage(null);
+    try {
+      const [ledgerRes, policyRes] = await Promise.all([
+        fetch('/api/admin/finance/ledger'),
+        fetch('/api/admin/commissions/policy')
+      ]);
+      if (ledgerRes.ok) {
+        const ledgerData = await ledgerRes.json();
+        setLedgerSummary(ledgerData.summary || {});
+      }
+      if (policyRes.ok) {
+        const policyData = await policyRes.json();
+        setPolicy(policyData.policy || null);
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to load live commission summaries.');
+    } finally {
+      setLoadingLedger(false);
+    }
   };
+
+  useEffect(() => {
+    loadLiveData();
+  }, []);
+
+  useEffect(() => {
+    const map: Record<string, string> = {};
+    for (const v of vendors) {
+      map[v.id] = String(v.commissionRate ?? 10);
+    }
+    setVendorRates(map);
+  }, [vendors]);
+
+  const handleSaveVendorRate = async (vendorId: string, vendorName: string) => {
+    setSavingVendorId(vendorId);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    const rateNum = Number(vendorRates[vendorId]);
+    if (Number.isNaN(rateNum) || rateNum < 0 || rateNum > 100) {
+      setErrorMessage('Commission rate must be between 0% and 100%.');
+      setSavingVendorId(null);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/sellers/${vendorId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          commissionRate: rateNum,
+          commissionReason: 'Updated via Admin Commission Module'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update vendor commission rate.');
+      setStatusMessage(`Updated ${vendorName} commission rate to ${rateNum}% (isolated per vendor; history recorded).`);
+      onRefresh();
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Failed to save vendor commission rate.');
+    } finally {
+      setSavingVendorId(null);
+    }
+  };
+
+  const vendorCommissionTotal = Number(ledgerSummary.VENDOR_COMMISSION?.net || 0);
+  const vendorEarningsTotal = Number(ledgerSummary.VENDOR_EARNINGS?.net || 0);
+  const hierarchyCommissionTotal = Number(ledgerSummary.HIERARCHY_COMMISSION?.net || 0);
 
   return (
     <div className="space-y-6">
@@ -58,153 +113,171 @@ export default function CommissionModule({
             Marketplace Commission & Revenue Engine
           </h2>
           <p className="text-xs text-neutral-500 font-medium">
-            Define multi-tiered commission rates across categories, global rules, and individual merchant contracts.
+            Live database totals from the 8-category financial ledger and independent vendor contracts.
           </p>
         </div>
 
-        <button
-          onClick={handleSaveRates}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-neutral-900 font-bold text-xs shadow-xs transition-colors self-start sm:self-auto"
-        >
-          <Save size={15} />
-          <span>Save Commission Matrix</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/hierarchy"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
+          >
+            <GitBranch size={14} className="text-amber-600" />
+            <span>Global Hierarchy Rates</span>
+          </Link>
+          <Link
+            href="/admin/finance"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-neutral-200 hover:bg-neutral-50 text-xs font-bold text-neutral-800"
+          >
+            <BookOpen size={14} className="text-amber-600" />
+            <span>8-Category Ledger</span>
+          </Link>
+          <button
+            onClick={() => {
+              loadLiveData();
+              onRefresh();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-neutral-900 font-bold text-xs"
+          >
+            <RefreshCw size={14} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
-      {/* Financial Split Summary Cards */}
+      {/* Policy Guard Banner */}
+      {policy && !policy.liveSettlementEnabled && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
+          <AlertCircle size={16} className="text-amber-600 shrink-0 mt-0.5" />
+          <span>
+            <strong>Hierarchy Live Settlement Disabled:</strong> Current policy is{' '}
+            <code className="px-1 py-0.5 bg-white rounded border">{policy.hierarchyDeductedFrom}</code>.
+            Hierarchy commissions stay <strong>PENDING</strong> until Super Admin approves the policy.
+          </span>
+        </div>
+      )}
+
+      {/* Live Ledger Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-neutral-500 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Gross Order Value (GMV)</span>
-            <DollarSign size={18} className="text-neutral-400" />
-          </div>
-          <div className="text-2xl font-black text-neutral-900">
-            ৳{grossVolume.toLocaleString()}
-          </div>
-          <p className="text-[11px] text-neutral-400 mt-1 font-medium">Total merchandise value transacted</p>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-amber-600 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Platform Retained Commission</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Vendor Platform Commission</span>
             <Percent size={18} />
           </div>
           <div className="text-2xl font-black text-amber-700">
-            ৳{platformRevenue.toLocaleString()}
+            {loadingLedger ? '...' : `৳${vendorCommissionTotal.toLocaleString()}`}
           </div>
-          <p className="text-[11px] text-neutral-400 mt-1 font-medium">Direct marketplace fee earnings</p>
+          <p className="text-[11px] text-neutral-400 mt-1 font-medium">
+            {ledgerSummary.VENDOR_COMMISSION?.count || 0} live ledger entries
+          </p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
           <div className="flex items-center justify-between text-emerald-600 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider">Disbursable Seller Payouts</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Net Vendor Earnings</span>
             <Store size={18} />
           </div>
           <div className="text-2xl font-black text-emerald-700">
-            ৳{vendorPayouts.toLocaleString()}
+            {loadingLedger ? '...' : `৳${vendorEarningsTotal.toLocaleString()}`}
           </div>
-          <p className="text-[11px] text-neutral-400 mt-1 font-medium">Net merchant earnings payable weekly</p>
+          <p className="text-[11px] text-neutral-400 mt-1 font-medium">
+            {ledgerSummary.VENDOR_EARNINGS?.count || 0} live ledger entries
+          </p>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+          <div className="flex items-center justify-between text-neutral-600 mb-2">
+            <span className="text-xs font-bold uppercase tracking-wider">Hierarchy Commission</span>
+            <DollarSign size={18} />
+          </div>
+          <div className="text-2xl font-black text-neutral-900">
+            {loadingLedger ? '...' : `৳${hierarchyCommissionTotal.toLocaleString()}`}
+          </div>
+          <p className="text-[11px] text-neutral-400 mt-1 font-medium">
+            {ledgerSummary.HIERARCHY_COMMISSION?.count || 0} live ledger entries
+          </p>
         </div>
       </div>
 
-      {isSaved && (
+      {statusMessage && (
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
           <CheckCircle2 size={16} />
-          <span>Commission policies synchronized across all checkout and ledger engines.</span>
+          <span>{statusMessage}</span>
         </div>
       )}
 
-      {/* Global & Category Commission Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Global Policy Card */}
-        <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs space-y-4">
+      {errorMessage && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold flex items-center gap-2">
+          <AlertCircle size={16} />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* Independent Vendor Commission Table */}
+      <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
+        <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="font-bold text-sm text-neutral-900 uppercase tracking-wider">
-              Default Global Rate
+              Independent Vendor Commission Rates
             </h3>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Fallback fee applied when no specific category or vendor override is declared.
+              Changing one vendor&apos;s rate never affects any other vendor. Rate history is recorded automatically.
             </p>
           </div>
-
-          <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-bold text-neutral-800">Standard Marketplace Fee</span>
-              <span className="text-[11px] text-neutral-400 block font-mono">Deducted per settled order</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <input
-                type="number"
-                step="0.1"
-                value={globalRate}
-                onChange={(e) => setGlobalRate(e.target.value)}
-                className="w-16 p-2 bg-white border border-neutral-300 rounded-lg text-sm font-black text-neutral-900 text-center font-mono outline-none focus:border-amber-400"
-              />
-              <span className="font-bold text-sm text-neutral-700">%</span>
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 font-medium">
-            💡 Commissions are calculated and escrowed on checkout, then settled to vendors once order status reaches <span className="font-bold">DELIVERED</span> and the 7-day return window elapses.
-          </div>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">
+            {vendors.length} Vendors
+          </span>
         </div>
 
-        {/* Category-Specific Rates Table */}
-        <div className="lg:col-span-2 bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="font-bold text-sm text-neutral-900 uppercase tracking-wider">
-                Category-Specific Commission Rates
-              </h3>
-              <p className="text-xs text-neutral-500 mt-0.5">
-                Dynamic category overrides reflecting industry margins in Bangladesh
-              </p>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600">
-              {Object.keys(categoryRates).length} Rules Active
-            </span>
-          </div>
-
+        {isLoading ? (
+          <p className="text-xs text-neutral-500 py-6">Loading vendors...</p>
+        ) : vendors.length === 0 ? (
+          <p className="text-xs text-neutral-500 py-6">No vendor stores found.</p>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-neutral-100 bg-neutral-50/60 text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
-                  <th className="py-3 px-4 font-semibold">Category</th>
-                  <th className="py-3 px-4 font-semibold text-center">Standard Industry Margin</th>
-                  <th className="py-3 px-4 font-semibold text-right">Commission Rate</th>
+                  <th className="py-3 px-4 font-semibold">Store</th>
+                  <th className="py-3 px-4 font-semibold">Owner</th>
+                  <th className="py-3 px-4 font-semibold text-right">Commission Rate (%)</th>
+                  <th className="py-3 px-4 font-semibold text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {Object.entries(categoryRates).map(([catName, rate]) => (
-                  <tr key={catName} className="hover:bg-neutral-50/60 transition-colors">
-                    <td className="py-3 px-4 font-bold text-neutral-800">
-                      {catName}
-                    </td>
-                    <td className="py-3 px-4 text-center text-neutral-500">
-                      {catName.includes('Electronic') ? 'Low Margin (3-8%)' : 'High Margin (10-25%)'}
+                {vendors.map((v) => (
+                  <tr key={v.id} className="hover:bg-neutral-50/60 transition-colors">
+                    <td className="py-3 px-4 font-bold text-neutral-800">{v.name}</td>
+                    <td className="py-3 px-4 text-neutral-500">{v.ownerName || v.ownerEmail || '—'}</td>
+                    <td className="py-3 px-4 text-right">
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        value={vendorRates[v.id] ?? String(v.commissionRate ?? 10)}
+                        onChange={(e) =>
+                          setVendorRates((prev) => ({ ...prev, [v.id]: e.target.value }))
+                        }
+                        className="w-20 p-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-black text-neutral-900 text-center font-mono outline-none focus:border-amber-400"
+                      />
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        <input
-                          type="number"
-                          step="0.1"
-                          value={rate}
-                          onChange={(e) =>
-                            setCategoryRates({ ...categoryRates, [catName]: e.target.value })
-                          }
-                          className="w-16 p-1.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs font-black text-neutral-900 text-center font-mono outline-none focus:border-amber-400"
-                        />
-                        <span className="font-bold text-xs text-neutral-600">%</span>
-                      </div>
+                      <button
+                        disabled={savingVendorId === v.id}
+                        onClick={() => handleSaveVendorRate(v.id, v.name)}
+                        className="px-3 py-1.5 rounded-lg bg-[#FFC107] hover:bg-[#FFB800] text-neutral-900 font-bold text-xs disabled:opacity-50"
+                      >
+                        {savingVendorId === v.id ? 'Saving...' : 'Save Rate'}
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
 }
-

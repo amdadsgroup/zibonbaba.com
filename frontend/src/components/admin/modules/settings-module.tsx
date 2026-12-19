@@ -1,4 +1,3 @@
-'use strict';
 'use client';
 
 import React, { useState } from 'react';
@@ -77,6 +76,31 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
     try {
       if (onSaveSettings) {
         await onSaveSettings(payload);
+      } else {
+        const res = await fetch('/api/admin/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            platformName,
+            currency: currencyCode,
+            currencySymbol,
+            shippingCost: Number(insideDhakaFee),
+            freeShippingThreshold: Number(freeShippingThreshold),
+            globalVAT: Number(globalVat),
+            platformCommission: Number(globalCommission),
+            minWithdrawalAmount: Number(minVendorPayout),
+            maintenanceMode,
+            gateways: {
+              SSLCommerz: sslcommerzEnabled,
+              bKash: bkashEnabled,
+              CashOnDelivery: codEnabled
+            }
+          })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to save settings');
+        }
       }
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 3000);

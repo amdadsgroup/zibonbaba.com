@@ -19,10 +19,31 @@ export function middleware(request: NextRequest) {
   }
 
   const normalizedRole = role ? role.trim().toUpperCase() : null;
-  const isAdminRole = normalizedRole === 'ADMIN' || normalizedRole === 'SUPER_ADMIN';
+  const ADMIN_PORTAL_ROLES = [
+    'ADMIN',
+    'SUPER_ADMIN',
+    'FINANCE_ADMIN',
+    'OPERATIONS_MANAGER',
+    'SUPPORT_AGENT',
+    'MANAGER',
+    'ACCOUNTANT',
+    'CUSTOMER_SUPPORT',
+    'MARKETING',
+    'WAREHOUSE_MANAGER',
+    'INVENTORY_MANAGER',
+    'DELIVERY_MANAGER',
+    'AREA_MANAGER'
+  ];
+  const isAdminRole = normalizedRole !== null && ADMIN_PORTAL_ROLES.includes(normalizedRole);
   const isSellerRole = normalizedRole === 'VENDOR_ADMIN' || normalizedRole === 'VENDOR_STAFF' || normalizedRole === 'SELLER' || normalizedRole === 'VENDOR';
   const isResellerRole = normalizedRole === 'RESELLER';
-  const isDeliveryRole = normalizedRole === 'DELIVERY_MAN' || normalizedRole === 'DELIVERYMAN' || normalizedRole === 'COURIER' || normalizedRole === 'DELIVERY_MANAGER';
+  const isDeliveryRole =
+    normalizedRole === 'DELIVERY_MAN' ||
+    normalizedRole === 'DELIVERYMAN' ||
+    normalizedRole === 'COURIER' ||
+    normalizedRole === 'DELIVERY_MANAGER' ||
+    normalizedRole === 'AREA_MANAGER' ||
+    normalizedRole === 'DELIVERY_STAFF';
 
   // 1. ADMIN PORTAL ROUTE PROTECTION
   if (pathname.startsWith('/admin') || pathname.startsWith('/superadmin')) {

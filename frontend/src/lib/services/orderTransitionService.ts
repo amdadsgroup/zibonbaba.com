@@ -102,10 +102,10 @@ export async function executeOrderStatusTransition(input: OrderTransitionInput):
     }
   }
 
-  // 4. Verify OTP for delivery completion if configured
-  if (normalizedTarget === 'DELIVERED' && order.deliveryAssignment?.deliveryOtp && otp) {
-    if (otp.toString().trim() !== order.deliveryAssignment.deliveryOtp.toString().trim()) {
-      throw new Error('Invalid delivery OTP entered. Please verify with customer.');
+  // 4. Strictly enforce OTP for delivery completion whenever configured
+  if (normalizedTarget === 'DELIVERED' && order.deliveryAssignment?.deliveryOtp) {
+    if (!otp || otp.toString().trim() !== order.deliveryAssignment.deliveryOtp.toString().trim()) {
+      throw new Error('Valid delivery OTP is required to mark this order as DELIVERED. Please verify with the customer.');
     }
   }
 

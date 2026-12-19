@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { wouldCreateHierarchyCycle } from '@/lib/services/commissionEngine';
 
 function generateMemberCode(): string {
   const num = Math.floor(10000 + Math.random() * 89999);
@@ -119,8 +120,14 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Hierarchy member not found.' }, { status: 404 });
     }
 
-    if (parentId === id) {
-      return NextResponse.json({ error: 'A member cannot be their own parent/upline.' }, { status: 400 });
+    if (parentId !== undefined && parentId !== existing.parentId) {
+      const createsCycle = await wouldCreateHierarchyCycle(id, parentId || null);
+      if (createsCycle) {
+        return NextResponse.json(
+          { error: 'Invalid transfer: assigning this upline would create a circular hierarchy relationship.' },
+          { status: 400 }
+        );
+      }
     }
 
     const isTransfer =

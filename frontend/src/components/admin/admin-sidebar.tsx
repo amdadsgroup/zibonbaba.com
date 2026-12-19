@@ -158,10 +158,15 @@ export default function AdminSidebar({
       ]
     },
     {
+      group: 'ERP & Operations',
+      items: [
+        { id: 'dashboard', label: 'ERP Management', icon: Building2, href: '/erp' },
+        { id: 'orders', label: 'POS Terminal', icon: Box, href: '/erp/pos' }
+      ]
+    },
+    {
       group: 'Phase 2 Preview',
       items: [
-        { id: 'future', label: 'POS & ERP Terminal', icon: Building2, isFuture: true },
-        { id: 'future', label: 'Warehouse & Inventory', icon: Box, isFuture: true },
         { id: 'future', label: 'AI Commerce Engine', icon: Brain, isFuture: true }
       ]
     }

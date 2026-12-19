@@ -473,6 +473,7 @@ model Order {
   ledgerEntries      FinancialLedgerEntry[]
   commissionRecords  HierarchyCommissionRecord[]
   referralAttribution ReferralAttribution?
+  payments           Payment[]
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @default(now()) @updatedAt
 
@@ -760,6 +761,7 @@ model DeliveryAssignment {
   deliveredAt         DateTime?
   failedAt            DateTime?
   failedReason        String?
+  statusHistory       DeliveryStatusHistory[]
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 
@@ -1243,6 +1245,91 @@ model IdentityAccessLog {
 
   @@index([identityDocumentId])
   @@index([accessorId])
+  @@index([createdAt])
+}
+
+// =============================================================================
+// PROMPT 03 FOUNDATION: REVIEW (LIVE DRIFT ALIGNMENT), PAYMENT, REFUND & DELIVERY HISTORY
+// =============================================================================
+
+model Review {
+  id         String   @id @default(uuid())
+  userId     String?
+  productId  String?
+  name       String
+  role       String   @default("Verified Buyer")
+  rating     Int      @default(5)
+  comment    String
+  isApproved Boolean  @default(true)
+  isFeatured Boolean  @default(true)
+  avatar     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Payment {
+  id                   String          @id @default(uuid())
+  idempotencyKey       String          @unique
+  orderId              String
+  order                Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId               String?
+  method               String          // COD | SSLCOMMERZ | BKASH | NAGAD | ROCKET | STRIPE | PAYPAL
+  provider             String          // INTERNAL | SSLCOMMERZ | BKASH | etc.
+  gatewayTransactionId String?         @unique
+  amount               Decimal         @db.Decimal(14, 2)
+  currency             String          @default("BDT")
+  status               String          @default("PENDING") // PENDING | INITIATED | VERIFIED | FAILED | REFUNDED | PARTIALLY_REFUNDED
+  verifiedServerSide   Boolean         @default(false)
+  gatewayResponse      String?         // Sanitized JSON (no secrets/card numbers)
+  verifiedAt           DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  refunds              PaymentRefund[]
+
+  @@index([orderId])
+  @@index([status])
+  @@index([method])
+}
+
+model PaymentRefund {
+  id                String   @id @default(uuid())
+  idempotencyKey    String   @unique
+  paymentId         String
+  payment           Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  orderId           String
+  orderItemId       String?
+  refundType        String   @default("FULL") // FULL | PARTIAL
+  amount            Decimal  @db.Decimal(14, 2)
+  currency          String   @default("BDT")
+  reason            String
+  status            String   @default("PENDING") // PENDING | APPROVED | PROCESSED | REJECTED
+  gatewayRefundRef  String?
+  requestedById     String?
+  approvedById      String?
+  processedAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([paymentId])
+  @@index([orderId])
+  @@index([status])
+}
+
+model DeliveryStatusHistory {
+  id                   String             @id @default(uuid())
+  deliveryAssignmentId String
+  deliveryAssignment   DeliveryAssignment @relation(fields: [deliveryAssignmentId], references: [id], onDelete: Cascade)
+  previousStatus       String
+  newStatus            String
+  changedById          String?
+  changedByRole        String?
+  reason               String?
+  latitude             Float?
+  longitude            Float?
+  createdAt            DateTime           @default(now())
+
+  @@index([deliveryAssignmentId])
   @@index([createdAt])
 }
 

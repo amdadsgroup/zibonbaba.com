@@ -138,8 +138,23 @@ export async function POST(req: Request) {
 
     await logAdminAction(customerId, `ORDER_ONLINE_PLACED: OrdersCount=${createdOrders.length}`);
 
-    // Create notifications for customer and merchant stores
+    // Create multi-vendor pickup tasks and notifications for customer & merchant stores
     for (const order of createdOrders) {
+      // 0. Ensure vendor-specific pickup task exists (additive & safe)
+      try {
+        await prisma.deliveryPickupTask.upsert({
+          where: { orderId_storeId: { orderId: order.id, storeId: order.storeId } },
+          create: {
+            orderId: order.id,
+            storeId: order.storeId,
+            status: 'PENDING'
+          },
+          update: {}
+        });
+      } catch (pickupErr) {
+        console.warn('DeliveryPickupTask sync notice:', pickupErr);
+      }
+
       // 1. Notify Customer
       await sendNotification({
         userId: customerId,

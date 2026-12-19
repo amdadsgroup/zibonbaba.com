@@ -166,6 +166,39 @@ export function generateTransactionId(prefix = 'TXN'): string {
 }
 
 /**
+ * Detects whether assigning `proposedParentId` as the parent of `memberId`
+ * would introduce a direct or indirect circular hierarchy (e.g., A -> B -> C -> A).
+ */
+export async function wouldCreateHierarchyCycle(
+  memberId: string,
+  proposedParentId: string | null | undefined,
+  maxDepth = 50
+): Promise<boolean> {
+  if (!proposedParentId) return false;
+  if (memberId === proposedParentId) return true;
+
+  const visited = new Set<string>([memberId]);
+  let currentId: string | null = proposedParentId;
+  let steps = 0;
+
+  while (currentId && steps < maxDepth) {
+    if (visited.has(currentId)) return true;
+    visited.add(currentId);
+
+    const node: { parentId: string | null } | null = await prisma.hierarchyMember.findUnique({
+      where: { id: currentId },
+      select: { parentId: true }
+    });
+
+    if (!node) return false;
+    currentId = node.parentId;
+    steps += 1;
+  }
+
+  return false;
+}
+
+/**
  * Retrieve the active CommissionPolicy from DB (or safe default with liveSettlementEnabled = false).
  */
 export async function getActiveCommissionPolicy() {
