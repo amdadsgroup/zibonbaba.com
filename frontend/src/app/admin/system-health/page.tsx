@@ -131,10 +131,10 @@ export default function AdminSystemHealthPage() {
             {/* Top Status Banner */}
             <div className={`p-6 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
               data.status === 'HEALTHY'
-                ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                 : data.status === 'WARNING'
-                ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
-                : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
+                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}>
               <div className="flex items-center gap-4">
                 <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${

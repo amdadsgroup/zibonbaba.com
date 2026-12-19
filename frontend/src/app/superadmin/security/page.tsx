@@ -332,9 +332,9 @@ export default function SecurityLogsPage() {
                   </td>
                   <td className="py-3 px-4">
                     <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
-                      log.status === 'ALLOWED' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
-                      log.status === 'BLOCKED' ? 'bg-rose-950 text-rose-400 border border-rose-800' :
-                      'bg-amber-950 text-amber-400 border border-amber-800'
+                      log.status === 'ALLOWED' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                      log.status === 'BLOCKED' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                      'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}>
                       {log.status}
                     </span>

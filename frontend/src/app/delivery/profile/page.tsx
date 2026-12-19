@@ -554,7 +554,7 @@ export default function DeliveryProfilePage() {
 
         {/* Suspended Account Alert */}
         {isSuspended && (
-          <div className="p-5 rounded-3xl bg-red-950/40 border border-red-500/30 text-red-200 space-y-2">
+          <div className="p-5 rounded-3xl bg-red-50 border border-red-200 text-red-800 space-y-2">
             <div className="flex items-center gap-2 font-bold text-red-400">
               <ShieldAlert size={20} />
               <span>Account Suspended by Operations</span>

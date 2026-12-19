@@ -1047,7 +1047,7 @@ export default function SellerPortalPage() {
                 </h3>
                 <form onSubmit={handleAddProduct} className="space-y-3 text-xs font-bold">
                   {/* PRODUCT IMAGE UPLOAD SECTION */}
-                  <div className="bg-black/30 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
+                  <div className="bg-white/75 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
                         <ImageIcon className="w-3.5 h-3.5 text-primary" />
@@ -1568,7 +1568,7 @@ export default function SellerPortalPage() {
               </h3>
               <form onSubmit={handleSaveEditProduct} className="space-y-3 text-xs font-bold">
                 {/* EDIT PRODUCT IMAGE UPLOAD SECTION */}
-                <div className="bg-black/30 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
+                <div className="bg-white/75 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
                       <ImageIcon className="w-3.5 h-3.5 text-primary" />

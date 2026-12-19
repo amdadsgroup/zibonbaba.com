@@ -683,22 +683,22 @@ export default function MobileHomepage() {
       </section>
 
       {/* 11. NEWSLETTER SUBSCRIPTION FORM */}
-      <section className="py-10 px-4 bg-slate-900 text-white relative overflow-hidden mx-4 my-4 rounded-3xl">
-        <div className="absolute top-0 left-0 w-32 h-32 bg-amber-500 rounded-full blur-3xl opacity-10 pointer-events-none"></div>
+      <section className="py-8 px-4 glass-primary text-[#1F2937] relative overflow-hidden mx-4 my-4 rounded-3xl border border-amber-200/70">
+        <div className="absolute top-0 left-0 w-32 h-32 bg-[#FFC107] rounded-full blur-3xl opacity-15 pointer-events-none"></div>
         <div className="text-center relative z-10">
-          <h2 className="text-lg font-black uppercase tracking-tight">Stay Ahead of the Market</h2>
-          <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">Receive exclusive discount notifications directly.</p>
+          <h2 className="text-lg font-black uppercase tracking-tight text-[#1F2937]">Stay Ahead of the Market</h2>
+          <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">Receive exclusive discount notifications directly.</p>
           
-          <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to newsletter catalog!'); }} className="mt-5 flex flex-col gap-2 p-1 border border-white/10 rounded-2xl bg-white/5 backdrop-blur-sm">
+          <form onSubmit={(e) => { e.preventDefault(); alert('Subscribed to newsletter catalog!'); }} className="mt-5 flex flex-col gap-2 p-1.5 border border-gray-200/80 rounded-2xl bg-white/80 backdrop-blur-sm">
             <input
               type="email"
               placeholder="Enter your email..."
-              className="bg-transparent text-xs text-white px-3.5 py-3 outline-none placeholder:text-slate-500 font-medium"
+              className="bg-transparent text-xs text-[#1F2937] px-3.5 py-2.5 outline-none placeholder:text-gray-400 font-medium"
               required
             />
             <button
               type="submit"
-              className="bg-[#FFC107] hover:bg-amber-600 text-slate-950 font-black text-[10px] py-3 rounded-xl transition-all uppercase tracking-wider cursor-pointer"
+              className="bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-black text-[10px] py-3 rounded-xl transition-all uppercase tracking-wider cursor-pointer shadow-sm"
             >
               Subscribe
             </button>

@@ -224,23 +224,23 @@ export default function MobileHeader() {
         >
           <div className="w-[82%] max-w-[320px] bg-white h-full flex flex-col justify-between shadow-2xl animate-slide-up overflow-y-auto">
             {/* Drawer Header */}
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+            <div className="p-4 glass-nav text-[#1F2937] flex items-center justify-between border-b border-gray-200/80 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center font-black text-neutral-dark text-base shadow-sm">
+                <div className="w-8 h-8 rounded-xl bg-[#FFC107] flex items-center justify-center font-black text-[#1F2937] text-base shadow-sm">
                   Z
                 </div>
                 <div>
-                  <h3 className="font-black text-sm tracking-tight text-white leading-tight">
-                    Zibon<span className="text-primary">baba</span>
+                  <h3 className="font-black text-sm tracking-tight text-[#1F2937] leading-tight">
+                    Zibon<span className="text-amber-600">baba</span>
                   </h3>
-                  <span className="text-[9px] text-amber-400 font-bold uppercase tracking-wider block">
+                  <span className="text-[9px] text-amber-700 font-bold uppercase tracking-wider block">
                     {language === 'en' ? 'Enterprise Marketplace' : 'এন্টারপ্রাইজ মার্কেটপ্লেস'}
                   </span>
                 </div>
               </div>
               <button 
                 onClick={() => setShowDrawerMenu(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 text-gray-500 hover:text-[#1F2937] rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
