@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import SuperAdminLayout from '@/components/superadmin-layout';
 import {
   Settings,
@@ -20,7 +21,7 @@ import {
 export default function SystemSettingsPage() {
   const [platformName, setPlatformName] = useState('Zibonbaba.com');
   const [supportEmail, setSupportEmail] = useState('support@zibonbaba.com');
-  const [supportPhone, setSupportPhone] = useState('+880 1711-000000');
+  const [supportPhone, setSupportPhone] = useState<string>(CUSTOMER_CARE.phoneDisplay);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
 
   // Security Policy

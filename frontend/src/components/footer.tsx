@@ -3,6 +3,7 @@
 import React from 'react';
 import { Mail, Phone, MapPin, ShieldCheck, Truck, RotateCcw, Headphones, Store, Briefcase, Bike, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 
 export default function Footer() {
   return (
@@ -46,7 +47,12 @@ export default function Footer() {
             </div>
             <div>
               <h4 className="text-sm font-semibold text-white">24/7 Priority Support</h4>
-              <p className="text-xs text-slate-400 mt-0.5">+880 9612-ZIBONBABA helpline</p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                <a href={CUSTOMER_CARE.phoneTel} className="hover:text-amber-400 transition-colors font-semibold">
+                  {CUSTOMER_CARE.phoneDisplay}
+                </a>{' '}
+                helpline
+              </p>
             </div>
           </div>
         </div>
@@ -74,7 +80,18 @@ export default function Footer() {
             </div>
             <div className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>+880 9612-ZIBONBABA</span>
+              <a href={CUSTOMER_CARE.phoneTel} className="hover:text-amber-400 transition-colors font-semibold">
+                {CUSTOMER_CARE.phoneDisplay}
+              </a>
+              <span className="text-slate-600">•</span>
+              <a
+                href={CUSTOMER_CARE.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 transition-colors font-semibold"
+              >
+                WhatsApp
+              </a>
             </div>
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-amber-400 shrink-0" />

@@ -1,8 +1,10 @@
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
+
 export const translations = {
   en: {
     logoText: 'Zibonbaba',
     subLogoText: 'Enterprise Platform',
-    supportText: 'Support: +880 9612-ZIBONBABA',
+    supportText: `Support: ${CUSTOMER_CARE.phoneDisplay}`,
     langSelect: 'Language: English (EN)',
     searchPlaceholder: 'Search premium products, inventory, SKUs...',
     signIn: 'Sign In',
@@ -49,7 +51,7 @@ export const translations = {
   bn: {
     logoText: 'জীবনবাবা',
     subLogoText: 'এন্টারপ্রাইজ প্ল্যাটফর্ম',
-    supportText: 'সহায়তা: +৮৮০ ৯৬১২-জীবনবাবা',
+    supportText: `সহায়তা: ${CUSTOMER_CARE.phoneDisplay}`,
     langSelect: 'ভাষা: বাংলা (BN)',
     searchPlaceholder: 'প্রিমিয়াম পণ্য, ইনভেন্টরি, SKU খুঁজুন...',
     signIn: 'লগইন করুন',

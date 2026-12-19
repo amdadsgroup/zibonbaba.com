@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 
 const DEFAULT_PLATFORM_SETTINGS = {
   platformName: 'Zibonbaba Multi-Vendor Enterprise',
+  supportPhone: CUSTOMER_CARE.phoneDisplay,
+  supportEmail: CUSTOMER_CARE.email,
   currency: 'BDT',
   currencySymbol: '৳',
   shippingCost: 60,

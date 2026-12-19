@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import { 
   Sliders, 
   CreditCard, 
@@ -28,7 +29,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
   // Platform General Settings
   const [platformName, setPlatformName] = useState('Zibonbaba.com');
   const [supportEmail, setSupportEmail] = useState('support@zibonbaba.com');
-  const [supportPhone, setSupportPhone] = useState('+880 1700-000000');
+  const [supportPhone, setSupportPhone] = useState<string>(CUSTOMER_CARE.phoneDisplay);
   const [currencySymbol, setCurrencySymbol] = useState('৳');
   const [currencyCode, setCurrencyCode] = useState('BDT');
   const [timezone, setTimezone] = useState('Asia/Dhaka (GMT+6)');

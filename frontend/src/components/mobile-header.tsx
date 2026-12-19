@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useStore } from '@/store/useStore';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import {
   Search, Bell, ShoppingCart, ArrowLeft, X, HelpCircle, Globe, User,
   Menu, Sparkles, Store, Heart, Package, Phone, ChevronRight, ArrowRight
@@ -409,7 +410,18 @@ export default function MobileHeader() {
               <div className="border-t border-slate-100 pt-3 text-[11px] text-slate-500 space-y-1.5 px-1">
                 <div className="flex items-center gap-2 text-slate-700 font-bold">
                   <Phone className="w-3.5 h-3.5 text-amber-500" />
-                  <span>+880 9612-ZIBONBABA</span>
+                  <a href={CUSTOMER_CARE.phoneTel} className="hover:text-amber-600 transition-colors">
+                    {CUSTOMER_CARE.phoneDisplay}
+                  </a>
+                  <span className="text-slate-300">•</span>
+                  <a
+                    href={CUSTOMER_CARE.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-emerald-600 hover:text-emerald-700 transition-colors"
+                  >
+                    WhatsApp
+                  </a>
                 </div>
                 <p className="text-[10px] text-slate-400">Available 24/7 for friendly customer support</p>
               </div>

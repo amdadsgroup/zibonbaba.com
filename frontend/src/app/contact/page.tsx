@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import { Mail, Phone, MapPin, Clock, Send, MessageSquare, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
 export default function ContactPage() {
@@ -67,8 +68,24 @@ export default function ContactPage() {
               <div className="flex items-start gap-3">
                 <Phone className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div>
-                  <strong className="text-slate-900 block">Helpline Number</strong>
-                  <span className="text-slate-500">+880 9612-ZIBONBABA</span>
+                  <strong className="text-slate-900 block">Customer Care Helpline</strong>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <a
+                      href={CUSTOMER_CARE.phoneTel}
+                      className="text-amber-600 hover:text-amber-700 font-bold"
+                    >
+                      {CUSTOMER_CARE.phoneDisplay}
+                    </a>
+                    <span className="text-slate-300">•</span>
+                    <a
+                      href={CUSTOMER_CARE.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 hover:text-emerald-700 font-semibold"
+                    >
+                      WhatsApp Support
+                    </a>
+                  </div>
                 </div>
               </div>
 

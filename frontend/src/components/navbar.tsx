@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { translations } from '@/utils/translations';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import { getDashboardForRole } from '@/utils/roleRoutes';
 
 // ─────────────────────────────────────────────
@@ -416,7 +417,14 @@ export default function Navbar() {
             </div>
           </div>
           <div className="flex items-center gap-3 sm:gap-4 shrink-0 pl-3">
-            <span className="text-amber-500 font-extrabold hidden sm:inline">{language === 'en' ? 'Helpline: +880 9612-ZIBONBABA' : 'হেল্পলাইন: +৮৮০ ৯৬১২-জীবনবাবা'}</span>
+            <a
+              href={CUSTOMER_CARE.phoneTel}
+              className="text-amber-500 hover:text-amber-400 font-extrabold hidden sm:inline transition-colors"
+            >
+              {language === 'en'
+                ? `Helpline: ${CUSTOMER_CARE.phoneDisplay}`
+                : `হেল্পলাইন: ${CUSTOMER_CARE.phoneDisplay}`}
+            </a>
             <span className="text-slate-700 hidden sm:inline">|</span>
             <Link href="/" className="hover:text-white transition-colors flex items-center gap-1">
               <RefreshCw className="w-3.5 h-3.5" />
