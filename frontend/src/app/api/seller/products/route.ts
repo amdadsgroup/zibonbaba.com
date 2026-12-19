@@ -50,7 +50,7 @@ export async function GET(request: Request) {
         categoryId: p.categoryId,
         status: p.status,
         sku: firstVariant?.sku || p.id.substring(0, 8).toUpperCase(),
-        stock: totalStock || 10,
+        stock: totalStock,
         image: mainImage,
         images: galleryImages,
         createdAt: p.createdAt

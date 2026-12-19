@@ -4,13 +4,29 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   TrendingUp, Package, ShoppingBag, DollarSign, AlertTriangle, RefreshCw, X, Lock, ShieldAlert, Shield, ShieldCheck,
   Trash2, Edit, Clock, Wallet, Bell, Sparkles, Check, LogOut, Plus, ExternalLink, ArrowRight, Store, Users,
-  Upload, Image as ImageIcon, Link as LinkIcon, Camera, CheckCircle2, Loader2
+  Upload, Image as ImageIcon, Link as LinkIcon, Camera, CheckCircle2, Loader2, Boxes, FileSpreadsheet, Star
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
+import {
+  SellerInventoryModule,
+  SellerCustomersReviewsModule,
+  SellerReportsModule,
+  SellerNotificationsModule
+} from '@/components/seller/seller-extra-modules';
 
-type SellerTab = 'analytics' | 'products' | 'orders' | 'wallet' | 'staff' | 'settings';
+type SellerTab =
+  | 'analytics'
+  | 'products'
+  | 'inventory'
+  | 'orders'
+  | 'customers'
+  | 'wallet'
+  | 'reports'
+  | 'notifications'
+  | 'staff'
+  | 'settings';
 
 interface SellerProduct {
   id: string;
@@ -719,10 +735,14 @@ export default function SellerPortalPage() {
         {/* Mobile Horizontal Scrollable Tab Pills */}
         <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
           {[
-            { id: 'analytics', label: 'Analytics', icon: TrendingUp },
+            { id: 'analytics', label: 'Overview', icon: TrendingUp },
             { id: 'products', label: `Products (${sellerProducts.length})`, icon: Package },
+            { id: 'inventory', label: 'Inventory', icon: Boxes },
             { id: 'orders', label: `Orders (${sellerOrders.length})`, icon: ShoppingBag },
-            { id: 'wallet', label: 'Wallet', icon: Wallet },
+            { id: 'customers', label: 'Customers & Reviews', icon: Star },
+            { id: 'wallet', label: 'Earnings & Payouts', icon: Wallet },
+            { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
+            { id: 'notifications', label: 'Notifications', icon: Bell },
             { id: 'staff', label: 'Staff', icon: Users },
             { id: 'settings', label: 'Settings', icon: Store }
           ].map(tab => (
@@ -782,10 +802,14 @@ export default function SellerPortalPage() {
           {/* Navigation Links */}
           <nav className="space-y-1 text-xs font-bold">
             {[
-              { id: 'analytics', label: 'Store Analytics', icon: TrendingUp },
+              { id: 'analytics', label: 'Overview & Analytics', icon: TrendingUp },
               { id: 'products', label: `Products (${sellerProducts.length})`, icon: Package },
+              { id: 'inventory', label: 'Inventory & Stock', icon: Boxes },
               { id: 'orders', label: `Orders (${sellerOrders.length})`, icon: ShoppingBag },
-              { id: 'wallet', label: 'Wallet & Payouts', icon: Wallet },
+              { id: 'customers', label: 'Customers & Reviews', icon: Star },
+              { id: 'wallet', label: 'Earnings & Payouts', icon: Wallet },
+              { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
+              { id: 'notifications', label: 'Notifications', icon: Bell },
               { id: 'staff', label: 'Staff Roles', icon: Users },
               { id: 'settings', label: 'Store Settings', icon: Store }
             ].map(tab => (
@@ -832,9 +856,13 @@ export default function SellerPortalPage() {
           <div>
             <h1 className="text-2xl font-black text-[#1F2937] tracking-tight">
               {activeTab === 'analytics' && 'Store Performance & Analytics'}
-              {activeTab === 'products' && 'Product Inventory Management'}
+              {activeTab === 'products' && 'Product Catalog Management'}
+              {activeTab === 'inventory' && 'Inventory & Stock Control'}
               {activeTab === 'orders' && 'Order Processing Queue'}
-              {activeTab === 'wallet' && 'Seller Escrow Wallet'}
+              {activeTab === 'customers' && 'Customers & Product Reviews'}
+              {activeTab === 'wallet' && 'Earnings, Commissions & Payouts'}
+              {activeTab === 'reports' && 'Business Reports & CSV Export'}
+              {activeTab === 'notifications' && 'Seller Notification Center'}
               {activeTab === 'staff' && 'Store Staff & Roles'}
               {activeTab === 'settings' && 'Store Configuration'}
             </h1>
@@ -1552,6 +1580,26 @@ export default function SellerPortalPage() {
             </form>
           </div>
         )}
+
+        {/* INVENTORY TAB */}
+        {activeTab === 'inventory' && (
+          <SellerInventoryModule onStockUpdated={fetchSellerProducts} />
+        )}
+
+        {/* CUSTOMERS & REVIEWS TAB */}
+        {activeTab === 'customers' && <SellerCustomersReviewsModule />}
+
+        {/* REPORTS & CSV EXPORT TAB */}
+        {activeTab === 'reports' && (
+          <SellerReportsModule
+            orders={sellerOrders}
+            products={sellerProducts}
+            commissionSummary={commissionData.summary}
+          />
+        )}
+
+        {/* NOTIFICATIONS TAB */}
+        {activeTab === 'notifications' && <SellerNotificationsModule />}
 
         {/* EDIT PRODUCT MODAL */}
         {editingProduct && (
