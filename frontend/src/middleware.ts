@@ -127,8 +127,8 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 5. CUSTOMER ACCOUNT AREA PROTECTION
-  if (pathname.startsWith('/account')) {
+  // 5. CUSTOMER & MEMBER ACCOUNT AREA PROTECTION
+  if (pathname.startsWith('/account') || pathname.startsWith('/member')) {
     if (!token) {
       const loginUrl = new URL('/customer/auth', request.url);
       loginUrl.searchParams.set('mode', 'login');

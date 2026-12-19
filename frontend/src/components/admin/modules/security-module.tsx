@@ -25,66 +25,21 @@ interface SecurityModuleProps {
   onRevokeAllOther?: () => Promise<void>;
 }
 
-const SAMPLE_SESSIONS: SecuritySessionItem[] = [
-  {
-    id: 'ses_01',
-    userEmail: 'admin@zibonbaba.com',
-    role: 'SUPER_ADMIN',
-    ipAddress: '103.145.24.12',
-    device: 'Windows 11 · Chrome 130',
-    loginTime: new Date().toISOString(),
-    location: 'Dhaka, Bangladesh',
-    status: 'ACTIVE'
-  },
-  {
-    id: 'ses_02',
-    userEmail: 'finance@zibonbaba.com',
-    role: 'FINANCE_ADMIN',
-    ipAddress: '103.48.26.90',
-    device: 'macOS Sonoma · Safari 17',
-    loginTime: new Date(Date.now() - 10800000).toISOString(),
-    location: 'Chittagong, Bangladesh',
-    status: 'ACTIVE'
-  },
-  {
-    id: 'ses_03',
-    userEmail: 'moderator@zibonbaba.com',
-    role: 'CATALOG_MANAGER',
-    ipAddress: '118.179.88.4',
-    device: 'Ubuntu Linux · Firefox 128',
-    loginTime: new Date(Date.now() - 43200000).toISOString(),
-    location: 'Sylhet, Bangladesh',
-    status: 'ACTIVE'
-  }
-];
-
-const RECENT_BLOCKED_ATTEMPTS = [
-  {
-    ip: '185.220.101.5',
-    target: 'admin@zibonbaba.com',
-    attempts: 8,
-    lastSeen: '12 minutes ago',
-    location: 'Tor Exit Node / Frankfurt',
-    reason: 'Exceeded maximum failed password limit'
-  },
-  {
-    ip: '45.154.255.89',
-    target: 'root@zibonbaba.com',
-    attempts: 14,
-    lastSeen: '1 hour ago',
-    location: 'Seychelles',
-    reason: 'Credential stuffing attack pattern'
-  }
-];
+const RECENT_BLOCKED_ATTEMPTS: {
+  ip: string;
+  target: string;
+  attempts: number;
+  lastSeen: string;
+  location: string;
+  reason: string;
+}[] = [];
 
 export function SecurityModule({
-  sessions = SAMPLE_SESSIONS,
+  sessions = [],
   onRevokeSession,
   onRevokeAllOther
 }: SecurityModuleProps) {
-  const [activeSessions, setActiveSessions] = useState<SecuritySessionItem[]>(
-    sessions.length > 0 ? sessions : SAMPLE_SESSIONS
-  );
+  const [activeSessions, setActiveSessions] = useState<SecuritySessionItem[]>(sessions);
   const [twoFactorEnforced, setTwoFactorEnforced] = useState(true);
   const [sessionTimeout, setSessionTimeout] = useState('60');
 

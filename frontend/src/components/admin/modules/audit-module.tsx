@@ -21,64 +21,11 @@ interface AuditModuleProps {
   logs?: AuditLogItem[];
 }
 
-const SAMPLE_LOGS: AuditLogItem[] = [
-  {
-    id: 'aud_01',
-    timestamp: new Date().toISOString(),
-    adminEmail: 'admin@zibonbaba.com',
-    action: 'VENDOR_APPROVAL',
-    resource: 'Vendor',
-    resourceId: 'vnd_dhaka_gadgets',
-    ipAddress: '103.145.24.12',
-    details: 'Verified national trade license & approved Dhaka Tech Hub'
-  },
-  {
-    id: 'aud_02',
-    timestamp: new Date(Date.now() - 3600000).toISOString(),
-    adminEmail: 'admin@zibonbaba.com',
-    action: 'COMMISSION_RATE_UPDATE',
-    resource: 'Category',
-    resourceId: 'cat_electronics',
-    ipAddress: '103.145.24.12',
-    details: 'Adjusted base category fee from 6% to 5.5%'
-  },
-  {
-    id: 'aud_03',
-    timestamp: new Date(Date.now() - 7200000).toISOString(),
-    adminEmail: 'moderator@zibonbaba.com',
-    action: 'PRODUCT_REJECTION',
-    resource: 'Product',
-    resourceId: 'prd_refurb_iphone',
-    ipAddress: '118.179.88.4',
-    details: 'Rejected unverified refurbished iPhone: Missing authentic serial proof'
-  },
-  {
-    id: 'aud_04',
-    timestamp: new Date(Date.now() - 14400000).toISOString(),
-    adminEmail: 'finance@zibonbaba.com',
-    action: 'PAYOUT_DISBURSED',
-    resource: 'Payout',
-    resourceId: 'pay_disb_8912',
-    ipAddress: '103.48.26.90',
-    details: 'Approved weekly settlement batch: ৳450,000 across 28 merchants'
-  },
-  {
-    id: 'aud_05',
-    timestamp: new Date(Date.now() - 86400000).toISOString(),
-    adminEmail: 'security@zibonbaba.com',
-    action: 'POLICY_ENFORCED',
-    resource: 'Security',
-    resourceId: 'sec_auth_rules',
-    ipAddress: '103.145.24.12',
-    details: 'Strict IP rate-limiting enforced on merchant auth endpoints'
-  }
-];
-
-export function AuditModule({ logs = SAMPLE_LOGS }: AuditModuleProps) {
+export function AuditModule({ logs = [] }: AuditModuleProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState('ALL');
 
-  const displayLogs = (logs.length > 0 ? logs : SAMPLE_LOGS).filter(log => {
+  const displayLogs = logs.filter(log => {
     const matchesSearch = 
       log.adminEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.action.toLowerCase().includes(searchTerm.toLowerCase()) ||

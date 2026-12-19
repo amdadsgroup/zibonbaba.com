@@ -34,6 +34,13 @@ export function getDashboardForRole(role?: string | null): string {
       return '/seller/staff';
     case 'RESELLER':
       return '/reseller';
+    case 'MP':
+    case 'SUPERVISOR':
+    case 'HIGHER_SUPERVISOR':
+    case 'SENIOR_SUPERVISOR':
+    case 'AREA_MANAGER':
+    case 'REGIONAL_MANAGER':
+      return '/member';
     case 'DELIVERY_MAN':
     case 'COURIER':
       return '/delivery';
@@ -88,7 +95,8 @@ export function isDashboardRoute(pathname: string): boolean {
     '/staff',
     '/erp',
     '/delivery',
-    '/reseller'
+    '/reseller',
+    '/member'
   ];
   return dashboardPrefixes.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }

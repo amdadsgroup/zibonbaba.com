@@ -28,50 +28,40 @@ interface NotificationBroadcast {
   recipientCount: number;
 }
 
-const SAMPLE_BROADCASTS: NotificationBroadcast[] = [
-  {
-    id: 'notif_1',
-    title: 'Eid Mega Sale 2026 Scheduled',
-    message: 'Vendors are invited to enroll their highest discounting SKUs for the upcoming Eid festival campaign.',
-    targetAudience: 'VENDORS',
-    channel: 'IN_APP',
-    sentAt: new Date().toISOString(),
-    sentBy: 'admin@zibonbaba.com',
-    status: 'SENT',
-    recipientCount: 48
-  },
-  {
-    id: 'notif_2',
-    title: 'Platform Maintenance Notice: 03:00 AM - 04:00 AM',
-    message: 'Scheduled database indexing and gateway enhancements. Checkout will pause for 10 minutes.',
-    targetAudience: 'ALL',
-    channel: 'IN_APP',
-    sentAt: new Date(Date.now() - 86400000).toISOString(),
-    sentBy: 'operations@zibonbaba.com',
-    status: 'SENT',
-    recipientCount: 1250
-  },
-  {
-    id: 'notif_3',
-    title: 'Cash on Delivery (COD) Threshold Update',
-    message: 'COD is now supported for cart values up to ৳20,000 nationwide with OTP confirmation.',
-    targetAudience: 'CUSTOMERS',
-    channel: 'EMAIL',
-    sentAt: new Date(Date.now() - 172800000).toISOString(),
-    sentBy: 'marketing@zibonbaba.com',
-    status: 'SENT',
-    recipientCount: 890
-  }
-];
-
 export function NotificationModule() {
-  const [broadcasts, setBroadcasts] = useState<NotificationBroadcast[]>(SAMPLE_BROADCASTS);
+  const [broadcasts, setBroadcasts] = useState<NotificationBroadcast[]>([]);
   const [isComposeOpen, setIsComposeOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
   const [targetAudience, setTargetAudience] = useState<'ALL' | 'CUSTOMERS' | 'VENDORS'>('ALL');
   const [channel, setChannel] = useState<'IN_APP' | 'EMAIL' | 'SMS'>('IN_APP');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  React.useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    fetch('/api/admin/notifications', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.notifications)) {
+          setBroadcasts(
+            data.notifications.map((n: any) => ({
+              id: String(n.id),
+              title: n.title || 'Notification',
+              message: n.message || n.body || '',
+              targetAudience: (n.targetAudience || 'ALL') as 'ALL' | 'CUSTOMERS' | 'VENDORS',
+              channel: (n.channel || 'IN_APP') as 'IN_APP' | 'EMAIL' | 'SMS',
+              sentAt: n.createdAt || new Date().toISOString(),
+              sentBy: n.sentBy || 'System',
+              status: (n.status || 'SENT') as 'SENT' | 'SCHEDULED' | 'FAILED',
+              recipientCount: Number(n.recipientCount || 0)
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleBroadcast = (e: React.FormEvent) => {
     e.preventDefault();

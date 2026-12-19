@@ -38,15 +38,46 @@ export default function AdminTopNav({
   onNavigate,
   adminUser = { name: 'Zibonbaba Admin', email: 'admin@zibonbaba.com', role: 'SUPER_ADMIN' },
   onLogout,
-  notificationsCount = 3
+  notificationsCount
 }: AdminTopNavProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [quickActionOpen, setQuickActionOpen] = useState(false);
+  const [liveNotifications, setLiveNotifications] = useState<
+    { id: string; title: string; desc: string; time: string; module: AdminModule }[]
+  >([]);
 
   const profileRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const quickRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    fetch('/api/admin/notifications', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const rows = Array.isArray(data.notifications) ? data.notifications : [];
+        setLiveNotifications(
+          rows.slice(0, 8).map((n: any) => ({
+            id: String(n.id),
+            title: n.title || 'System Notification',
+            desc: n.message || n.body || '',
+            time: n.createdAt ? new Date(n.createdAt).toLocaleDateString() : '',
+            module: 'notifications' as AdminModule
+          }))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const badgeCount = notificationsCount !== undefined ? notificationsCount : liveNotifications.length;
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -65,32 +96,7 @@ export default function AdminTopNav({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const sampleNotifications = [
-    {
-      id: 1,
-      title: 'New Vendor Application',
-      desc: 'Tech Baba Electronics submitted KYC documents for approval',
-      time: '10m ago',
-      type: 'warning',
-      module: 'vendors' as AdminModule
-    },
-    {
-      id: 2,
-      title: 'Order Surge Alert',
-      desc: '15 new orders confirmed in the last hour',
-      time: '25m ago',
-      type: 'info',
-      module: 'orders' as AdminModule
-    },
-    {
-      id: 3,
-      title: 'Product Pending Review',
-      desc: 'Botanical Vitamin C Cream submitted for catalog verification',
-      time: '1h ago',
-      type: 'warning',
-      module: 'product-approval' as AdminModule
-    }
-  ];
+  // Live notifications are loaded from /api/admin/notifications above.
 
   return (
     <header className="h-16 glass-nav border-b px-4 md:px-6 flex items-center justify-between sticky top-0 z-20 select-none">
@@ -198,10 +204,10 @@ export default function AdminTopNav({
             title="Notifications"
           >
             <Bell size={18} />
-            {notificationsCount > 0 && (
+            {badgeCount > 0 && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 animate-ping" />
             )}
-            {notificationsCount > 0 && (
+            {badgeCount > 0 && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500" />
             )}
           </button>
@@ -211,28 +217,34 @@ export default function AdminTopNav({
               <div className="p-3.5 border-b border-neutral-100 flex items-center justify-between">
                 <span className="font-bold text-xs text-neutral-900">Notifications</span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                  {notificationsCount} New
+                  {badgeCount} New
                 </span>
               </div>
               <div className="divide-y divide-neutral-100 max-h-80 overflow-y-auto">
-                {sampleNotifications.map((n) => (
-                  <div
-                    key={n.id}
-                    onClick={() => {
-                      onNavigate(n.module);
-                      setNotificationsOpen(false);
-                    }}
-                    className="p-3 hover:bg-neutral-50 transition-colors cursor-pointer text-left"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-xs text-neutral-800 truncate">{n.title}</span>
-                      <span className="text-[10px] text-neutral-400 flex items-center gap-1">
-                        <Clock size={10} /> {n.time}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-neutral-500 line-clamp-2">{n.desc}</p>
+                {liveNotifications.length === 0 ? (
+                  <div className="p-5 text-center text-xs text-neutral-500">
+                    No new notifications right now.
                   </div>
-                ))}
+                ) : (
+                  liveNotifications.map((n) => (
+                    <div
+                      key={n.id}
+                      onClick={() => {
+                        onNavigate(n.module);
+                        setNotificationsOpen(false);
+                      }}
+                      className="p-3 hover:bg-neutral-50 transition-colors cursor-pointer text-left"
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-bold text-xs text-neutral-800 truncate">{n.title}</span>
+                        <span className="text-[10px] text-neutral-400 flex items-center gap-1">
+                          <Clock size={10} /> {n.time}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-neutral-500 line-clamp-2">{n.desc}</p>
+                    </div>
+                  ))
+                )}
               </div>
               <button
                 onClick={() => {

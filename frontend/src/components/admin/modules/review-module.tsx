@@ -32,50 +32,7 @@ export default function ReviewModule({
   const [replyingReview, setReplyingReview] = useState<ReviewItem | null>(null);
   const [replyText, setReplyText] = useState('');
 
-  const sampleReviews: ReviewItem[] = [
-    {
-      id: 'rev-1',
-      customerName: 'Tanvir Hossain',
-      productName: 'Zibonbaba Ultra Smartwatch Series 9',
-      vendorName: 'Tech Baba Electronics',
-      rating: 5,
-      comment: 'Excellent battery backup and responsive AMOLED display! Fast delivery in Dhanmondi.',
-      status: 'APPROVED',
-      date: '2026-11-13 11:20'
-    },
-    {
-      id: 'rev-2',
-      customerName: 'Mariya Sultana',
-      productName: 'Botanical Vitamin C Brightening Cream',
-      vendorName: 'Glamour Baba Beauty',
-      rating: 4,
-      comment: 'Original product with authentic seal. Skin feels fresh, but packaging was slightly dented.',
-      status: 'APPROVED',
-      date: '2026-11-12 16:45'
-    },
-    {
-      id: 'rev-3',
-      customerName: 'Ashikur Rahman',
-      productName: 'RGB Mechanical Gaming Keyboard',
-      vendorName: 'Tech Baba Electronics',
-      rating: 1,
-      comment: 'Spacebar switch was sticky upon arrival. Requesting replacement.',
-      status: 'PENDING',
-      date: '2026-11-12 10:15'
-    },
-    {
-      id: 'rev-4',
-      customerName: 'Farhana Kabir',
-      productName: 'Sundarban Raw Forest Honey 500g',
-      vendorName: 'Organic Baba Farm Fresh',
-      rating: 5,
-      comment: '100% natural aroma and taste. Highly recommended!',
-      status: 'APPROVED',
-      date: '2026-11-11 18:30'
-    }
-  ];
-
-  const list = reviews.length > 0 ? reviews : sampleReviews;
+  const list = reviews;
 
   const filtered = list.filter((r) => {
     const matchesSearch =

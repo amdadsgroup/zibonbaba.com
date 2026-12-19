@@ -575,11 +575,34 @@ export default function ResellerPortalPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 zb-dashboard-bg/60 border border-gray-200/80 p-6 rounded-3xl">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-black text-[#1F2937]">
-                    Welcome, {profileData?.businessName || username || 'Reseller Partner'} 🚀
+                    Welcome, {profileData?.businessName || username || 'Reseller Partner'}
                   </h2>
                   <p className="text-xs text-gray-500 mt-1">
                     Manage marketplace catalogs, place customer orders, and track your profit settlements.
                   </p>
+                  {(profileData?.referralCode || dashboardData?.referralCode) && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+                        Referral Code: {profileData?.referralCode || dashboardData?.referralCode}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const code = profileData?.referralCode || dashboardData?.referralCode;
+                          if (code && typeof window !== 'undefined') {
+                            navigator.clipboard?.writeText(
+                              `${window.location.origin}/customer/auth?mode=register&ref=${encodeURIComponent(code)}`
+                            );
+                            setSuccessMsg('Referral link copied to clipboard!');
+                            setTimeout(() => setSuccessMsg(''), 2500);
+                          }
+                        }}
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 text-[#1F2937] cursor-pointer"
+                      >
+                        Copy Referral Link
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <button

@@ -27,50 +27,7 @@ export default function BrandModule({
   const [description, setDescription] = useState('');
   const [website, setWebsite] = useState('');
 
-  const sampleBrands: BrandItem[] = [
-    {
-      id: 'b-1',
-      name: 'Sony Bangladesh',
-      slug: 'sony',
-      logo: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=100&auto=format&fit=crop&q=80',
-      description: 'Global electronics and entertainment technology brand.',
-      categoryName: 'Electronics & Gadgets',
-      productCount: 18,
-      status: 'ACTIVE'
-    },
-    {
-      id: 'b-2',
-      name: 'Samsung Official',
-      slug: 'samsung',
-      logo: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=100&auto=format&fit=crop&q=80',
-      description: 'Smartphones, home appliances, and display hardware.',
-      categoryName: 'Electronics & Gadgets',
-      productCount: 24,
-      status: 'ACTIVE'
-    },
-    {
-      id: 'b-3',
-      name: 'Aarong Handcrafts',
-      slug: 'aarong',
-      logo: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=100&auto=format&fit=crop&q=80',
-      description: 'Traditional Bangladeshi apparel, fabrics, and artisan gifts.',
-      categoryName: 'Apparel & Fashion',
-      productCount: 12,
-      status: 'ACTIVE'
-    },
-    {
-      id: 'b-4',
-      name: 'Walton Hi-Tech',
-      slug: 'walton',
-      logo: 'https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=100&auto=format&fit=crop&q=80',
-      description: 'Leading home and electrical appliances manufactured in Bangladesh.',
-      categoryName: 'Home & Kitchen',
-      productCount: 30,
-      status: 'ACTIVE'
-    }
-  ];
-
-  const displayList = brands.length > 0 ? brands : sampleBrands;
+  const displayList = brands;
 
   const filtered = displayList.filter(
     (b) =>

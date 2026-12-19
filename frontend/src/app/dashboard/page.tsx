@@ -23,9 +23,13 @@ import {
   Loader2,
   AlertCircle,
   LogOut,
-  ShieldCheck
+  ShieldCheck,
+  Phone,
+  MessageCircle,
+  Network
 } from 'lucide-react';
 import Link from 'next/link';
+import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 
 type DashTab = 'overview' | 'orders' | 'wishlist' | 'profile';
 
@@ -241,6 +245,46 @@ function CustomerDashboardContent() {
                 <h3 className="text-2xl font-black text-neutral-dark">{stat.value}</h3>
               </div>
             ))}
+          </div>
+
+          {/* Quick Actions & Official Customer Care */}
+          <div className="glass-secondary p-4 rounded-2xl border border-gray-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/categories"
+                className="px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white border border-gray-200 text-xs font-bold text-[#1F2937] transition-colors"
+              >
+                Explore Categories
+              </Link>
+              <Link
+                href="/offers"
+                className="px-3.5 py-2 rounded-xl bg-white/85 hover:bg-white border border-gray-200 text-xs font-bold text-[#1F2937] transition-colors"
+              >
+                Active Offers
+              </Link>
+              <Link
+                href="/member"
+                className="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Network className="w-3.5 h-3.5" /> Member & Referral Console
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={CUSTOMER_CARE.TEL_HREF}
+                className="px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5" /> Customer Care: {CUSTOMER_CARE.DISPLAY_PHONE}
+              </a>
+              <a
+                href={CUSTOMER_CARE.WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+              </a>
+            </div>
           </div>
 
           {/* Recent Orders Preview */}

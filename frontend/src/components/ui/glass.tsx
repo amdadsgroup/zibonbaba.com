@@ -279,3 +279,97 @@ export function GlassEmptyState({
     </GlassSurface>
   );
 }
+
+export function DashboardPageHeader({
+  title,
+  subtitle,
+  badge,
+  icon,
+  actions
+}: {
+  title: string;
+  subtitle?: string;
+  badge?: React.ReactNode;
+  icon?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <GlassSurface
+      variant="primary"
+      className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+    >
+      <div className="flex items-start gap-3.5 min-w-0">
+        {icon && (
+          <div className="w-11 h-11 rounded-2xl bg-[#FFC107]/20 border border-[#FFC107]/40 text-amber-800 flex items-center justify-center shrink-0">
+            {icon}
+          </div>
+        )}
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#1F2937] tracking-tight truncate">
+              {title}
+            </h1>
+            {badge}
+          </div>
+          {subtitle && <p className="text-xs sm:text-sm text-gray-500 mt-0.5">{subtitle}</p>}
+        </div>
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
+    </GlassSurface>
+  );
+}
+
+export function DashboardChartCard({
+  title,
+  subtitle,
+  action,
+  className = '',
+  children
+}: {
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <GlassCard title={title} subtitle={subtitle} action={action} className={className}>
+      {children}
+    </GlassCard>
+  );
+}
+
+export function DashboardLoadingState({
+  label = 'Loading dashboard data...'
+}: {
+  label?: string;
+}) {
+  return (
+    <GlassSurface variant="subtle" className="p-10 flex flex-col items-center justify-center gap-3 text-center">
+      <div className="w-9 h-9 rounded-full border-4 border-[#FFC107] border-t-transparent animate-spin" />
+      <p className="text-xs font-semibold text-gray-500">{label}</p>
+    </GlassSurface>
+  );
+}
+
+export function DashboardErrorState({
+  message,
+  onRetry
+}: {
+  message: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <GlassSurface
+      variant="subtle"
+      className="p-6 border border-[#EF4444]/30 bg-[#EF4444]/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <p className="text-xs sm:text-sm font-semibold text-[#EF4444]">{message}</p>
+      {onRetry && (
+        <GlassButton variant="secondary" onClick={onRetry} className="text-xs px-3 py-1.5 shrink-0">
+          Try Again
+        </GlassButton>
+      )}
+    </GlassSurface>
+  );
+}

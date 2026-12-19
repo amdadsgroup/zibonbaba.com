@@ -1,8 +1,20 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, MapPin, PackageCheck, RefreshCw, Truck } from 'lucide-react';
+import { ArrowLeft, MapPin, PackageCheck, RefreshCw, Truck, Plus, CheckCircle2 } from 'lucide-react';
+import {
+  DashboardPageHeader,
+  DashboardLoadingState,
+  DashboardErrorState,
+  GlassStatCard,
+  GlassCard,
+  GlassTable,
+  GlassBadge,
+  GlassButton,
+  GlassInput,
+  GlassEmptyState
+} from '@/components/ui/glass';
 
 export default function AdminDeliveryNetworkPage() {
   const [areas, setAreas] = useState<any[]>([]);
@@ -10,15 +22,34 @@ export default function AdminDeliveryNetworkPage() {
   const [pickups, setPickups] = useState<any[]>([]);
   const [codRows, setCodRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const loadData = async () => {
+  // Create Area Form State
+  const [showAreaForm, setShowAreaForm] = useState(false);
+  const [areaName, setAreaName] = useState('');
+  const [areaCode, setAreaCode] = useState('');
+  const [division, setDivision] = useState('Dhaka');
+  const [district, setDistrict] = useState('Dhaka');
+  const [deliveryCharge, setDeliveryCharge] = useState('60');
+  const [codChargeRate, setCodChargeRate] = useState('1.0');
+
+  const getHeaders = () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+  };
+
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const [areaRes, pickupRes] = await Promise.all([
-        fetch('/api/admin/delivery-network/areas'),
-        fetch('/api/admin/delivery-network/pickups')
+        fetch('/api/admin/delivery-network/areas', { headers: getHeaders() }),
+        fetch('/api/admin/delivery-network/pickups', { headers: getHeaders() })
       ]);
       const areaData = await areaRes.json();
       const pickupData = await pickupRes.json();
@@ -32,143 +63,221 @@ export default function AdminDeliveryNetworkPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
+
+  const handleCreateArea = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/admin/delivery-network/areas', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          name: areaName,
+          code: areaCode,
+          division,
+          district,
+          deliveryCharge: Number(deliveryCharge),
+          codChargeRate: Number(codChargeRate)
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create delivery area');
+      setNotice(`Delivery area ${data.area.code} (${data.area.name}) created.`);
+      setAreaName('');
+      setAreaCode('');
+      setShowAreaForm(false);
+      await loadData();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-4 sm:p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="p-2 rounded-lg bg-white border border-gray-200 hover:bg-gray-50"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Link>
-            <div>
-              <h1 className="text-2xl font-bold flex items-center gap-2">
-                <Truck className="w-6 h-6 text-[#FFB800]" />
-                Multi-Vendor Delivery Network
-              </h1>
-              <p className="text-sm text-gray-500">
-                Area managers, delivery charges, compensation policies, multi-vendor pickups, and COD reconciliation.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={loadData}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-gray-200 text-sm font-medium hover:bg-gray-50"
-          >
-            <RefreshCw className="w-4 h-4" /> Refresh
-          </button>
-        </div>
+        <DashboardPageHeader
+          title="Multi-Vendor Delivery Network"
+          subtitle="Area managers, delivery charges, compensation policies, multi-vendor pickups, and COD reconciliation."
+          icon={<Truck className="w-6 h-6" />}
+          actions={
+            <>
+              <Link href="/admin">
+                <GlassButton variant="secondary" className="text-xs">
+                  <ArrowLeft className="w-4 h-4" /> Admin Home
+                </GlassButton>
+              </Link>
+              <GlassButton
+                variant="primary"
+                onClick={() => setShowAreaForm((prev) => !prev)}
+                className="text-xs"
+              >
+                <Plus className="w-4 h-4" /> Add Delivery Area
+              </GlassButton>
+              <GlassButton variant="secondary" onClick={loadData} className="text-xs">
+                <RefreshCw className="w-4 h-4" /> Refresh
+              </GlassButton>
+            </>
+          }
+        />
 
-        {error && (
-          <div className="p-3 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-sm">
-            {error}
+        {error && <DashboardErrorState message={error} onRetry={loadData} />}
+        {notice && (
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            {notice}
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="glass-secondary rounded-2xl p-4">
-            <p className="text-xs text-gray-500 font-semibold">DELIVERY AREAS</p>
-            <p className="text-2xl font-bold mt-1">{areas.length}</p>
-          </div>
-          <div className="glass-secondary rounded-2xl p-4">
-            <p className="text-xs text-gray-500 font-semibold">COMPENSATION POLICIES</p>
-            <p className="text-2xl font-bold mt-1">{policies.length}</p>
-          </div>
-          <div className="glass-secondary rounded-2xl p-4">
-            <p className="text-xs text-gray-500 font-semibold">MULTI-VENDOR PICKUPS</p>
-            <p className="text-2xl font-bold mt-1">{pickups.length}</p>
-          </div>
-          <div className="glass-secondary rounded-2xl p-4">
-            <p className="text-xs text-gray-500 font-semibold">COD RECONCILIATIONS</p>
-            <p className="text-2xl font-bold mt-1">{codRows.length}</p>
-          </div>
+        {showAreaForm && (
+          <GlassCard title="Create Delivery Area" subtitle="Configure division, district, delivery fee, and COD charge rate.">
+            <form onSubmit={handleCreateArea} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <GlassInput
+                label="Area Name"
+                required
+                placeholder="e.g. Dhaka North Hub"
+                value={areaName}
+                onChange={(e) => setAreaName(e.target.value)}
+              />
+              <GlassInput
+                label="Area Code"
+                required
+                placeholder="e.g. DHK-NORTH"
+                value={areaCode}
+                onChange={(e) => setAreaCode(e.target.value)}
+              />
+              <GlassInput
+                label="Division"
+                required
+                value={division}
+                onChange={(e) => setDivision(e.target.value)}
+              />
+              <GlassInput
+                label="District"
+                required
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+              />
+              <GlassInput
+                label="Delivery Charge (BDT)"
+                type="number"
+                min="0"
+                step="1"
+                value={deliveryCharge}
+                onChange={(e) => setDeliveryCharge(e.target.value)}
+              />
+              <GlassInput
+                label="COD Charge Rate (%)"
+                type="number"
+                min="0"
+                step="0.1"
+                value={codChargeRate}
+                onChange={(e) => setCodChargeRate(e.target.value)}
+              />
+              <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+                <GlassButton type="button" variant="secondary" onClick={() => setShowAreaForm(false)}>
+                  Cancel
+                </GlassButton>
+                <GlassButton type="submit" disabled={submitting}>
+                  Save Delivery Area
+                </GlassButton>
+              </div>
+            </form>
+          </GlassCard>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <GlassStatCard label="Delivery Areas" value={areas.length} icon={<MapPin className="w-4 h-4 text-amber-600" />} />
+          <GlassStatCard label="Compensation Policies" value={policies.length} icon={<Truck className="w-4 h-4 text-blue-600" />} />
+          <GlassStatCard label="Multi-Vendor Pickups" value={pickups.length} icon={<PackageCheck className="w-4 h-4 text-emerald-600" />} />
+          <GlassStatCard label="COD Reconciliations" value={codRows.length} icon={<CheckCircle2 className="w-4 h-4 text-purple-600" />} />
         </div>
 
-        <div className="glass-primary rounded-2xl p-5">
-          <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-            <MapPin className="w-5 h-5 text-[#FFB800]" /> Configured Delivery Areas
-          </h2>
+        <GlassCard title="Configured Delivery Areas" subtitle="Active regional zones and assigned area managers.">
           {loading ? (
-            <p className="text-sm text-gray-500 py-4">Loading delivery areas...</p>
+            <DashboardLoadingState label="Loading delivery areas..." />
           ) : areas.length === 0 ? (
-            <p className="text-sm text-gray-500 py-4">No delivery areas configured yet.</p>
+            <GlassEmptyState
+              title="No Delivery Areas Configured Yet"
+              description="Click Add Delivery Area above to define regional delivery zones and charges."
+              icon={<MapPin className="w-6 h-6" />}
+            />
           ) : (
-            <div className="overflow-x-auto">
+            <GlassTable>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 text-left text-gray-500">
-                    <th className="py-2 pr-4">Code</th>
-                    <th className="py-2 pr-4">Name</th>
-                    <th className="py-2 pr-4">Division / District</th>
-                    <th className="py-2 pr-4">Charge</th>
-                    <th className="py-2">Area Manager</th>
+                  <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase">
+                    <th className="py-3 px-4">Code</th>
+                    <th className="py-3 px-4">Name</th>
+                    <th className="py-3 px-4">Division / District</th>
+                    <th className="py-3 px-4">Charge</th>
+                    <th className="py-3 px-4">Area Manager</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-gray-100">
                   {areas.map((a) => (
-                    <tr key={a.id} className="border-b border-gray-100">
-                      <td className="py-2 pr-4 font-mono text-xs">{a.code}</td>
-                      <td className="py-2 pr-4 font-medium">{a.name}</td>
-                      <td className="py-2 pr-4 text-gray-500">
+                    <tr key={a.id} className="hover:bg-white/60">
+                      <td className="py-2.5 px-4 font-mono text-xs font-bold">{a.code}</td>
+                      <td className="py-2.5 px-4 font-medium">{a.name}</td>
+                      <td className="py-2.5 px-4 text-gray-500">
                         {a.division} / {a.district}
                       </td>
-                      <td className="py-2 pr-4 font-semibold">৳{Number(a.deliveryCharge).toFixed(2)}</td>
-                      <td className="py-2">
+                      <td className="py-2.5 px-4 font-semibold">৳{Number(a.deliveryCharge).toFixed(2)}</td>
+                      <td className="py-2.5 px-4">
                         {a.areaManager?.profile?.fullName || a.areaManager?.email || 'Unassigned'}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </GlassTable>
           )}
-        </div>
+        </GlassCard>
 
-        <div className="glass-primary rounded-2xl p-5">
-          <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
-            <PackageCheck className="w-5 h-5 text-[#FFB800]" /> Multi-Vendor Pickup Tasks
-          </h2>
+        <GlassCard title="Multi-Vendor Pickup Tasks" subtitle="Per-vendor pickup queue automatically created on checkout.">
           {pickups.length === 0 ? (
-            <p className="text-sm text-gray-500 py-4">No pickup tasks queued yet.</p>
+            <GlassEmptyState
+              title="No Pickup Tasks Queued"
+              description="Pickup tasks will appear automatically when multi-vendor orders are placed."
+              icon={<PackageCheck className="w-6 h-6" />}
+            />
           ) : (
-            <div className="overflow-x-auto">
+            <GlassTable>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 text-left text-gray-500">
-                    <th className="py-2 pr-4">Order</th>
-                    <th className="py-2 pr-4">Vendor Store</th>
-                    <th className="py-2 pr-4">Status</th>
-                    <th className="py-2">Created</th>
+                  <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase">
+                    <th className="py-3 px-4">Order</th>
+                    <th className="py-3 px-4">Vendor Store</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Created</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-gray-100">
                   {pickups.map((p) => (
-                    <tr key={p.id} className="border-b border-gray-100">
-                      <td className="py-2 pr-4 font-mono text-xs">{p.orderId.slice(0, 8)}</td>
-                      <td className="py-2 pr-4 font-medium">{p.store?.name || p.storeId}</td>
-                      <td className="py-2 pr-4">
-                        <span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 font-medium">
-                          {p.status}
-                        </span>
+                    <tr key={p.id} className="hover:bg-white/60">
+                      <td className="py-2.5 px-4 font-mono text-xs">{p.orderId.slice(0, 8)}</td>
+                      <td className="py-2.5 px-4 font-medium">{p.store?.name || p.storeId}</td>
+                      <td className="py-2.5 px-4">
+                        <GlassBadge tone="neutral">{p.status}</GlassBadge>
                       </td>
-                      <td className="py-2 text-xs text-gray-500">
+                      <td className="py-2.5 px-4 text-xs text-gray-500">
                         {new Date(p.createdAt).toLocaleString()}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </GlassTable>
           )}
-        </div>
+        </GlassCard>
       </div>
     </div>
   );

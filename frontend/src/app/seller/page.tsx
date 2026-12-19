@@ -78,6 +78,20 @@ export default function SellerPortalPage() {
   const [monthlyGMV, setMonthlyGMV] = useState<{ month: string; value: number }[]>([]);
   const [totalCustomers, setTotalCustomers] = useState(0);
   const [staffList, setStaffList] = useState<{ id: string; name: string; role: string; status: string; permissions: string }[]>([]);
+  const [commissionData, setCommissionData] = useState<{
+    summary: {
+      totalOrders: number;
+      deliveredOrders: number;
+      grossSales: number;
+      commissionRate: number;
+      commissionAmount: number;
+      refundDeductions: number;
+      netVendorEarnings: number;
+      pendingSettlement: number;
+      paidSettlement: number;
+    } | null;
+    history: { id: string; previousRate: number; newRate: number; reason?: string | null; createdAt: string }[];
+  }>({ summary: null, history: [] });
 
   // Add Product Form State
   const [newProdName, setNewProdName] = useState('');
@@ -211,6 +225,22 @@ export default function SellerPortalPage() {
     } catch (_) {}
   }, []);
 
+  // 7. Fetch Isolated Vendor Commissions & Settlements
+  const fetchSellerCommissions = useCallback(async () => {
+    const token = getAuthToken();
+    if (!token) return;
+    try {
+      const res = await fetch('/api/seller/commissions', { headers: { Authorization: `Bearer ${token}` } });
+      const data = await res.json();
+      if (res.ok) {
+        setCommissionData({
+          summary: data.summary || null,
+          history: Array.isArray(data.history) ? data.history : []
+        });
+      }
+    } catch (_) {}
+  }, []);
+
   // Initial Load
   useEffect(() => {
     setIsMounted(true);
@@ -223,10 +253,11 @@ export default function SellerPortalPage() {
         fetchSellerOrders(),
         fetchSellerWallet(),
         fetchSellerAnalytics(),
-        fetchSellerStaff()
+        fetchSellerStaff(),
+        fetchSellerCommissions()
       ]).finally(() => setLoading(false));
     }
-  }, [fetchStoreProfile, fetchSellerProducts, fetchSellerOrders, fetchSellerWallet, fetchSellerAnalytics, fetchSellerStaff]);
+  }, [fetchStoreProfile, fetchSellerProducts, fetchSellerOrders, fetchSellerWallet, fetchSellerAnalytics, fetchSellerStaff, fetchSellerCommissions]);
 
   // Real-Time Cross-Portal Synchronization Listener
   useEffect(() => {
@@ -1330,6 +1361,58 @@ export default function SellerPortalPage() {
                   Request Payout
                 </button>
               </form>
+
+              {/* Vendor Commission & Settlement Breakdown (Live DB from /api/seller/commissions) */}
+              {commissionData.summary && (
+                <div className="pt-4 border-t border-gray-200/80 space-y-3">
+                  <h4 className="text-[11px] font-black text-gray-600 uppercase tracking-wider">
+                    Vendor Commission & Settlement Summary
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <div className="glass-primary p-3 rounded-xl border border-gray-200/70">
+                      <span className="text-[10px] text-gray-500 block">Store Rate</span>
+                      <span className="text-base font-black text-amber-700">
+                        {commissionData.summary.commissionRate.toFixed(2)}%
+                      </span>
+                    </div>
+                    <div className="glass-primary p-3 rounded-xl border border-gray-200/70">
+                      <span className="text-[10px] text-gray-500 block">Commission Deducted</span>
+                      <span className="text-base font-black text-rose-600">
+                        ৳{commissionData.summary.commissionAmount.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="glass-primary p-3 rounded-xl border border-gray-200/70">
+                      <span className="text-[10px] text-gray-500 block">Net Earnings</span>
+                      <span className="text-base font-black text-emerald-700">
+                        ৳{commissionData.summary.netVendorEarnings.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="glass-primary p-3 rounded-xl border border-gray-200/70">
+                      <span className="text-[10px] text-gray-500 block">Pending Settlement</span>
+                      <span className="text-base font-black text-[#1F2937]">
+                        ৳{commissionData.summary.pendingSettlement.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {commissionData.history.length > 0 && (
+                    <div className="pt-2">
+                      <p className="text-[10px] font-bold text-gray-500 uppercase mb-1.5">Commission Rate Change History</p>
+                      <div className="space-y-1.5">
+                        {commissionData.history.slice(0, 5).map((h) => (
+                          <div key={h.id} className="text-[11px] flex items-center justify-between px-3 py-1.5 rounded-lg bg-white/70 border border-gray-200/70">
+                            <span>
+                              {Number(h.previousRate).toFixed(2)}% → <strong>{Number(h.newRate).toFixed(2)}%</strong>
+                              {h.reason ? ` (${h.reason})` : ''}
+                            </span>
+                            <span className="text-gray-400">{new Date(h.createdAt).toLocaleDateString()}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Withdrawal logs */}

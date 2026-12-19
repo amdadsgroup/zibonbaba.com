@@ -30,22 +30,7 @@ interface UserAccount {
   joined: string;
 }
 
-const INITIAL_ACCOUNTS: UserAccount[] = [
-  { id: 'acc-1',  name: 'Super Admin Account',  email: 'superadmin@zibonbaba.com', phone: '01711-000001', role: 'SUPER_ADMIN',        status: 'ACTIVE',    joined: '2026-01-01' },
-  { id: 'acc-2',  name: 'Platform Admin',        email: 'admin@zibonbaba.com',      phone: '01711-000002', role: 'ADMIN',              status: 'ACTIVE',    joined: '2026-01-05' },
-  { id: 'acc-3',  name: 'Operations Manager',    email: 'manager@zibonbaba.com',    phone: '01711-000003', role: 'MANAGER',            status: 'ACTIVE',    joined: '2026-02-10' },
-  { id: 'acc-4',  name: 'Financial Accountant',  email: 'accountant@zibonbaba.com', phone: '01711-000004', role: 'ACCOUNTANT',         status: 'ACTIVE',    joined: '2026-02-14' },
-  { id: 'acc-5',  name: 'Support Lead',          email: 'support@zibonbaba.com',    phone: '01711-000005', role: 'CUSTOMER_SUPPORT',   status: 'ACTIVE',    joined: '2026-03-01' },
-  { id: 'acc-6',  name: 'Marketing Specialist',  email: 'marketing@zibonbaba.com',  phone: '01711-000006', role: 'MARKETING',          status: 'ACTIVE',    joined: '2026-03-05' },
-  { id: 'acc-7',  name: 'Warehouse Manager',     email: 'warehouse@zibonbaba.com',  phone: '01711-000007', role: 'WAREHOUSE_MANAGER',  status: 'ACTIVE',    joined: '2026-03-12' },
-  { id: 'acc-8',  name: 'Inventory Manager',     email: 'inventory@zibonbaba.com',  phone: '01711-000008', role: 'INVENTORY_MANAGER',  status: 'ACTIVE',    joined: '2026-03-15' },
-  { id: 'acc-9',  name: 'Delivery Manager',      email: 'delivery@zibonbaba.com',   phone: '01711-000009', role: 'DELIVERY_MANAGER',   status: 'ACTIVE',    joined: '2026-03-20' },
-  { id: 'acc-10', name: 'Vendor Owner',          email: 'vendor@zibonbaba.com',     phone: '01711-000010', role: 'VENDOR_ADMIN',       status: 'ACTIVE',    joined: '2026-04-01' },
-  { id: 'acc-11', name: 'Vendor Staff Member',   email: 'staff@zibonbaba.com',      phone: '01711-000011', role: 'VENDOR_STAFF',       status: 'ACTIVE',    joined: '2026-04-05' },
-  { id: 'acc-12', name: 'Standard Customer',     email: 'customer@zibonbaba.com',   phone: '01711-000012', role: 'CUSTOMER',           status: 'ACTIVE',    joined: '2026-04-10' },
-  { id: 'acc-13', name: 'Reseller Agent',        email: 'reseller@zibonbaba.com',   phone: '01711-000013', role: 'RESELLER',           status: 'ACTIVE',    joined: '2026-04-15' },
-  { id: 'acc-14', name: 'Courier Express Rider', email: 'courier@zibonbaba.com',    phone: '01711-000014', role: 'DELIVERY_MAN',        status: 'ACTIVE',    joined: '2026-04-20' },
-];
+const INITIAL_ACCOUNTS: UserAccount[] = [];
 
 const ALL_ROLES = [
   'ALL',
@@ -244,17 +229,8 @@ export default function AccountsManagementPage() {
         showToast(data.error || 'Failed to create user.');
       }
     } catch (err) {
-      const newAcc: UserAccount = {
-        id: `acc-${Date.now()}`,
-        name: formName,
-        email: formEmail,
-        phone: formPhone || '01711-000999',
-        role: formRole,
-        status: formStatus,
-        joined: new Date().toISOString().split('T')[0],
-      };
-      setAccounts((prev) => [newAcc, ...prev]);
-      showToast(`New user account ${formEmail} registered.`);
+      showToast('Network error while creating account.');
+      return;
     }
 
     setShowAddModal(false);
@@ -466,10 +442,10 @@ export default function AccountsManagementPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-extrabold border ${
-                        acc.status === 'ACTIVE' ? 'bg-emerald-950 text-emerald-400 border-emerald-800' :
-                        acc.status === 'SUSPENDED' ? 'bg-rose-950 text-rose-400 border-rose-800' :
-                        acc.status === 'BLOCKED' ? 'bg-red-950 text-red-400 border-red-800' :
-                        'bg-amber-950 text-amber-400 border-amber-800'
+                        acc.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                        acc.status === 'SUSPENDED' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                        acc.status === 'BLOCKED' ? 'bg-red-50 text-red-700 border-red-200' :
+                        'bg-amber-50 text-amber-700 border-amber-200'
                       }`}>
                         {acc.status}
                       </span>
