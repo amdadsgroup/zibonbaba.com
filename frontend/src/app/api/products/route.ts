@@ -63,6 +63,8 @@ export async function GET(request: Request) {
     const maxVal = maxPrice ? parseFloat(maxPrice) : 999999;
 
     let whereClause: any = {
+      status: 'PUBLISHED',
+      store: { isApproved: true },
       basePrice: { gte: minVal, lte: maxVal }
     };
 
@@ -123,12 +125,12 @@ export async function GET(request: Request) {
         name: p.name,
         price: p.basePrice,
         category: p.category?.name || 'Uncategorized',
-        rating: 4.5 + (p.name.length % 5) * 0.1,
+        rating: null,
         image: displayImage,
         sku,
-        stock: totalStock > 0 ? totalStock : 50,
-        vendor: p.store?.name || 'Unknown',
-        description: p.description || 'No description provided.'
+        stock: totalStock,
+        vendor: p.store?.name || 'Verified Seller',
+        description: p.description || ''
       };
     });
 
@@ -137,7 +139,7 @@ export async function GET(request: Request) {
       {
         status: 200,
         headers: {
-          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=120'
+          'Cache-Control': 'no-store, max-age=0'
         }
       }
     );

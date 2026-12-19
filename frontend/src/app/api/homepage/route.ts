@@ -51,51 +51,18 @@ const getProductImage = (cat: string, name: string) => {
   return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
 };
 
-export const revalidate = 60;
-
-interface HomepageCache {
-  data: any;
-  timestamp: number;
-}
-
-let memoryCache: HomepageCache | null = null;
-const CACHE_TTL_MS = 60 * 1000; // 60 seconds
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  // 1. Serve from in-memory cache if fresh
-  if (memoryCache && (Date.now() - memoryCache.timestamp < CACHE_TTL_MS)) {
-    return NextResponse.json(memoryCache.data, {
-      headers: {
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
-      }
-    });
-  }
-
   try {
     const banners = [
       {
         id: 1,
         image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&auto=format&fit=crop&q=80',
-        title: 'Grand Seasonal Campaign 2026',
-        desc: 'Up to 50% discount on gadgets, health & apparel',
-        linkText: 'Shop Now',
-        cat: 'Electronics & Gadgets'
-      },
-      {
-        id: 2,
-        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&auto=format&fit=crop&q=80',
-        title: 'Tech & Lifestyle Festival',
-        desc: 'Extra 10% instant cashback with Zibonbaba Wallet',
-        linkText: 'Explore Tech',
-        cat: 'Electronics & Gadgets'
-      },
-      {
-        id: 3,
-        image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&auto=format&fit=crop&q=80',
-        title: 'Exclusive Fashion Collection',
-        desc: 'New arrivals from verified multi-vendor stores',
-        linkText: 'View Outfits',
-        cat: 'Apparel & Fashion'
+        title: 'Zibonbaba Multi-Vendor Marketplace',
+        desc: 'Discover verified sellers, transparent pricing, and fast nationwide delivery across Bangladesh.',
+        linkText: 'Browse Marketplace',
+        cat: 'All'
       }
     ];
 
@@ -106,7 +73,11 @@ export async function GET() {
         orderBy: { name: 'asc' }
       }),
       prisma.product.findMany({
-        where: { status: 'PUBLISHED' },
+        where: {
+          status: 'PUBLISHED',
+          store: { isApproved: true }
+        },
+        orderBy: { createdAt: 'desc' },
         take: 36,
         select: {
           id: true,
@@ -119,6 +90,7 @@ export async function GET() {
             take: 1,
             select: {
               sku: true,
+              attributes: true,
               inventory: { select: { quantity: true } }
             }
           }
@@ -145,18 +117,30 @@ export async function GET() {
 
       const mainVariant = p.variants[0];
       const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
-      const img = getProductImage(p.category?.name || '', p.name);
+      let customImage: string | null = null;
+      try {
+        if (mainVariant?.attributes) {
+          const parsed =
+            typeof mainVariant.attributes === 'string'
+              ? JSON.parse(mainVariant.attributes)
+              : mainVariant.attributes;
+          if (parsed?.image) customImage = parsed.image;
+          else if (Array.isArray(parsed?.images) && parsed.images[0]) customImage = parsed.images[0];
+        }
+      } catch (_) {}
+
+      const img = customImage || getProductImage(p.category?.name || '', p.name);
 
       return {
         id: p.id,
         name: p.name,
         price: p.basePrice,
         category: p.category?.name || 'General',
-        rating: 4.7 + (p.name.length % 4) * 0.08,
+        rating: null,
         image: img,
         sku,
-        stock: totalStock > 0 ? totalStock : 50,
-        vendor: p.store?.name || 'Zibonbaba Verified',
+        stock: totalStock,
+        vendor: p.store?.name || 'Verified Seller',
         description: p.description || ''
       };
     });
@@ -165,7 +149,7 @@ export async function GET() {
       banners,
       categories: ['All', ...categories.map((c) => c.name)],
       products: formattedProducts,
-      flashSales: formattedProducts.slice(0, 6),
+      flashSales: [],
       featuredStores: stores.map((s) => ({
         id: s.id,
         name: s.name,
@@ -175,26 +159,12 @@ export async function GET() {
       }))
     };
 
-    // Cache computed payload in memory
-    memoryCache = {
-      data: payload,
-      timestamp: Date.now()
-    };
-
     return NextResponse.json(payload, {
       headers: {
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300'
+        'Cache-Control': 'no-store, max-age=0'
       }
     });
   } catch (err: any) {
-    // If database connection fails but we have stale cache, serve stale cache
-    if (memoryCache?.data) {
-      return NextResponse.json(memoryCache.data, {
-        headers: {
-          'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=60'
-        }
-      });
-    }
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

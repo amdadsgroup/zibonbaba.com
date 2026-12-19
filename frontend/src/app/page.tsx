@@ -461,12 +461,26 @@ export default function HomePage() {
           )}
 
           {tabProducts.length === 0 ? (
-            <div className="glass-secondary rounded-2xl p-10 text-center space-y-2">
-              <Package className="w-8 h-8 text-amber-500 mx-auto" />
-              <p className="text-sm font-bold text-[#1F2937]">No matching products found</p>
-              <p className="text-xs text-gray-500">
-                Try clearing your search or selecting another category.
+            <div className="glass-primary rounded-2xl p-12 text-center space-y-3">
+              <Package className="w-10 h-10 text-amber-500 mx-auto" />
+              <p className="text-base font-bold text-[#1F2937]">
+                {products.length === 0 ? 'No products available yet' : 'No matching products found'}
               </p>
+              <p className="text-xs sm:text-sm text-gray-500 max-w-md mx-auto">
+                {products.length === 0
+                  ? 'New products will appear here as soon as verified Zibonbaba sellers publish their listings.'
+                  : 'Try clearing your search or selecting another category.'}
+              </p>
+              {products.length === 0 && (
+                <div className="pt-2">
+                  <Link
+                    href="/seller/register"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] text-xs font-bold shadow-xs"
+                  >
+                    <Store className="w-4 h-4" /> Become a Seller
+                  </Link>
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
