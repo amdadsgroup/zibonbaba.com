@@ -284,7 +284,7 @@ export default function HomePage() {
                 </p>
               </div>
               <Link
-                href="/product"
+                href="/categories"
                 className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700"
               >
                 View All Categories <ChevronRight className="w-4 h-4" />

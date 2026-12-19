@@ -9,7 +9,7 @@ import {
   Bell, Check, Mic, ChevronDown, Globe, Sparkles, Store, Menu, HelpCircle, RefreshCw, CreditCard, ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { translations } from '@/utils/translations';
 import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 import { getDashboardForRole } from '@/utils/roleRoutes';
@@ -247,6 +247,8 @@ function NotificationsDropdown({ onClose }: { onClose: () => void }) {
 // ─────────────────────────────────────────────
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname() || '/';
+  const [dbCategories, setDbCategories] = useState<Array<{ id: string; name: string; slug: string; productCount: number }>>([]);
   const {
     cart,
     wishlist,
@@ -271,6 +273,12 @@ export default function Navbar() {
   useEffect(() => {
     setIsMounted(true);
     syncAuthFromStorage();
+    fetch('/api/categories')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.categories)) setDbCategories(data.categories);
+      })
+      .catch(() => {});
   }, [syncAuthFromStorage]);
 
   const t = translations[language];
@@ -607,39 +615,49 @@ export default function Navbar() {
                   />
                 </button>
 
-                {/* Categories Dropdown Popover — elevated glass, high z-index, never clipped */}
+                {/* Categories Dropdown Popover — real DB categories with slugs */}
                 {showCategoriesDropdown && (
                   <div
                     role="menu"
-                    className="absolute top-full left-0 mt-1.5 w-60 glass-elevated border border-gray-200/80 rounded-2xl py-2 z-[120] animate-slide-up"
+                    className="absolute top-full left-0 mt-1.5 w-64 glass-elevated border border-gray-200/80 rounded-2xl py-2 z-[120] animate-slide-up"
                   >
-                    {(categories && categories.length > 1
-                      ? categories
-                      : ['All', 'Electronics', 'Home & Kitchen', 'Apparel', 'Grocery', 'Beauty', 'Health', 'Sports', 'Books']
+                    <Link
+                      href="/categories"
+                      role="menuitem"
+                      onMouseDown={() => setShowCategoriesDropdown(false)}
+                      className="w-full px-4 py-2 text-xs font-extrabold text-amber-700 bg-[#FFC107]/10 hover:bg-[#FFC107]/20 transition-colors flex items-center justify-between border-b border-gray-200/60 mb-1"
+                    >
+                      <span>{language === 'en' ? 'Explore All Categories' : 'সব ক্যাটাগরি দেখুন'}</span>
+                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                    {(dbCategories.length > 0
+                      ? dbCategories
+                      : [
+                          { id: 'c1', name: 'Apparel & Fashion', slug: 'apparel-fashion', productCount: 0 },
+                          { id: 'c2', name: 'Electronics & Gadgets', slug: 'electronics', productCount: 0 },
+                          { id: 'c3', name: 'Home & Kitchen', slug: 'home-kitchen', productCount: 0 },
+                          { id: 'c4', name: 'Health & Beauty', slug: 'health-beauty', productCount: 0 }
+                        ]
                     ).map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
+                      <Link
+                        key={cat.id}
+                        href={`/category/${cat.slug}`}
                         role="menuitem"
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                          setSelectedCategory(cat);
+                        onMouseDown={() => {
+                          setSelectedCategory(cat.name);
                           setShowCategoriesDropdown(false);
-                          const el = document.getElementById('marketplace-catalog');
-                          if (el) el.scrollIntoView({ behavior: 'smooth' });
-                          else router.push('/product');
                         }}
-                        className="w-full text-left px-4 py-2 text-xs font-bold text-[#1F2937] hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors flex items-center justify-between focus:outline-none focus-visible:bg-[#FFC107]/20"
+                        className="w-full px-4 py-2 text-xs font-bold text-[#1F2937] hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors flex items-center justify-between focus:outline-none focus-visible:bg-[#FFC107]/20"
                       >
-                        <span className="truncate">{getCategoryTranslation(cat)}</span>
+                        <span className="truncate">{getCategoryTranslation(cat.name)}</span>
                         <ChevronRight className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                      </button>
+                      </Link>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Horizontal Navigation Links — independently scrollable only if narrow */}
+              {/* Horizontal Navigation Links — dedicated routes + active states */}
               <nav
                 aria-label="Primary Categories"
                 className="flex items-center gap-2 lg:gap-4 text-xs font-bold text-slate-700 uppercase tracking-wide overflow-x-auto no-scrollbar min-w-0 py-1"
@@ -647,59 +665,65 @@ export default function Navbar() {
                 <Link
                   href="/"
                   onClick={() => setSelectedCategory('All')}
-                  className="px-2.5 py-1.5 rounded-lg hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname === '/'
+                      ? 'bg-[#FFC107]/20 text-amber-800 font-extrabold'
+                      : 'hover:bg-[#FFC107]/15 hover:text-amber-700'
+                  }`}
                 >
                   {language === 'en' ? 'Home' : 'হোম'}
                 </Link>
                 <Link
-                  href="/product"
-                  className="px-2.5 py-1.5 rounded-lg hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                  href="/brands"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname.startsWith('/brands')
+                      ? 'bg-[#FFC107]/20 text-amber-800 font-extrabold'
+                      : 'hover:bg-[#FFC107]/15 hover:text-amber-700'
+                  }`}
                 >
                   {language === 'en' ? 'All Brands' : 'সব ব্র্যান্ড'}
                 </Link>
                 <Link
-                  href="/#flash-sale"
-                  className="px-2.5 py-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors inline-flex items-center gap-1 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                  href="/offers"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors inline-flex items-center gap-1 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname.startsWith('/offers')
+                      ? 'bg-red-100 text-red-700 font-extrabold'
+                      : 'text-red-600 hover:bg-red-50'
+                  }`}
                 >
                   <Sparkles className="w-3.5 h-3.5 fill-current shrink-0" />
                   <span>{language === 'en' ? 'Offers' : 'অফারসমূহ'}</span>
                 </Link>
                 <Link
-                  href="/#vendors"
-                  className="px-2.5 py-1.5 rounded-lg hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                  href="/shops"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname.startsWith('/shops') || pathname.startsWith('/store')
+                      ? 'bg-[#FFC107]/20 text-amber-800 font-extrabold'
+                      : 'hover:bg-[#FFC107]/15 hover:text-amber-700'
+                  }`}
                 >
                   {language === 'en' ? 'All Shops' : 'সব শপ'}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const match =
-                      categories.find((c) => c.toLowerCase().includes('fashion') || c.toLowerCase().includes('apparel')) ||
-                      'Apparel & Fashion';
-                    setSelectedCategory(match);
-                    const el = document.getElementById('marketplace-catalog');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    else router.push('/product');
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors uppercase text-left whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                <Link
+                  href="/category/apparel-fashion"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname === '/category/apparel-fashion'
+                      ? 'bg-[#FFC107]/20 text-amber-800 font-extrabold'
+                      : 'hover:bg-[#FFC107]/15 hover:text-amber-700'
+                  }`}
                 >
                   {language === 'en' ? 'Men Clothing & Fashion' : 'পুরুষের পোশাক'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const match =
-                      categories.find((c) => c.toLowerCase().includes('electronic') || c.toLowerCase().includes('computer')) ||
-                      'Electronics & Gadgets';
-                    setSelectedCategory(match);
-                    const el = document.getElementById('marketplace-catalog');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                    else router.push('/product');
-                  }}
-                  className="px-2.5 py-1.5 rounded-lg hover:bg-[#FFC107]/15 hover:text-amber-700 transition-colors uppercase text-left whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107]"
+                </Link>
+                <Link
+                  href="/category/electronics"
+                  className={`px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] ${
+                    pathname === '/category/electronics'
+                      ? 'bg-[#FFC107]/20 text-amber-800 font-extrabold'
+                      : 'hover:bg-[#FFC107]/15 hover:text-amber-700'
+                  }`}
                 >
                   {language === 'en' ? 'Computer & Accessories' : 'কম্পিউটার ও এক্সেসরিজ'}
-                </button>
+                </Link>
               </nav>
             </div>
 
