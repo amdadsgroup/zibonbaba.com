@@ -424,13 +424,13 @@ export default function MemberDashboardPage() {
             <GlassCard title="Need Assistance?" subtitle="Zibonbaba Official Customer Care">
               <div className="flex flex-wrap items-center gap-3">
                 <a
-                  href={CUSTOMER_CARE.TEL_HREF}
+                  href={CUSTOMER_CARE.phoneTel}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-bold text-xs transition-colors"
                 >
-                  <Phone className="w-4 h-4" /> Call {CUSTOMER_CARE.DISPLAY_PHONE}
+                  <Phone className="w-4 h-4" /> Call {CUSTOMER_CARE.phoneDisplay}
                 </a>
                 <a
-                  href={CUSTOMER_CARE.WHATSAPP_HREF}
+                  href={CUSTOMER_CARE.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition-colors"

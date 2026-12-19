@@ -271,13 +271,13 @@ function CustomerDashboardContent() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <a
-                href={CUSTOMER_CARE.TEL_HREF}
+                href={CUSTOMER_CARE.phoneTel}
                 className="px-3.5 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
               >
-                <Phone className="w-3.5 h-3.5" /> Customer Care: {CUSTOMER_CARE.DISPLAY_PHONE}
+                <Phone className="w-3.5 h-3.5" /> Customer Care: {CUSTOMER_CARE.phoneDisplay}
               </a>
               <a
-                href={CUSTOMER_CARE.WHATSAPP_HREF}
+                href={CUSTOMER_CARE.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold inline-flex items-center gap-1.5 transition-colors"

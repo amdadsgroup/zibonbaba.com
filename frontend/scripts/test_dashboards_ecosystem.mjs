@@ -30,7 +30,7 @@ assert(memberApi.includes('liveSettlementEnabled'), 'Member API must expose live
 
 const memberPage = read('src/app/member/page.tsx');
 assert(memberPage.includes('/api/member/dashboard'), 'Member page must fetch /api/member/dashboard');
-assert(memberPage.includes('CUSTOMER_CARE.TEL_HREF'), 'Member page must use centralized Customer Care');
+assert(memberPage.includes('CUSTOMER_CARE.phoneTel'), 'Member page must use centralized Customer Care');
 assert(!memberPage.includes('bg-slate-950'), 'Member page must stay in Light Mode');
 console.log('PASS: Member & Supervisor Dashboard + API verified');
 
@@ -55,7 +55,7 @@ console.log('PASS: Hardcoded mock/sample arrays removed from Admin & Superadmin 
 assert(read('src/app/admin/finance/page.tsx').includes('/api/admin/finance/settlements'), 'Admin Finance must wire Settlement Batches API');
 assert(read('src/app/admin/delivery-network/page.tsx').includes("method: 'POST'"), 'Admin Delivery Network must support creating areas via POST');
 assert(read('src/app/seller/page.tsx').includes('/api/seller/commissions'), 'Seller Dashboard must wire /api/seller/commissions');
-assert(read('src/app/dashboard/page.tsx').includes('CUSTOMER_CARE.DISPLAY_PHONE'), 'Customer Dashboard must include centralized Customer Care');
+assert(read('src/app/dashboard/page.tsx').includes('CUSTOMER_CARE.phoneDisplay'), 'Customer Dashboard must include centralized Customer Care');
 assert(read('src/app/reseller/page.tsx').includes('Copy Referral Link'), 'Reseller Dashboard must include shareable referral link copy');
 console.log('PASS: Finance, Delivery Network, Seller, Customer, and Reseller dashboards verified');
 
