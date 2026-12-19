@@ -107,12 +107,12 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
   };
 
   return (
-    <div className="w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-card overflow-hidden text-slate-200">
+    <div className="w-full glass-primary border border-gray-200/80 rounded-2xl shadow-card overflow-hidden text-[#1F2937]">
       {/* Header Toolbar */}
-      <div className="p-4 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-950/40">
+      <div className="p-4 border-b border-gray-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 zb-dashboard-bg">
         <div className="flex items-center gap-3">
-          {title && <h3 className="text-base font-bold text-slate-100">{title}</h3>}
-          <span className="text-xs font-mono bg-slate-800 text-amber-400 px-2.5 py-1 rounded-lg border border-slate-700 font-semibold">
+          {title && <h3 className="text-base font-bold text-[#1F2937]">{title}</h3>}
+          <span className="text-xs font-mono glass-secondary text-amber-400 px-2.5 py-1 rounded-lg border border-gray-200/80 font-semibold">
             {filteredData.length} records
           </span>
         </div>
@@ -128,7 +128,7 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
               setPage(1);
             }}
             placeholder={searchPlaceholder}
-            className="w-full bg-slate-950 border border-slate-800 text-slate-100 text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-amber-500/50 transition"
+            className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-amber-500/50 transition"
           />
         </div>
       </div>
@@ -136,20 +136,20 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
       {/* Main Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-slate-950/80 text-slate-400 font-semibold border-b border-slate-800 uppercase tracking-wider text-[10px]">
+          <thead className="zb-dashboard-bg text-gray-500 font-semibold border-b border-gray-200/80 uppercase tracking-wider text-[10px]">
             <tr>
               <th className="p-3.5 w-10 text-center">
                 <input
                   type="checkbox"
                   checked={allSelected}
                   onChange={toggleSelectAll}
-                  className="rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500/30 cursor-pointer"
+                  className="rounded border-gray-200/80 zb-dashboard-bg text-amber-500 focus:ring-amber-500/30 cursor-pointer"
                 />
               </th>
               {columns.map((col, i) => (
                 <th
                   key={i}
-                  className={`p-3.5 ${col.sortable ? 'cursor-pointer select-none hover:text-slate-200' : ''}`}
+                  className={`p-3.5 ${col.sortable ? 'cursor-pointer select-none hover:text-[#1F2937]' : ''}`}
                   onClick={() => col.sortable && handleSort(col.sortKey || (typeof col.accessor === 'string' ? (col.accessor as string) : undefined))}
                   style={{ width: col.width }}
                 >
@@ -161,14 +161,14 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-gray-200/70">
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="p-3.5"><div className="w-4 h-4 bg-slate-800 rounded"></div></td>
+                  <td className="p-3.5"><div className="w-4 h-4 glass-secondary rounded"></div></td>
                   {columns.map((_, colIdx) => (
                     <td key={colIdx} className="p-3.5">
-                      <div className="h-3 bg-slate-800 rounded w-3/4"></div>
+                      <div className="h-3 glass-secondary rounded w-3/4"></div>
                     </td>
                   ))}
                 </tr>
@@ -187,7 +187,7 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
                     key={row.id}
                     onClick={() => onRowClick && onRowClick(row)}
                     className={`transition-colors ${
-                      isChecked ? 'bg-amber-500/5' : 'hover:bg-slate-800/40'
+                      isChecked ? 'bg-amber-500/5' : 'hover:glass-secondary'
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
                     <td className="p-3.5 text-center" onClick={(e) => e.stopPropagation()}>
@@ -195,11 +195,11 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleSelectRow(row.id)}
-                        className="rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500/30 cursor-pointer"
+                        className="rounded border-gray-200/80 zb-dashboard-bg text-amber-500 focus:ring-amber-500/30 cursor-pointer"
                       />
                     </td>
                     {columns.map((col, cIdx) => (
-                      <td key={cIdx} className="p-3.5 font-medium text-slate-200">
+                      <td key={cIdx} className="p-3.5 font-medium text-[#1F2937]">
                         {typeof col.accessor === 'function' ? col.accessor(row) : (row[col.accessor] as any)}
                       </td>
                     ))}
@@ -213,11 +213,11 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
 
       {/* Floating Bulk Action Bar */}
       {selectedIds.size > 0 && bulkActions && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-slate-950 border border-amber-500/30 rounded-2xl px-6 py-3 shadow-modal flex items-center gap-4 text-xs animate-slide-up backdrop-blur-xl">
-          <span className="font-bold text-slate-200">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 zb-dashboard-bg border border-amber-500/30 rounded-2xl px-6 py-3 shadow-modal flex items-center gap-4 text-xs animate-slide-up backdrop-blur-xl">
+          <span className="font-bold text-[#1F2937]">
             <span className="text-amber-400 font-mono font-black">{selectedIds.size}</span> item(s) selected
           </span>
-          <div className="h-4 w-[1px] bg-slate-800"></div>
+          <div className="h-4 w-[1px] glass-secondary"></div>
           <div className="flex items-center gap-2">
             {bulkActions.map((action, idx) => (
               <button
@@ -234,7 +234,7 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
             ))}
             <button
               onClick={() => setSelectedIds(new Set())}
-              className="px-2.5 py-1.5 text-slate-400 hover:text-slate-200 text-xs font-semibold"
+              className="px-2.5 py-1.5 text-gray-500 hover:text-[#1F2937] text-xs font-semibold"
             >
               Clear
             </button>
@@ -243,27 +243,27 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
       )}
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 bg-slate-950/40">
+      <div className="p-4 border-t border-gray-200/80 flex items-center justify-between text-xs text-gray-500 zb-dashboard-bg">
         <div>
-          Showing <span className="font-bold text-slate-200">{(page - 1) * pageSize + 1}</span> to{' '}
-          <span className="font-bold text-slate-200">{Math.min(page * pageSize, sortedData.length)}</span> of{' '}
-          <span className="font-bold text-slate-200">{sortedData.length}</span> entries
+          Showing <span className="font-bold text-[#1F2937]">{(page - 1) * pageSize + 1}</span> to{' '}
+          <span className="font-bold text-[#1F2937]">{Math.min(page * pageSize, sortedData.length)}</span> of{' '}
+          <span className="font-bold text-[#1F2937]">{sortedData.length}</span> entries
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 disabled:opacity-40 hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg border border-gray-200/80 glass-primary disabled:opacity-40 hover:glass-secondary transition"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-slate-200">
+          <span className="text-xs font-bold text-[#1F2937]">
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages || totalPages === 0}
-            className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 disabled:opacity-40 hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg border border-gray-200/80 glass-primary disabled:opacity-40 hover:glass-secondary transition"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

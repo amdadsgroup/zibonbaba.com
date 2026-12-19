@@ -31,20 +31,20 @@ export default function SlideOverDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9990] bg-slate-950/70 backdrop-blur-md flex justify-end animate-fade-in">
+    <div className="fixed inset-0 z-[9990] zb-dashboard-bg backdrop-blur-md flex justify-end animate-fade-in">
       <div
-        className="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl animate-in-scale"
+        className="w-full max-w-xl glass-primary border-l border-gray-200/80 h-full flex flex-col shadow-2xl animate-in-scale"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+        <div className="p-6 border-b border-gray-200/80 flex items-center justify-between zb-dashboard-bg">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-100">{title}</h2>
-            {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+            <h2 className="text-lg font-extrabold text-[#1F2937]">{title}</h2>
+            {subtitle && <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition"
+            className="p-2 text-gray-500 hover:text-[#1F2937] hover:glass-secondary rounded-xl transition"
           >
             <X className="w-5 h-5" />
           </button>

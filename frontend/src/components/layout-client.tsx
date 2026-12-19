@@ -84,16 +84,16 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
       <CommandPalette />
       {/* Real-time floating Notification Toast */}
       {toast && (
-        <div className="fixed bottom-20 md:bottom-8 right-6 z-[99999] max-w-sm w-full bg-slate-900 border border-white/10 rounded-2xl p-4 shadow-2xl text-white flex gap-3 items-start animate-slide-up backdrop-blur-xl">
-          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+        <div className="fixed bottom-20 md:bottom-8 right-6 z-[99999] max-w-sm w-full glass-elevated rounded-2xl p-4 text-[#1F2937] flex gap-3 items-start animate-slide-up">
+          <div className="w-9 h-9 rounded-xl bg-[#FFC107]/20 border border-[#FFC107]/40 text-amber-700 flex items-center justify-center shrink-0">
             <Bell className="w-4.5 h-4.5" />
           </div>
           <div className="flex-grow min-w-0 text-left">
-            <span className="text-[8px] font-black text-amber-500 uppercase tracking-widest block">{toast.module}</span>
-            <h4 className="text-xs font-black truncate mt-0.5">{toast.title}</h4>
-            <p className="text-[10px] text-slate-400 mt-1 leading-snug">{toast.body}</p>
+            <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest block">{toast.module}</span>
+            <h4 className="text-xs font-black truncate mt-0.5 text-[#1F2937]">{toast.title}</h4>
+            <p className="text-[11px] text-gray-600 mt-1 leading-snug">{toast.body}</p>
           </div>
-          <button onClick={() => setToast(null)} className="text-slate-500 hover:text-white shrink-0">
+          <button onClick={() => setToast(null)} className="text-gray-400 hover:text-[#1F2937] shrink-0">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -109,7 +109,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             </main>
           </div>
         ) : hideStorefront ? (
-          <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100 overflow-x-hidden">
+          <div className="flex flex-col min-h-screen zb-dashboard-bg text-[#1F2937] overflow-x-hidden">
             <PWARegister />
             <main className="flex-grow flex flex-col w-full relative">
               {children}

@@ -73,18 +73,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`scroll-smooth ${inter.variable}`}>
+    <html lang="en" className={`light scroll-smooth ${inter.variable}`} style={{ colorScheme: 'light' }}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#1F2937" />
+        <meta name="color-scheme" content="light" />
+        <meta name="theme-color" content="#F8F9FA" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Zibonbaba" />
       </head>
-      <body className={`flex flex-col min-h-screen bg-neutral-light ${inter.className}`}>
+      <body className={`flex flex-col min-h-screen zb-ambient-bg text-[#1F2937] ${inter.className}`}>
         <LayoutClient>
           {children}
         </LayoutClient>

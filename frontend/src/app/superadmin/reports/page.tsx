@@ -73,14 +73,14 @@ export default function ReportsAnalyticsPage() {
             <CheckCircle size={16} />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-white">✕</button>
+          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-[#1F2937]">✕</button>
         </div>
       )}
 
       {/* ── Top Bar Controls ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         {/* Timeframe selector */}
-        <div className="flex items-center bg-slate-950 border border-slate-800 p-1.5 rounded-2xl">
+        <div className="flex items-center zb-dashboard-bg border border-gray-200/80 p-1.5 rounded-2xl">
           {(['today', 'week', 'month', 'year'] as const).map((t) => (
             <button
               key={t}
@@ -88,7 +88,7 @@ export default function ReportsAnalyticsPage() {
               className={`px-4 py-2 rounded-xl text-xs font-extrabold capitalize transition-all ${
                 timeframe === t
                   ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  : 'text-gray-500 hover:text-[#1F2937] hover:glass-primary'
               }`}
             >
               {t}
@@ -115,14 +115,14 @@ export default function ReportsAnalyticsPage() {
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <div key={i} className="bg-slate-950 border border-slate-800 p-5 rounded-3xl shadow-xl">
+            <div key={i} className="zb-dashboard-bg border border-gray-200/80 p-5 rounded-3xl shadow-xl">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">{stat.label}</span>
+                <span className="text-[10px] font-black uppercase text-gray-500 tracking-wider">{stat.label}</span>
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
                   <Icon size={16} />
                 </div>
               </div>
-              <p className="text-2xl font-black text-white">{stat.value}</p>
+              <p className="text-2xl font-black text-[#1F2937]">{stat.value}</p>
               <div className="flex items-center gap-1 mt-2 text-xs font-bold text-emerald-400">
                 <ArrowUpRight size={14} />
                 <span>{stat.trend} vs previous {timeframe}</span>
@@ -133,19 +133,19 @@ export default function ReportsAnalyticsPage() {
       </div>
 
       {/* ── Detailed Breakdown Table ── */}
-      <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl mb-8">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+      <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl mb-8">
+        <div className="flex items-center justify-between pb-4 border-b border-gray-200/80 mb-5">
           <div>
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <PieChart className="w-4 h-4 text-amber-400" /> Revenue Stream Breakdown
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Financial contribution per business unit</p>
+            <p className="text-xs text-gray-500 mt-0.5">Financial contribution per business unit</p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-slate-400 font-extrabold uppercase text-[9px] tracking-wider border-b border-slate-800">
+            <thead className="glass-primary text-gray-500 font-extrabold uppercase text-[9px] tracking-wider border-b border-gray-200/80">
               <tr>
                 <th className="py-3 px-4">Business Module</th>
                 <th className="py-3 px-4">Total Transactions</th>
@@ -154,15 +154,15 @@ export default function ReportsAnalyticsPage() {
                 <th className="py-3 px-4">Growth Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-medium">
+            <tbody className="divide-y divide-gray-200/70 font-medium">
               {REVENUE_BREAKDOWN.map((row, idx) => (
-                <tr key={idx} className="hover:bg-slate-900/60 transition-colors">
-                  <td className="py-4 px-4 font-bold text-white flex items-center gap-2">
+                <tr key={idx} className="hover:glass-primary transition-colors">
+                  <td className="py-4 px-4 font-bold text-[#1F2937] flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500"></span>
                     {row.module}
                   </td>
-                  <td className="py-4 px-4 font-mono text-slate-300">{row.transactions.toLocaleString()} orders</td>
-                  <td className="py-4 px-4 font-extrabold text-white">{row.grossVolume}</td>
+                  <td className="py-4 px-4 font-mono text-gray-700">{row.transactions.toLocaleString()} orders</td>
+                  <td className="py-4 px-4 font-extrabold text-[#1F2937]">{row.grossVolume}</td>
                   <td className="py-4 px-4 font-extrabold text-amber-400">{row.commission}</td>
                   <td className="py-4 px-4">
                     <span className={`inline-flex items-center gap-0.5 text-xs font-black ${row.positive ? 'text-emerald-400' : 'text-rose-400'}`}>

@@ -143,7 +143,7 @@ export default function SecurityLogsPage() {
             <CheckCircle size={16} />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-white">✕</button>
+          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-[#1F2937]">✕</button>
         </div>
       )}
 
@@ -157,13 +157,13 @@ export default function SecurityLogsPage() {
         ].map((stat, idx) => {
           const Icon = stat.icon;
           return (
-            <div key={idx} className={`bg-slate-950 p-5 rounded-3xl border ${stat.color} shadow-lg`}>
+            <div key={idx} className={`zb-dashboard-bg p-5 rounded-3xl border ${stat.color} shadow-lg`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">{stat.label}</span>
+                <span className="text-[10px] font-black uppercase text-gray-500 tracking-wider">{stat.label}</span>
                 <Icon size={18} />
               </div>
-              <p className="text-2xl font-black text-white">{stat.value}</p>
-              <span className="text-[10px] font-bold text-slate-400 mt-1 block">{stat.change}</span>
+              <p className="text-2xl font-black text-[#1F2937]">{stat.value}</p>
+              <span className="text-[10px] font-bold text-gray-500 mt-1 block">{stat.change}</span>
             </div>
           );
         })}
@@ -171,13 +171,13 @@ export default function SecurityLogsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         {/* ── Active Sessions Section (2 Cols) ── */}
-        <div className="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
+        <div className="lg:col-span-2 zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl">
+          <div className="flex items-center justify-between pb-4 border-b border-gray-200/80 mb-5">
             <div>
-              <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+              <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-emerald-400" /> Active User Login Sessions
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">Manage live user tokens and terminate suspicious sessions</p>
+              <p className="text-xs text-gray-500 mt-0.5">Manage live user tokens and terminate suspicious sessions</p>
             </div>
             {sessions.length > 0 && (
               <button
@@ -194,15 +194,15 @@ export default function SecurityLogsPage() {
           ) : (
             <div className="space-y-3">
               {sessions.map((sess) => (
-                <div key={sess.id} className="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-700 transition-all">
+                <div key={sess.id} className="p-4 glass-primary border border-gray-200/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-gray-200/80 transition-all">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-black text-xs text-white">{sess.user}</span>
-                      <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
+                      <span className="font-black text-xs text-[#1F2937]">{sess.user}</span>
+                      <span className="text-[9px] font-black px-2 py-0.5 rounded-full glass-secondary text-amber-400 border border-gray-200/80">
                         {sess.role}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-1">{sess.email} · {sess.device}</p>
+                    <p className="text-xs text-gray-500 mt-1">{sess.email} · {sess.device}</p>
                     <p className="text-[10px] text-slate-500 mt-0.5">IP: {sess.ip} ({sess.location}) · {sess.loginTime}</p>
                   </div>
                   <button
@@ -218,12 +218,12 @@ export default function SecurityLogsPage() {
         </div>
 
         {/* ── IP Blacklist Firewall (1 Col) ── */}
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col">
-          <div className="pb-4 border-b border-slate-800 mb-5">
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+        <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl flex flex-col">
+          <div className="pb-4 border-b border-gray-200/80 mb-5">
+            <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <Globe className="w-4 h-4 text-amber-400" /> IP Firewall Blacklist
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Block malicous IPs from accessing Zibonbaba</p>
+            <p className="text-xs text-gray-500 mt-0.5">Block malicous IPs from accessing Zibonbaba</p>
           </div>
 
           <form onSubmit={handleAddBlacklistIp} className="flex gap-2 mb-5">
@@ -232,7 +232,7 @@ export default function SecurityLogsPage() {
               placeholder="e.g. 185.220.101.5"
               value={newIpInput}
               onChange={(e) => setNewIpInput(e.target.value)}
-              className="flex-1 bg-slate-900 border border-slate-800 text-white rounded-xl px-3 py-2 text-xs outline-none focus:border-amber-500"
+              className="flex-1 glass-primary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs outline-none focus:border-amber-500"
             />
             <button
               type="submit"
@@ -244,10 +244,10 @@ export default function SecurityLogsPage() {
 
           <div className="flex-1 space-y-2 max-h-64 overflow-y-auto scrollbar-none">
             {blacklistedIps.map((ip) => (
-              <div key={ip} className="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
+              <div key={ip} className="p-3 glass-primary border border-gray-200/80 rounded-xl flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                  <span className="font-mono font-bold text-white">{ip}</span>
+                  <span className="font-mono font-bold text-[#1F2937]">{ip}</span>
                 </div>
                 <button
                   onClick={() => handleRemoveBlacklistIp(ip)}
@@ -263,17 +263,17 @@ export default function SecurityLogsPage() {
       </div>
 
       {/* ── System Audit Logs Table ── */}
-      <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800 mb-5">
+      <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200/80 mb-5">
           <div>
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <Lock className="w-4 h-4 text-blue-400" /> Live Security Audit Logs
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Comprehensive audit trail of authentication and platform operations</p>
+            <p className="text-xs text-gray-500 mt-0.5">Comprehensive audit trail of authentication and platform operations</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
-            <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white">
+            <div className="flex items-center glass-primary border border-gray-200/80 rounded-xl px-3 py-1.5 text-xs text-[#1F2937]">
               <Search size={14} className="text-slate-500 mr-2" />
               <input
                 type="text"
@@ -287,7 +287,7 @@ export default function SecurityLogsPage() {
             <select
               value={riskFilter}
               onChange={(e) => setRiskFilter(e.target.value)}
-              className="bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold rounded-xl px-3 py-2 outline-none"
+              className="glass-primary border border-gray-200/80 text-gray-700 text-xs font-bold rounded-xl px-3 py-2 outline-none"
             >
               <option value="ALL">All Risk Levels</option>
               <option value="LOW">Low Risk</option>
@@ -300,7 +300,7 @@ export default function SecurityLogsPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-slate-400 font-extrabold uppercase text-[9px] tracking-wider border-b border-slate-800">
+            <thead className="glass-primary text-gray-500 font-extrabold uppercase text-[9px] tracking-wider border-b border-gray-200/80">
               <tr>
                 <th className="py-3 px-4">Timestamp</th>
                 <th className="py-3 px-4">User Account</th>
@@ -310,14 +310,14 @@ export default function SecurityLogsPage() {
                 <th className="py-3 px-4">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-medium">
+            <tbody className="divide-y divide-gray-200/70 font-medium">
               {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-900/60 transition-colors">
-                  <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">{log.timestamp}</td>
-                  <td className="py-3 px-4 font-bold text-white">{log.user}</td>
+                <tr key={log.id} className="hover:glass-primary transition-colors">
+                  <td className="py-3 px-4 text-gray-500 font-mono text-[11px]">{log.timestamp}</td>
+                  <td className="py-3 px-4 font-bold text-[#1F2937]">{log.user}</td>
                   <td className="py-3 px-4 font-mono font-bold text-amber-400 text-[11px]">{log.action}</td>
-                  <td className="py-3 px-4 text-slate-300">
-                    <span className="font-mono text-slate-200 block">{log.ip}</span>
+                  <td className="py-3 px-4 text-gray-700">
+                    <span className="font-mono text-[#1F2937] block">{log.ip}</span>
                     <span className="text-[10px] text-slate-500 block">{log.device}</span>
                   </td>
                   <td className="py-3 px-4">

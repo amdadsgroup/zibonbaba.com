@@ -193,15 +193,15 @@ export default function RolesPermissionsPage() {
             <CheckCircle size={16} />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-white">✕</button>
+          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-[#1F2937]">✕</button>
         </div>
       )}
 
       {/* ── Top Bar Controls ── */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-sm font-black text-white uppercase tracking-wider">Configure System Roles</h2>
-          <p className="text-xs text-slate-400">Select a role below to customize its authorization matrix</p>
+          <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider">Configure System Roles</h2>
+          <p className="text-xs text-gray-500">Select a role below to customize its authorization matrix</p>
         </div>
         <button
           onClick={() => setShowAddRoleModal(true)}
@@ -212,7 +212,7 @@ export default function RolesPermissionsPage() {
       </div>
 
       {/* ── Horizontal Role Selector Pills ── */}
-      <div className="flex gap-2 border-b border-slate-800 pb-4 mb-8 overflow-x-auto scrollbar-none">
+      <div className="flex gap-2 border-b border-gray-200/80 pb-4 mb-8 overflow-x-auto scrollbar-none">
         {roles.map((r) => {
           const isSelected = r.id === selectedRoleId;
           return (
@@ -222,13 +222,13 @@ export default function RolesPermissionsPage() {
               className={`px-4 py-2.5 rounded-2xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-2 border ${
                 isSelected
                   ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-lg'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                  : 'zb-dashboard-bg text-gray-700 border-gray-200/80 hover:border-gray-200/80'
               }`}
             >
               <span>{r.name}</span>
               {r.isSystem && (
                 <span className={`text-[8px] uppercase px-1.5 py-0.5 rounded-full font-black ${
-                  isSelected ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-slate-400'
+                  isSelected ? 'zb-dashboard-bg text-amber-400' : 'glass-primary text-gray-500'
                 }`}>
                   System
                 </span>
@@ -239,15 +239,15 @@ export default function RolesPermissionsPage() {
       </div>
 
       {/* ── Selected Role Detail Banner & Save Button ── */}
-      <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-lg font-black text-white">{activeRole.name}</h2>
+            <h2 className="text-lg font-black text-[#1F2937]">{activeRole.name}</h2>
             <span className={`px-3 py-1 rounded-full text-xs font-black border ${activeRole.color}`}>
               {activeRole.id}
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">{activeRole.description}</p>
+          <p className="text-xs text-gray-500 mt-1">{activeRole.description}</p>
         </div>
 
         <button
@@ -265,16 +265,16 @@ export default function RolesPermissionsPage() {
           const allEnabled = category.items.every((i) => i.enabled);
 
           return (
-            <div key={category.moduleName} className="bg-slate-950 border border-slate-800 rounded-3xl p-5 shadow-xl flex flex-col justify-between">
+            <div key={category.moduleName} className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-5 shadow-xl flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-200/80 mb-4">
                   <div className="flex items-center gap-2">
                     <Icon size={16} className="text-amber-400" />
-                    <h3 className="font-extrabold text-xs text-white uppercase tracking-wider">{category.moduleName}</h3>
+                    <h3 className="font-extrabold text-xs text-[#1F2937] uppercase tracking-wider">{category.moduleName}</h3>
                   </div>
                   <button
                     onClick={() => handleToggleGroup(catIdx, !allEnabled)}
-                    className="text-[10px] font-black text-slate-400 hover:text-amber-400 transition-colors"
+                    className="text-[10px] font-black text-gray-500 hover:text-amber-400 transition-colors"
                   >
                     {allEnabled ? 'Disable All' : 'Enable All'}
                   </button>
@@ -282,8 +282,8 @@ export default function RolesPermissionsPage() {
 
                 <div className="space-y-3">
                   {category.items.map((perm, itemIdx) => (
-                    <label key={perm.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-900 border border-slate-800/80 cursor-pointer transition-colors">
-                      <span className="text-xs font-bold text-slate-300">{perm.label}</span>
+                    <label key={perm.id} className="flex items-center justify-between p-2.5 rounded-xl glass-primary hover:glass-primary border border-gray-200/80 cursor-pointer transition-colors">
+                      <span className="text-xs font-bold text-gray-700">{perm.label}</span>
                       <input
                         type="checkbox"
                         checked={perm.enabled}
@@ -301,41 +301,41 @@ export default function RolesPermissionsPage() {
 
       {/* ── Create Role Modal ── */}
       {showAddRoleModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-white">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
-              <h3 className="font-black text-sm uppercase tracking-wider text-white">Create Custom RBAC Role</h3>
-              <button onClick={() => setShowAddRoleModal(false)} className="text-slate-500 hover:text-white">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-[#1F2937]">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-200/80 mb-5">
+              <h3 className="font-black text-sm uppercase tracking-wider text-[#1F2937]">Create Custom RBAC Role</h3>
+              <button onClick={() => setShowAddRoleModal(false)} className="text-slate-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleCreateRole} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Role Display Name</label>
+                <label className="block font-bold text-gray-700 mb-1">Role Display Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Audit Auditor"
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Role Description</label>
+                <label className="block font-bold text-gray-700 mb-1">Role Description</label>
                 <textarea
                   rows={3}
                   placeholder="Describe the access scope for this role..."
                   value={newRoleDesc}
                   onChange={(e) => setNewRoleDesc(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500 resize-none"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500 resize-none"
                 />
               </div>
               <div className="pt-4 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowAddRoleModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-400 font-bold hover:bg-slate-800"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200/80 text-gray-500 font-bold hover:glass-secondary"
                 >
                   Cancel
                 </button>

@@ -409,13 +409,13 @@ export default function ResellerPortalPage() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-        <div className="bg-gray-900 border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center text-white shadow-2xl">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-sm w-full text-center text-[#1F2937] shadow-2xl">
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto mb-6 border border-primary/20">
             <Lock className="w-8 h-8" />
           </div>
           <h1 className="text-xl font-black mb-2">Reseller Login Required</h1>
-          <p className="text-xs text-gray-400 mb-6">Please log in to your Reseller Partner account.</p>
+          <p className="text-xs text-gray-500 mb-6">Please log in to your Reseller Partner account.</p>
           <Link href="/reseller/login" className="bg-primary text-gray-950 font-black text-xs px-6 py-3 rounded-2xl block w-full text-center hover:bg-primary-accent transition-all shadow-glow">
             Sign In to Reseller Portal
           </Link>
@@ -427,17 +427,17 @@ export default function ResellerPortalPage() {
   const normalizedRole = (role || '').toUpperCase();
   if (normalizedRole !== 'RESELLER' && normalizedRole !== 'SUPER_ADMIN' && normalizedRole !== 'ADMIN') {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-        <div className="bg-gray-900 border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center text-white shadow-2xl">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-sm w-full text-center text-[#1F2937] shadow-2xl">
           <div className="w-16 h-16 bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500 mx-auto mb-6 border border-rose-500/20">
             <ShieldAlert className="w-8 h-8" />
           </div>
           <h1 className="text-xl font-black mb-2">Access Restricted</h1>
-          <p className="text-xs text-gray-400 mb-6">A verified Reseller Partner account is required to view this portal.</p>
+          <p className="text-xs text-gray-500 mb-6">A verified Reseller Partner account is required to view this portal.</p>
           <Link href="/reseller/register" className="bg-primary text-gray-950 font-black text-xs px-6 py-3 rounded-2xl block w-full text-center mb-3">
             Register as Reseller
           </Link>
-          <button onClick={() => router.push('/')} className="bg-white/5 border border-white/10 text-gray-300 font-black text-xs px-6 py-3 rounded-2xl block w-full hover:bg-white/10">
+          <button onClick={() => router.push('/')} className="glass-secondary border border-gray-200/80 text-gray-700 font-black text-xs px-6 py-3 rounded-2xl block w-full hover:glass-secondary">
             Back to Homepage
           </button>
         </div>
@@ -456,19 +456,19 @@ export default function ResellerPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] flex flex-col">
       {/* Top Bar Navigation */}
-      <header className="border-b border-white/10 bg-gray-900/70 backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+      <header className="border-b border-gray-200/80 glass-primary backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/reseller" className="flex items-center gap-2 group">
             <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center font-black text-gray-900 text-lg shadow-glow">
               Z
             </div>
             <div className="hidden sm:block">
-              <span className="font-extrabold text-base tracking-tight text-white block">
+              <span className="font-extrabold text-base tracking-tight text-[#1F2937] block">
                 Zibon<span className="text-primary">baba</span>
               </span>
-              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest block -mt-1">
+              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block -mt-1">
                 Reseller Network
               </span>
             </div>
@@ -487,11 +487,11 @@ export default function ResellerPortalPage() {
             <Plus size={15} /> <span className="hidden sm:inline">Create Customer Order</span>
           </button>
 
-          <div className="h-6 w-px bg-white/10 hidden sm:block" />
+          <div className="h-6 w-px glass-secondary hidden sm:block" />
 
           <button
             onClick={() => { logout(); router.push('/reseller/login'); }}
-            className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400 bg-white/5 hover:bg-red-500/10 border border-white/5 px-3 py-2 rounded-xl transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400 glass-secondary hover:bg-red-500/10 border border-gray-200/80 px-3 py-2 rounded-xl transition-colors cursor-pointer"
             title="Sign Out"
           >
             <LogOut size={14} /> <span className="hidden md:inline">Sign Out</span>
@@ -503,7 +503,7 @@ export default function ResellerPortalPage() {
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 flex flex-col md:flex-row gap-6">
         {/* Sidebar Nav */}
         <aside className="w-full md:w-60 shrink-0">
-          <div className="bg-gray-900/80 border border-white/10 rounded-2xl p-3 space-y-1 backdrop-blur-md sticky top-20">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-3 space-y-1 backdrop-blur-md sticky top-20">
             {[
               { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
               { id: 'products', label: 'Product Catalog', icon: Package },
@@ -523,7 +523,7 @@ export default function ResellerPortalPage() {
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? 'bg-primary text-gray-950 shadow-glow font-black'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      : 'text-gray-500 hover:text-[#1F2937] hover:glass-secondary'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -531,7 +531,7 @@ export default function ResellerPortalPage() {
                     <span>{tab.label}</span>
                   </div>
                   {tab.id === 'orders' && stats.counts.pending > 0 && (
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isActive ? 'bg-gray-900 text-primary' : 'bg-primary text-gray-950'}`}>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${isActive ? 'glass-primary text-primary' : 'bg-primary text-gray-950'}`}>
                       {stats.counts.pending}
                     </span>
                   )}
@@ -549,7 +549,7 @@ export default function ResellerPortalPage() {
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={16} /> <span>{successMsg}</span>
               </div>
-              <button onClick={() => setSuccessMsg('')} className="text-emerald-400 hover:text-white">
+              <button onClick={() => setSuccessMsg('')} className="text-emerald-400 hover:text-[#1F2937]">
                 <X size={14} />
               </button>
             </div>
@@ -560,7 +560,7 @@ export default function ResellerPortalPage() {
               <div className="flex items-center gap-2">
                 <span>⚠️</span> <span>{errorMsg}</span>
               </div>
-              <button onClick={() => setErrorMsg('')} className="text-rose-400 hover:text-white">
+              <button onClick={() => setErrorMsg('')} className="text-rose-400 hover:text-[#1F2937]">
                 <X size={14} />
               </button>
             </div>
@@ -572,19 +572,19 @@ export default function ResellerPortalPage() {
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               {/* Header greeting */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-gray-900 to-gray-900/60 border border-white/10 p-6 rounded-3xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 zb-dashboard-bg/60 border border-gray-200/80 p-6 rounded-3xl">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white">
+                  <h2 className="text-xl sm:text-2xl font-black text-[#1F2937]">
                     Welcome, {profileData?.businessName || username || 'Reseller Partner'} 🚀
                   </h2>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     Manage marketplace catalogs, place customer orders, and track your profit settlements.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setIsWithdrawModalOpen(true)}
-                    className="bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="glass-secondary hover:glass-secondary border border-gray-200/80 text-[#1F2937] text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <CreditCard size={14} /> Request Payout
                   </button>
@@ -599,17 +599,17 @@ export default function ResellerPortalPage() {
 
               {/* Stats Cards Grid */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center justify-between text-gray-400 mb-2">
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl shadow-sm">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Total Sales</span>
                     <DollarSign size={16} className="text-primary" />
                   </div>
-                  <p className="text-2xl font-black text-white">৳{(stats.totalSales || 0).toLocaleString()}</p>
+                  <p className="text-2xl font-black text-[#1F2937]">৳{(stats.totalSales || 0).toLocaleString()}</p>
                   <p className="text-[10px] text-gray-500 mt-1">{stats.totalOrders || 0} Total Orders</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center justify-between text-gray-400 mb-2">
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl shadow-sm">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Net Profit</span>
                     <TrendingUp size={16} className="text-emerald-400" />
                   </div>
@@ -617,8 +617,8 @@ export default function ResellerPortalPage() {
                   <p className="text-[10px] text-gray-500 mt-1">৳{(stats.pendingProfit || 0).toLocaleString()} Pending</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center justify-between text-gray-400 mb-2">
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl shadow-sm">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Available Wallet</span>
                     <Wallet size={16} className="text-amber-400" />
                   </div>
@@ -626,28 +626,28 @@ export default function ResellerPortalPage() {
                   <p className="text-[10px] text-gray-500 mt-1">Ready for withdrawal</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl shadow-sm">
-                  <div className="flex items-center justify-between text-gray-400 mb-2">
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl shadow-sm">
+                  <div className="flex items-center justify-between text-gray-500 mb-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider">Delivered</span>
                     <CheckCircle2 size={16} className="text-blue-400" />
                   </div>
-                  <p className="text-2xl font-black text-white">{stats.counts.delivered || 0}</p>
+                  <p className="text-2xl font-black text-[#1F2937]">{stats.counts.delivered || 0}</p>
                   <p className="text-[10px] text-gray-500 mt-1">{stats.counts.inTransit || 0} In Transit / {stats.counts.pending || 0} Pending</p>
                 </div>
               </div>
 
               {/* Monthly Performance Chart */}
-              <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-4">
+              <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-black text-white">Monthly Sales & Profit Growth</h3>
-                    <p className="text-[11px] text-gray-400">Six-month performance revenue breakdown</p>
+                    <h3 className="text-sm font-black text-[#1F2937]">Monthly Sales & Profit Growth</h3>
+                    <p className="text-[11px] text-gray-500">Six-month performance revenue breakdown</p>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
-                    <span className="flex items-center gap-1.5 text-gray-300">
+                    <span className="flex items-center gap-1.5 text-gray-700">
                       <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" /> Sales (৳)
                     </span>
-                    <span className="flex items-center gap-1.5 text-gray-300">
+                    <span className="flex items-center gap-1.5 text-gray-700">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" /> Profit (৳)
                     </span>
                   </div>
@@ -686,9 +686,9 @@ export default function ResellerPortalPage() {
               {/* Recent Orders & Top Selling Products */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Recent Orders */}
-                <div className="lg:col-span-2 bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-4">
+                <div className="lg:col-span-2 glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-black text-white">Recent Customer Orders</h3>
+                    <h3 className="text-sm font-black text-[#1F2937]">Recent Customer Orders</h3>
                     <button onClick={() => handleTabChange('orders')} className="text-xs text-primary font-bold hover:underline">
                       View All Orders →
                     </button>
@@ -697,7 +697,7 @@ export default function ResellerPortalPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-white/5 text-gray-400 font-bold">
+                        <tr className="border-b border-gray-200/80 text-gray-500 font-bold">
                           <th className="pb-3">Order ID</th>
                           <th className="pb-3">Customer</th>
                           <th className="pb-3">Selling Price</th>
@@ -705,15 +705,15 @@ export default function ResellerPortalPage() {
                           <th className="pb-3 text-right">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5 text-gray-300">
+                      <tbody className="divide-y divide-gray-200/70 text-gray-700">
                         {dashboardData?.recentOrders?.map((ord: any) => (
-                          <tr key={ord.id} className="hover:bg-white/5 transition-colors">
-                            <td className="py-3 font-mono font-bold text-white">#{ord.id.slice(0, 8).toUpperCase()}</td>
+                          <tr key={ord.id} className="hover:glass-secondary transition-colors">
+                            <td className="py-3 font-mono font-bold text-[#1F2937]">#{ord.id.slice(0, 8).toUpperCase()}</td>
                             <td className="py-3">
-                              <p className="font-bold text-white">{ord.customerName}</p>
+                              <p className="font-bold text-[#1F2937]">{ord.customerName}</p>
                               <p className="text-[10px] text-gray-500">{ord.customerPhone}</p>
                             </td>
-                            <td className="py-3 font-bold text-white">৳{ord.sellingAmount.toLocaleString()}</td>
+                            <td className="py-3 font-bold text-[#1F2937]">৳{ord.sellingAmount.toLocaleString()}</td>
                             <td className="py-3 font-bold text-emerald-400">+৳{ord.profit.toLocaleString()}</td>
                             <td className="py-3 text-right">
                               <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-black border ${
@@ -743,16 +743,16 @@ export default function ResellerPortalPage() {
                 </div>
 
                 {/* Top Products */}
-                <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-4">
-                  <h3 className="text-sm font-black text-white">Top Performing SKUs</h3>
+                <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-4">
+                  <h3 className="text-sm font-black text-[#1F2937]">Top Performing SKUs</h3>
                   <div className="space-y-3">
                     {dashboardData?.topProducts?.map((tp: any) => (
-                      <div key={tp.id} className="p-3 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-between">
+                      <div key={tp.id} className="p-3 glass-secondary border border-gray-200/80 rounded-2xl flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0">
-                          <img src={tp.image} alt={tp.name} className="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0" />
+                          <img src={tp.image} alt={tp.name} className="w-10 h-10 rounded-xl object-cover border border-gray-200/80 shrink-0" />
                           <div className="min-w-0">
-                            <h4 className="text-xs font-bold text-white truncate">{tp.name}</h4>
-                            <p className="text-[10px] text-gray-400 font-mono">{tp.salesCount} Units Sold</p>
+                            <h4 className="text-xs font-bold text-[#1F2937] truncate">{tp.name}</h4>
+                            <p className="text-[10px] text-gray-500 font-mono">{tp.salesCount} Units Sold</p>
                           </div>
                         </div>
                         <span className="text-xs font-black text-emerald-400 shrink-0">+৳{Math.round(tp.profit).toLocaleString()}</span>
@@ -773,18 +773,18 @@ export default function ResellerPortalPage() {
           {activeTab === 'products' && (
             <div className="space-y-6">
               {/* Filter Controls */}
-              <div className="bg-gray-900/80 border border-white/10 p-4 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between">
-                <div className="flex items-center bg-white/5 border border-white/10 rounded-xl px-3 h-10 w-full sm:max-w-md focus-within:border-primary">
-                  <Search size={16} className="text-gray-400 mr-2 shrink-0" />
+              <div className="glass-primary border border-gray-200/80 p-4 rounded-2xl flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div className="flex items-center glass-secondary border border-gray-200/80 rounded-xl px-3 h-10 w-full sm:max-w-md focus-within:border-primary">
+                  <Search size={16} className="text-gray-500 mr-2 shrink-0" />
                   <input
                     type="text"
                     placeholder="Search marketplace catalog..."
                     value={productSearch}
                     onChange={(e) => setProductSearch(e.target.value)}
-                    className="bg-transparent text-xs w-full outline-none text-white font-medium"
+                    className="bg-transparent text-xs w-full outline-none text-[#1F2937] font-medium"
                   />
                   {productSearch && (
-                    <button onClick={() => setProductSearch('')} className="text-gray-500 hover:text-white">
+                    <button onClick={() => setProductSearch('')} className="text-gray-500 hover:text-[#1F2937]">
                       <X size={14} />
                     </button>
                   )}
@@ -796,7 +796,7 @@ export default function ResellerPortalPage() {
                     className={`text-xs font-bold px-3.5 py-2 rounded-xl border transition-all cursor-pointer ${
                       catalogOnly
                         ? 'bg-primary text-gray-950 border-primary font-black'
-                        : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
+                        : 'glass-secondary border-gray-200/80 text-gray-700 hover:glass-secondary'
                     }`}
                   >
                     My Reseller Catalog Only
@@ -805,7 +805,7 @@ export default function ResellerPortalPage() {
                   <select
                     value={productCategory}
                     onChange={(e) => setProductCategory(e.target.value)}
-                    className="bg-gray-900 border border-white/10 text-white rounded-xl px-3 py-2 text-xs font-bold focus:outline-none"
+                    className="glass-primary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs font-bold focus:outline-none"
                   >
                     <option value="All">All Categories</option>
                     <option value="Electronics & Gadgets">Electronics</option>
@@ -819,11 +819,11 @@ export default function ResellerPortalPage() {
               {/* Product Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {products.map((prod) => (
-                  <div key={prod.id} className="bg-gray-900/80 border border-white/10 rounded-3xl p-4 flex flex-col justify-between hover:border-white/20 transition-all group">
+                  <div key={prod.id} className="glass-primary border border-gray-200/80 rounded-3xl p-4 flex flex-col justify-between hover:border-gray-200/80 transition-all group">
                     <div className="space-y-3">
-                      <div className="relative aspect-video rounded-2xl overflow-hidden bg-gray-800">
+                      <div className="relative aspect-video rounded-2xl overflow-hidden glass-secondary">
                         <img src={prod.image} alt={prod.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                        <span className="absolute top-2.5 left-2.5 bg-gray-950/80 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-white/10">
+                        <span className="absolute top-2.5 left-2.5 zb-dashboard-bg backdrop-blur-md text-[#1F2937] text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-gray-200/80">
                           {prod.category}
                         </span>
                         {prod.inCatalog && (
@@ -834,19 +834,19 @@ export default function ResellerPortalPage() {
                       </div>
 
                       <div>
-                        <h4 className="text-sm font-black text-white group-hover:text-primary transition-colors line-clamp-1">{prod.name}</h4>
-                        <p className="text-[11px] text-gray-400 mt-0.5">Vendor: {prod.storeName}</p>
+                        <h4 className="text-sm font-black text-[#1F2937] group-hover:text-primary transition-colors line-clamp-1">{prod.name}</h4>
+                        <p className="text-[11px] text-gray-500 mt-0.5">Vendor: {prod.storeName}</p>
                       </div>
 
                       {/* Pricing Specs */}
-                      <div className="bg-white/5 border border-white/5 rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
+                      <div className="glass-secondary border border-gray-200/80 rounded-2xl p-3 grid grid-cols-3 gap-2 text-center">
                         <div>
-                          <span className="text-[9px] text-gray-400 font-bold uppercase block">Base Cost</span>
-                          <span className="text-xs font-bold text-gray-300">৳{prod.basePrice.toLocaleString()}</span>
+                          <span className="text-[9px] text-gray-500 font-bold uppercase block">Base Cost</span>
+                          <span className="text-xs font-bold text-gray-700">৳{prod.basePrice.toLocaleString()}</span>
                         </div>
                         <div>
-                          <span className="text-[9px] text-gray-400 font-bold uppercase block">Selling Price</span>
-                          <span className="text-xs font-black text-white">৳{prod.resellerPrice.toLocaleString()}</span>
+                          <span className="text-[9px] text-gray-500 font-bold uppercase block">Selling Price</span>
+                          <span className="text-xs font-black text-[#1F2937]">৳{prod.resellerPrice.toLocaleString()}</span>
                         </div>
                         <div>
                           <span className="text-[9px] text-emerald-400 font-bold uppercase block">Profit / Unit</span>
@@ -856,10 +856,10 @@ export default function ResellerPortalPage() {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex items-center gap-2 pt-4 mt-2 border-t border-white/5">
+                    <div className="flex items-center gap-2 pt-4 mt-2 border-t border-gray-200/80">
                       <button
                         onClick={() => handleOpenPricingModal(prod)}
-                        className="flex-1 bg-white/5 hover:bg-white/10 text-gray-200 text-xs font-bold py-2 rounded-xl border border-white/10 transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                        className="flex-1 glass-secondary hover:glass-secondary text-[#1F2937] text-xs font-bold py-2 rounded-xl border border-gray-200/80 transition-colors flex items-center justify-center gap-1 cursor-pointer"
                       >
                         <Edit size={13} /> {prod.inCatalog ? 'Edit Markup' : 'Set Price'}
                       </button>
@@ -874,7 +874,7 @@ export default function ResellerPortalPage() {
                       {prod.inCatalog && (
                         <button
                           onClick={() => handleRemoveFromCatalog(prod.id)}
-                          className="p-2 bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-400 rounded-xl border border-white/5 transition-colors cursor-pointer"
+                          className="p-2 glass-secondary hover:bg-red-500/20 text-gray-400 hover:text-red-400 rounded-xl border border-gray-200/80 transition-colors cursor-pointer"
                           title="Remove from Catalog"
                         >
                           <Trash2 size={13} />
@@ -886,9 +886,9 @@ export default function ResellerPortalPage() {
               </div>
 
               {products.length === 0 && (
-                <div className="text-center py-16 bg-gray-900/40 rounded-3xl border border-white/5 space-y-2">
+                <div className="text-center py-16 glass-primary rounded-3xl border border-gray-200/80 space-y-2">
                   <Package className="w-10 h-10 text-gray-600 mx-auto" />
-                  <p className="text-sm font-bold text-gray-400">No products found matching criteria.</p>
+                  <p className="text-sm font-bold text-gray-500">No products found matching criteria.</p>
                 </div>
               )}
             </div>
@@ -908,7 +908,7 @@ export default function ResellerPortalPage() {
                       className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
                         orderStatusFilter === st
                           ? 'bg-primary text-gray-950 border-primary font-black'
-                          : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'
+                          : 'glass-secondary border-gray-200/80 text-gray-500 hover:text-[#1F2937]'
                       }`}
                     >
                       {st}
@@ -925,10 +925,10 @@ export default function ResellerPortalPage() {
               </div>
 
               {/* Orders Table */}
-              <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-6 overflow-x-auto">
+              <div className="glass-primary border border-gray-200/80 rounded-3xl p-6 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/5 text-gray-400 font-bold">
+                    <tr className="border-b border-gray-200/80 text-gray-500 font-bold">
                       <th className="pb-3 px-3">Order ID & Date</th>
                       <th className="pb-3 px-3">Customer Details</th>
                       <th className="pb-3 px-3">Products</th>
@@ -938,29 +938,29 @@ export default function ResellerPortalPage() {
                       <th className="pb-3 px-3">Delivery Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-gray-300">
+                  <tbody className="divide-y divide-gray-200/70 text-gray-700">
                     {orders.map((ord) => (
-                      <tr key={ord.id} className="hover:bg-white/5 transition-colors">
-                        <td className="py-4 px-3 font-mono font-bold text-white">
+                      <tr key={ord.id} className="hover:glass-secondary transition-colors">
+                        <td className="py-4 px-3 font-mono font-bold text-[#1F2937]">
                           #{ord.id.slice(0, 8).toUpperCase()}
                           <span className="block text-[10px] text-gray-500 font-normal mt-0.5">{new Date(ord.date).toLocaleDateString()}</span>
                         </td>
                         <td className="py-4 px-3">
-                          <p className="font-bold text-white">{ord.customerName}</p>
-                          <p className="text-[10px] text-gray-400">{ord.customerPhone}</p>
+                          <p className="font-bold text-[#1F2937]">{ord.customerName}</p>
+                          <p className="text-[10px] text-gray-500">{ord.customerPhone}</p>
                           <p className="text-[10px] text-gray-500 truncate max-w-[160px]">{ord.shippingAddress}</p>
                         </td>
                         <td className="py-4 px-3">
                           {ord.items.map((it: any, i: number) => (
-                            <p key={i} className="text-gray-300 text-[11px]">
+                            <p key={i} className="text-gray-700 text-[11px]">
                               {it.quantity}x {it.name}
                             </p>
                           ))}
                         </td>
-                        <td className="py-4 px-3 font-mono font-bold text-gray-400">
+                        <td className="py-4 px-3 font-mono font-bold text-gray-500">
                           ৳{ord.baseAmount.toLocaleString()}
                         </td>
-                        <td className="py-4 px-3 font-mono font-bold text-white">
+                        <td className="py-4 px-3 font-mono font-bold text-[#1F2937]">
                           ৳{ord.sellingAmount.toLocaleString()}
                         </td>
                         <td className="py-4 px-3 font-mono font-bold text-emerald-400">
@@ -979,7 +979,7 @@ export default function ResellerPortalPage() {
                             {ord.status}
                           </span>
                           {ord.delivery && (
-                            <span className="block text-[9px] text-gray-400 mt-1">
+                            <span className="block text-[9px] text-gray-500 mt-1">
                               Rider: {ord.delivery.deliveryManName}
                             </span>
                           )}
@@ -1004,30 +1004,30 @@ export default function ResellerPortalPage() {
           {/* ======================================================== */}
           {activeTab === 'customers' && (
             <div className="space-y-6">
-              <div className="bg-gray-900/80 border border-white/10 p-4 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center bg-white/5 border border-white/10 rounded-xl px-3 h-10 w-full max-w-md focus-within:border-primary">
-                  <Search size={16} className="text-gray-400 mr-2 shrink-0" />
+              <div className="glass-primary border border-gray-200/80 p-4 rounded-2xl flex items-center justify-between">
+                <div className="flex items-center glass-secondary border border-gray-200/80 rounded-xl px-3 h-10 w-full max-w-md focus-within:border-primary">
+                  <Search size={16} className="text-gray-500 mr-2 shrink-0" />
                   <input
                     type="text"
                     placeholder="Search customers by name, phone, or address..."
                     value={customerSearch}
                     onChange={(e) => setCustomerSearch(e.target.value)}
-                    className="bg-transparent text-xs w-full outline-none text-white font-medium"
+                    className="bg-transparent text-xs w-full outline-none text-[#1F2937] font-medium"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {customers.map((c) => (
-                  <div key={c.id} className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
+                  <div key={c.id} className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center font-black text-primary text-sm">
                           {c.name ? c.name.charAt(0).toUpperCase() : 'C'}
                         </div>
                         <div>
-                          <h4 className="text-xs font-black text-white">{c.name}</h4>
-                          <p className="text-[10px] text-gray-400 font-mono">{c.phone}</p>
+                          <h4 className="text-xs font-black text-[#1F2937]">{c.name}</h4>
+                          <p className="text-[10px] text-gray-500 font-mono">{c.phone}</p>
                         </div>
                       </div>
                       <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
@@ -1035,11 +1035,11 @@ export default function ResellerPortalPage() {
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-gray-400 space-y-1 pt-2 border-t border-white/5">
+                    <div className="text-[11px] text-gray-500 space-y-1 pt-2 border-t border-gray-200/80">
                       <p className="truncate"><span className="text-gray-500">Address:</span> {c.address}</p>
                       <p className="flex justify-between">
                         <span className="text-gray-500">Total Spent:</span>
-                        <span className="font-bold text-white">৳{(c.totalSales || 0).toLocaleString()}</span>
+                        <span className="font-bold text-[#1F2937]">৳{(c.totalSales || 0).toLocaleString()}</span>
                       </p>
                       <p className="flex justify-between">
                         <span className="text-gray-500">Total Profit Earned:</span>
@@ -1064,8 +1064,8 @@ export default function ResellerPortalPage() {
             <div className="space-y-6">
               {/* Balances Summary */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-2">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Available Balance</span>
+                <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-2">
+                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Available Balance</span>
                   <p className="text-3xl font-black text-amber-400">৳{(walletData?.wallet?.availableBalance || 0).toLocaleString()}</p>
                   <button
                     onClick={() => setIsWithdrawModalOpen(true)}
@@ -1075,26 +1075,26 @@ export default function ResellerPortalPage() {
                   </button>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-2">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Pending Profit Settlement</span>
-                  <p className="text-3xl font-black text-gray-300">৳{(walletData?.wallet?.pendingBalance || 0).toLocaleString()}</p>
+                <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-2">
+                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Pending Profit Settlement</span>
+                  <p className="text-3xl font-black text-gray-700">৳{(walletData?.wallet?.pendingBalance || 0).toLocaleString()}</p>
                   <p className="text-[10px] text-gray-500">Credited automatically upon delivery completion</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-2">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Lifetime Earnings</span>
+                <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-2">
+                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Lifetime Earnings</span>
                   <p className="text-3xl font-black text-emerald-400">৳{(walletData?.wallet?.totalEarnings || 0).toLocaleString()}</p>
                   <p className="text-[10px] text-gray-500">৳{(walletData?.wallet?.totalWithdrawn || 0).toLocaleString()} Total Withdrawn</p>
                 </div>
               </div>
 
               {/* Transactions Ledger */}
-              <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-6 space-y-4">
-                <h3 className="text-sm font-black text-white">Immutable Wallet Ledger</h3>
+              <div className="glass-primary border border-gray-200/80 rounded-3xl p-6 space-y-4">
+                <h3 className="text-sm font-black text-[#1F2937]">Immutable Wallet Ledger</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/5 text-gray-400 font-bold">
+                      <tr className="border-b border-gray-200/80 text-gray-500 font-bold">
                         <th className="pb-3 px-3">Date</th>
                         <th className="pb-3 px-3">Type</th>
                         <th className="pb-3 px-3">Description</th>
@@ -1102,10 +1102,10 @@ export default function ResellerPortalPage() {
                         <th className="pb-3 px-3 text-right">Balance After</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5 text-gray-300">
+                    <tbody className="divide-y divide-gray-200/70 text-gray-700">
                       {walletData?.transactions?.map((tx: any) => (
-                        <tr key={tx.id} className="hover:bg-white/5 transition-colors">
-                          <td className="py-3.5 px-3 font-mono text-gray-400">{new Date(tx.date).toLocaleDateString()}</td>
+                        <tr key={tx.id} className="hover:glass-secondary transition-colors">
+                          <td className="py-3.5 px-3 font-mono text-gray-500">{new Date(tx.date).toLocaleDateString()}</td>
                           <td className="py-3.5 px-3">
                             <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-black border ${
                               tx.type === 'CREDIT'
@@ -1115,11 +1115,11 @@ export default function ResellerPortalPage() {
                               {tx.type}
                             </span>
                           </td>
-                          <td className="py-3.5 px-3 text-white font-medium">{tx.description}</td>
+                          <td className="py-3.5 px-3 text-[#1F2937] font-medium">{tx.description}</td>
                           <td className={`py-3.5 px-3 font-mono font-bold ${tx.type === 'CREDIT' ? 'text-emerald-400' : 'text-red-400'}`}>
                             {tx.type === 'CREDIT' ? '+' : '-'}৳{tx.amount.toLocaleString()}
                           </td>
-                          <td className="py-3.5 px-3 text-right font-mono font-bold text-gray-300">
+                          <td className="py-3.5 px-3 text-right font-mono font-bold text-gray-700">
                             ৳{tx.balance.toLocaleString()}
                           </td>
                         </tr>
@@ -1145,8 +1145,8 @@ export default function ResellerPortalPage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black text-white">Payout Withdrawal Requests</h3>
-                  <p className="text-xs text-gray-400">Withdraw your profit balance to mobile money or bank</p>
+                  <h3 className="text-base font-black text-[#1F2937]">Payout Withdrawal Requests</h3>
+                  <p className="text-xs text-gray-500">Withdraw your profit balance to mobile money or bank</p>
                 </div>
                 <button
                   onClick={() => setIsWithdrawModalOpen(true)}
@@ -1156,10 +1156,10 @@ export default function ResellerPortalPage() {
                 </button>
               </div>
 
-              <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-6 overflow-x-auto">
+              <div className="glass-primary border border-gray-200/80 rounded-3xl p-6 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/5 text-gray-400 font-bold">
+                    <tr className="border-b border-gray-200/80 text-gray-500 font-bold">
                       <th className="pb-3 px-3">Request ID</th>
                       <th className="pb-3 px-3">Date</th>
                       <th className="pb-3 px-3">Amount</th>
@@ -1169,14 +1169,14 @@ export default function ResellerPortalPage() {
                       <th className="pb-3 px-3 text-right">Admin Reference</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-gray-300">
+                  <tbody className="divide-y divide-gray-200/70 text-gray-700">
                     {withdrawals.map((w) => (
-                      <tr key={w.id} className="hover:bg-white/5 transition-colors">
-                        <td className="py-3.5 px-3 font-mono font-bold text-white">#{w.id.slice(0, 8).toUpperCase()}</td>
-                        <td className="py-3.5 px-3 text-gray-400">{new Date(w.createdAt).toLocaleDateString()}</td>
+                      <tr key={w.id} className="hover:glass-secondary transition-colors">
+                        <td className="py-3.5 px-3 font-mono font-bold text-[#1F2937]">#{w.id.slice(0, 8).toUpperCase()}</td>
+                        <td className="py-3.5 px-3 text-gray-500">{new Date(w.createdAt).toLocaleDateString()}</td>
                         <td className="py-3.5 px-3 font-mono font-black text-amber-400">৳{w.amount.toLocaleString()}</td>
-                        <td className="py-3.5 px-3 font-bold text-white">{w.paymentMethod}</td>
-                        <td className="py-3.5 px-3 font-mono text-gray-300">{w.accountNumber}</td>
+                        <td className="py-3.5 px-3 font-bold text-[#1F2937]">{w.paymentMethod}</td>
+                        <td className="py-3.5 px-3 font-mono text-gray-700">{w.accountNumber}</td>
                         <td className="py-3.5 px-3">
                           <span className={`inline-block px-2.5 py-0.5 rounded-full text-[9px] font-black border ${
                             w.status === 'COMPLETED'
@@ -1188,7 +1188,7 @@ export default function ResellerPortalPage() {
                             {w.status}
                           </span>
                         </td>
-                        <td className="py-3.5 px-3 text-right font-mono text-gray-400">
+                        <td className="py-3.5 px-3 text-right font-mono text-gray-500">
                           {w.transactionRef || w.adminNote || 'Processing'}
                         </td>
                       </tr>
@@ -1213,8 +1213,8 @@ export default function ResellerPortalPage() {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-black text-white">Reseller Business Analytics</h3>
-                  <p className="text-xs text-gray-400">Comprehensive sales breakdown and performance metrics</p>
+                  <h3 className="text-base font-black text-[#1F2937]">Reseller Business Analytics</h3>
+                  <p className="text-xs text-gray-500">Comprehensive sales breakdown and performance metrics</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {['7D', '30D', 'THIS_MONTH', 'ALL'].map(r => (
@@ -1224,7 +1224,7 @@ export default function ResellerPortalPage() {
                       className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
                         analyticsRange === r
                           ? 'bg-primary text-gray-950 border-primary font-black'
-                          : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'
+                          : 'glass-secondary border-gray-200/80 text-gray-500 hover:text-[#1F2937]'
                       }`}
                     >
                       {r === 'THIS_MONTH' ? 'This Month' : r}
@@ -1235,30 +1235,30 @@ export default function ResellerPortalPage() {
 
               {/* KPI Summary Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 uppercase font-bold">Total GMV Sales</span>
-                  <p className="text-2xl font-black text-white mt-1">৳{(analyticsData?.summary?.totalSales || 0).toLocaleString()}</p>
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl">
+                  <span className="text-[10px] text-gray-500 uppercase font-bold">Total GMV Sales</span>
+                  <p className="text-2xl font-black text-[#1F2937] mt-1">৳{(analyticsData?.summary?.totalSales || 0).toLocaleString()}</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 uppercase font-bold">Reseller Profit</span>
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl">
+                  <span className="text-[10px] text-gray-500 uppercase font-bold">Reseller Profit</span>
                   <p className="text-2xl font-black text-emerald-400 mt-1">৳{(analyticsData?.summary?.totalProfit || 0).toLocaleString()}</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 uppercase font-bold">Avg Order Value</span>
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl">
+                  <span className="text-[10px] text-gray-500 uppercase font-bold">Avg Order Value</span>
                   <p className="text-2xl font-black text-amber-400 mt-1">৳{(analyticsData?.summary?.averageOrderValue || 0).toLocaleString()}</p>
                 </div>
 
-                <div className="bg-gray-900/80 border border-white/10 p-5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 uppercase font-bold">Profit Margin</span>
+                <div className="glass-primary border border-gray-200/80 p-5 rounded-2xl">
+                  <span className="text-[10px] text-gray-500 uppercase font-bold">Profit Margin</span>
                   <p className="text-2xl font-black text-primary mt-1">{analyticsData?.summary?.profitMarginPercent || 0}%</p>
                 </div>
               </div>
 
               {/* Timeline Chart */}
-              <div className="bg-gray-900/80 border border-white/10 p-6 rounded-3xl space-y-4">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider">Revenue & Profit Timeline</h4>
+              <div className="glass-primary border border-gray-200/80 p-6 rounded-3xl space-y-4">
+                <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider">Revenue & Profit Timeline</h4>
                 <div className="h-64 w-full">
                   {analyticsData?.timeline && analyticsData.timeline.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
@@ -1285,10 +1285,10 @@ export default function ResellerPortalPage() {
           {/* TAB 8: PROFILE & BUSINESS SETTINGS */}
           {/* ======================================================== */}
           {activeTab === 'profile' && (
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-6 sm:p-8 space-y-6">
               <div>
-                <h3 className="text-base font-black text-white">Reseller Business Settings</h3>
-                <p className="text-xs text-gray-400">Manage your business profile and default payout accounts</p>
+                <h3 className="text-base font-black text-[#1F2937]">Reseller Business Settings</h3>
+                <p className="text-xs text-gray-500">Manage your business profile and default payout accounts</p>
               </div>
 
               <form onSubmit={async (e) => {
@@ -1313,31 +1313,31 @@ export default function ResellerPortalPage() {
               }} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">Business Name</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Business Name</label>
                     <input
                       type="text"
                       value={profileData?.businessName || ''}
                       onChange={(e) => setProfileData({ ...profileData, businessName: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">Contact Phone</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Contact Phone</label>
                     <input
                       type="text"
                       value={profileData?.paymentNumber || ''}
                       onChange={(e) => setProfileData({ ...profileData, paymentNumber: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">Default Payout Method</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Default Payout Method</label>
                     <select
                       value={profileData?.paymentMethod || 'bKash'}
                       onChange={(e) => setProfileData({ ...profileData, paymentMethod: e.target.value })}
-                      className="w-full bg-gray-900 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:outline-none"
+                      className="w-full glass-primary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs sm:text-sm focus:outline-none"
                     >
                       <option value="bKash">bKash</option>
                       <option value="Nagad">Nagad</option>
@@ -1347,23 +1347,23 @@ export default function ResellerPortalPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">Payout Account / Phone Number</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Payout Account / Phone Number</label>
                     <input
                       type="text"
                       value={profileData?.paymentNumber || ''}
                       onChange={(e) => setProfileData({ ...profileData, paymentNumber: e.target.value })}
                       placeholder="01XXXXXXXXX"
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-gray-300 mb-1">Business Address</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Business Address</label>
                     <input
                       type="text"
                       value={profileData?.address || ''}
                       onChange={(e) => setProfileData({ ...profileData, address: e.target.value })}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-4 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                   </div>
                 </div>
@@ -1385,13 +1385,13 @@ export default function ResellerPortalPage() {
       {/* ======================================================== */}
       {isCreateOrderOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
               <div>
-                <h3 className="text-base font-black text-white">Place Order for Customer</h3>
-                <p className="text-xs text-gray-400">Order will be fulfilled by merchant and delivered to your buyer</p>
+                <h3 className="text-base font-black text-[#1F2937]">Place Order for Customer</h3>
+                <p className="text-xs text-gray-500">Order will be fulfilled by merchant and delivered to your buyer</p>
               </div>
-              <button onClick={() => setIsCreateOrderOpen(false)} className="text-gray-400 hover:text-white p-1">
+              <button onClick={() => setIsCreateOrderOpen(false)} className="text-gray-500 hover:text-[#1F2937] p-1">
                 <X size={18} />
               </button>
             </div>
@@ -1399,7 +1399,7 @@ export default function ResellerPortalPage() {
             <form onSubmit={handleCreateOrderSubmit} className="space-y-4">
               {/* Product Selection */}
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Select Product *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Select Product *</label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => {
@@ -1411,7 +1411,7 @@ export default function ResellerPortalPage() {
                     }
                   }}
                   required
-                  className="w-full bg-gray-950 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/50"
                 >
                   <option value="">-- Choose from Marketplace --</option>
                   {products.map(p => (
@@ -1425,25 +1425,25 @@ export default function ResellerPortalPage() {
               {/* Quantity & Selling Price */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1">Quantity</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Quantity</label>
                   <input
                     type="number"
                     min="1"
                     value={orderQuantity}
                     onChange={(e) => setOrderQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                     required
-                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                    className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-300 mb-1">Your Selling Price / Unit (৳) *</label>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">Your Selling Price / Unit (৳) *</label>
                   <input
                     type="number"
                     value={orderSellingPrice}
                     onChange={(e) => setOrderSellingPrice(e.target.value)}
                     required
-                    className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs font-bold text-primary focus:outline-none"
+                    className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs font-bold text-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -1457,7 +1457,7 @@ export default function ResellerPortalPage() {
                   const estProfit = Math.max(0, totalSell - base - Math.round(base * 0.02));
                   return (
                     <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between text-xs">
-                      <span className="text-gray-300 font-medium">Estimated Reseller Profit:</span>
+                      <span className="text-gray-700 font-medium">Estimated Reseller Profit:</span>
                       <span className="font-black text-emerald-400 text-sm">+৳{estProfit.toLocaleString()}</span>
                     </div>
                   );
@@ -1465,64 +1465,64 @@ export default function ResellerPortalPage() {
               )}
 
               {/* Customer Details */}
-              <div className="pt-3 border-t border-white/5 space-y-3">
+              <div className="pt-3 border-t border-gray-200/80 space-y-3">
                 <h4 className="text-xs font-black text-primary uppercase tracking-wider">Recipient Customer Details</h4>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-gray-300 mb-1">Customer Full Name *</label>
+                    <label className="block text-[11px] text-gray-700 mb-1">Customer Full Name *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Farhana Yasmin"
                       value={orderCustName}
                       onChange={(e) => setOrderCustName(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] text-gray-300 mb-1">Customer Mobile *</label>
+                    <label className="block text-[11px] text-gray-700 mb-1">Customer Mobile *</label>
                     <input
                       type="tel"
                       required
                       placeholder="017XXXXXXXX"
                       value={orderCustPhone}
                       onChange={(e) => setOrderCustPhone(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[11px] text-gray-300 mb-1">Full Shipping Address *</label>
+                    <label className="block text-[11px] text-gray-700 mb-1">Full Shipping Address *</label>
                     <input
                       type="text"
                       required
                       placeholder="House, Road, Area, Landmark"
                       value={orderAddress}
                       onChange={(e) => setOrderAddress(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] text-gray-300 mb-1">District</label>
+                    <label className="block text-[11px] text-gray-700 mb-1">District</label>
                     <input
                       type="text"
                       placeholder="e.g. Dhaka"
                       value={orderDistrict}
                       onChange={(e) => setOrderDistrict(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] text-gray-300 mb-1">Upazila / Area</label>
+                    <label className="block text-[11px] text-gray-700 mb-1">Upazila / Area</label>
                     <input
                       type="text"
                       placeholder="e.g. Uttara"
                       value={orderUpazila}
                       onChange={(e) => setOrderUpazila(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs"
+                      className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
                 </div>
@@ -1532,7 +1532,7 @@ export default function ResellerPortalPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreateOrderOpen(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                  className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1554,22 +1554,22 @@ export default function ResellerPortalPage() {
       {/* ======================================================== */}
       {isWithdrawModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-white">Request Payout Withdrawal</h3>
-              <button onClick={() => setIsWithdrawModalOpen(false)} className="text-gray-400 hover:text-white">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
+              <h3 className="text-base font-black text-[#1F2937]">Request Payout Withdrawal</h3>
+              <button onClick={() => setIsWithdrawModalOpen(false)} className="text-gray-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs flex justify-between">
-              <span className="text-gray-300">Available Wallet Balance:</span>
+              <span className="text-gray-700">Available Wallet Balance:</span>
               <span className="font-black text-amber-400">৳{(walletData?.wallet?.availableBalance || 0).toLocaleString()}</span>
             </div>
 
             <form onSubmit={handleWithdrawSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Withdrawal Amount (৳) *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Withdrawal Amount (৳) *</label>
                 <input
                   type="number"
                   min="100"
@@ -1578,16 +1578,16 @@ export default function ResellerPortalPage() {
                   placeholder="Min ৳100"
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Payout Gateway *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Payout Gateway *</label>
                 <select
                   value={withdrawMethod}
                   onChange={(e) => setWithdrawMethod(e.target.value)}
-                  className="w-full bg-gray-950 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none"
                 >
                   <option value="bKash">bKash (Personal/Merchant)</option>
                   <option value="Nagad">Nagad</option>
@@ -1597,14 +1597,14 @@ export default function ResellerPortalPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Account Number / Bank Details *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Account Number / Bank Details *</label>
                 <input
                   type="text"
                   required
                   placeholder="01XXXXXXXXX or Bank AC details"
                   value={withdrawAccount}
                   onChange={(e) => setWithdrawAccount(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none"
                 />
               </div>
 
@@ -1612,7 +1612,7 @@ export default function ResellerPortalPage() {
                 <button
                   type="button"
                   onClick={() => setIsWithdrawModalOpen(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                  className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1634,38 +1634,38 @@ export default function ResellerPortalPage() {
       {/* ======================================================== */}
       {isPricingModalOpen && selectedProductForPricing && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-white">Set Reseller Markup</h3>
-              <button onClick={() => setIsPricingModalOpen(false)} className="text-gray-400 hover:text-white">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
+              <h3 className="text-base font-black text-[#1F2937]">Set Reseller Markup</h3>
+              <button onClick={() => setIsPricingModalOpen(false)} className="text-gray-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
 
-            <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl">
+            <div className="flex items-center gap-3 p-3 glass-secondary rounded-2xl">
               <img src={selectedProductForPricing.image} alt={selectedProductForPricing.name} className="w-12 h-12 rounded-xl object-cover" />
               <div>
-                <h4 className="text-xs font-black text-white">{selectedProductForPricing.name}</h4>
-                <p className="text-[10px] text-gray-400">Base Wholesale Cost: <span className="font-bold text-white">৳{selectedProductForPricing.basePrice}</span></p>
+                <h4 className="text-xs font-black text-[#1F2937]">{selectedProductForPricing.name}</h4>
+                <p className="text-[10px] text-gray-500">Base Wholesale Cost: <span className="font-bold text-[#1F2937]">৳{selectedProductForPricing.basePrice}</span></p>
               </div>
             </div>
 
             <form onSubmit={handleSaveProductPricing} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Your Reseller Selling Price (৳) *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Your Reseller Selling Price (৳) *</label>
                 <input
                   type="number"
                   min={selectedProductForPricing.basePrice}
                   required
                   value={customPriceInput}
                   onChange={(e) => setCustomPriceInput(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm font-black text-primary focus:outline-none"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-sm font-black text-primary focus:outline-none"
                 />
               </div>
 
               {customPriceInput && (
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex justify-between text-xs">
-                  <span className="text-gray-300">Your Calculated Profit:</span>
+                  <span className="text-gray-700">Your Calculated Profit:</span>
                   <span className="font-black text-emerald-400">
                     +৳{Math.max(0, parseFloat(customPriceInput) - selectedProductForPricing.basePrice).toLocaleString()}
                   </span>
@@ -1676,7 +1676,7 @@ export default function ResellerPortalPage() {
                 <button
                   type="button"
                   onClick={() => setIsPricingModalOpen(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                  className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>

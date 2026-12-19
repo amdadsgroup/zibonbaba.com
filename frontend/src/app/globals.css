@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light only;
   /* Zibonbaba Brand Tokens */
   --zb-primary: #FFC107;
   --zb-primary-accent: #FFB800;

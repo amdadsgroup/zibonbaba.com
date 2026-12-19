@@ -107,7 +107,7 @@ export default function PosRegisterPage() {
                 />
                 <button
                   type="submit"
-                  className="bg-neutral-dark hover:bg-neutral-dark/95 text-white text-xs font-bold px-4 rounded transition-colors"
+                  className="zb-dashboard-bg hover:zb-dashboard-bg text-[#1F2937] text-xs font-bold px-4 rounded transition-colors"
                 >
                   Scan
                 </button>
@@ -269,7 +269,7 @@ export default function PosRegisterPage() {
                   key={method}
                   onClick={() => setPosPaymentMethod(method)}
                   className={`text-[10px] font-bold py-2 rounded transition-colors ${
-                    posPaymentMethod === method ? 'bg-neutral-dark text-white' : 'bg-neutral-light hover:bg-neutral-light text-neutral-dark border border-neutral-light'
+                    posPaymentMethod === method ? 'zb-dashboard-bg text-[#1F2937]' : 'bg-neutral-light hover:bg-neutral-light text-neutral-dark border border-neutral-light'
                   }`}
                 >
                   {method}

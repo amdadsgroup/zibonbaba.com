@@ -94,23 +94,23 @@ export default function SystemSettingsPage() {
             <CheckCircle size={16} />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-white">✕</button>
+          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-[#1F2937]">✕</button>
         </div>
       )}
 
       <form onSubmit={handleSaveSettings} className="space-y-8">
         {/* ── General Settings ── */}
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl">
-          <div className="pb-4 border-b border-slate-800 mb-6 flex items-center justify-between">
+        <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl">
+          <div className="pb-4 border-b border-gray-200/80 mb-6 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+              <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                 <Globe className="w-4 h-4 text-amber-400" /> General Platform Identity & Maintenance
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">Core branding, contact parameters, and maintenance state</p>
+              <p className="text-xs text-gray-500 mt-0.5">Core branding, contact parameters, and maintenance state</p>
             </div>
             {/* Maintenance Mode Toggle */}
-            <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2 rounded-2xl">
-              <span className="text-xs font-bold text-slate-300">Maintenance Mode</span>
+            <div className="flex items-center gap-3 glass-primary border border-gray-200/80 px-4 py-2 rounded-2xl">
+              <span className="text-xs font-bold text-gray-700">Maintenance Mode</span>
               <button
                 type="button"
                 onClick={() => setMaintenanceMode(!maintenanceMode)}
@@ -123,121 +123,121 @@ export default function SystemSettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Platform Name</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Platform Name</label>
               <input
                 type="text"
                 value={platformName}
                 onChange={(e) => setPlatformName(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Support Email Address</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Support Email Address</label>
               <input
                 type="email"
                 value={supportEmail}
                 onChange={(e) => setSupportEmail(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Support Hotline Phone</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Support Hotline Phone</label>
               <input
                 type="text"
                 value={supportPhone}
                 onChange={(e) => setSupportPhone(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
           </div>
         </div>
 
         {/* ── Security & Authentication Policy ── */}
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl">
-          <div className="pb-4 border-b border-slate-800 mb-6">
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+        <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl">
+          <div className="pb-4 border-b border-gray-200/80 mb-6">
+            <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <Shield className="w-4 h-4 text-emerald-400" /> Authentication & Lockout Security Rules
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Password complexity, failed login lockouts, and 2FA enforcement</p>
+            <p className="text-xs text-gray-500 mt-0.5">Password complexity, failed login lockouts, and 2FA enforcement</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs mb-6">
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Minimum Password Length</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Minimum Password Length</label>
               <input
                 type="number"
                 value={minPasswordLength}
                 onChange={(e) => setMinPasswordLength(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Max Failed Logins Before Lock</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Max Failed Logins Before Lock</label>
               <input
                 type="number"
                 value={maxFailedLogins}
                 onChange={(e) => setMaxFailedLogins(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Session Max Age (Days)</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Session Max Age (Days)</label>
               <input
                 type="number"
                 value={sessionMaxAgeDays}
                 onChange={(e) => setSessionMaxAgeDays(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div className="flex flex-col justify-end">
-              <label className="flex items-center gap-3 bg-slate-900 border border-slate-800 p-3 rounded-xl cursor-pointer">
+              <label className="flex items-center gap-3 glass-primary border border-gray-200/80 p-3 rounded-xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={enforce2FaAdmins}
                   onChange={(e) => setEnforce2FaAdmins(e.target.checked)}
                   className="w-4 h-4 accent-amber-500"
                 />
-                <span className="font-extrabold text-white">Enforce 2FA on Admins</span>
+                <span className="font-extrabold text-[#1F2937]">Enforce 2FA on Admins</span>
               </label>
             </div>
           </div>
         </div>
 
         {/* ── Financial & Commission Policy ── */}
-        <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl">
-          <div className="pb-4 border-b border-slate-800 mb-6">
-            <h2 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+        <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl">
+          <div className="pb-4 border-b border-gray-200/80 mb-6">
+            <h2 className="text-sm font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-amber-400" /> Financial & Commission Parameters
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Platform commission fees and merchant payout rules</p>
+            <p className="text-xs text-gray-500 mt-0.5">Platform commission fees and merchant payout rules</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Default Marketplace Commission (%)</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Default Marketplace Commission (%)</label>
               <input
                 type="number"
                 value={defaultCommission}
                 onChange={(e) => setDefaultCommission(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Min Payout Threshold (৳)</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Min Payout Threshold (৳)</label>
               <input
                 type="number"
                 value={minPayoutAmount}
                 onChange={(e) => setMinPayoutAmount(Number(e.target.value))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
             <div>
-              <label className="block font-extrabold text-slate-300 mb-2">Currency Symbol</label>
+              <label className="block font-extrabold text-gray-700 mb-2">Currency Symbol</label>
               <input
                 type="text"
                 value={currencySymbol}
                 onChange={(e) => setCurrencySymbol(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500 font-semibold"
+                className="w-full glass-primary border border-gray-200/80 rounded-xl px-4 py-3 text-[#1F2937] outline-none focus:border-amber-500 font-semibold"
               />
             </div>
           </div>

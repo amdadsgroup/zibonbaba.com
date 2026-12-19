@@ -127,10 +127,10 @@ export default function CommandPalette() {
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-fade-in">
-      <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-modal overflow-hidden animate-in-scale">
+    <div className="fixed inset-0 z-[9999] zb-dashboard-bg backdrop-blur-md flex items-start justify-center pt-20 px-4 animate-fade-in">
+      <div className="w-full max-w-2xl glass-primary border border-gray-200/80 rounded-2xl shadow-modal overflow-hidden animate-in-scale">
         {/* Header Search Box */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-200/80 zb-dashboard-bg">
           <Search className="w-5 h-5 text-amber-400 shrink-0" />
           <input
             type="text"
@@ -140,12 +140,12 @@ export default function CommandPalette() {
               setSelectedIndex(0);
             }}
             placeholder="Type a command, search products, or jump to route... (Cmd + K)"
-            className="w-full bg-transparent text-slate-100 placeholder-slate-500 text-sm focus:outline-none"
+            className="w-full bg-transparent text-[#1F2937] placeholder-gray-400 text-sm focus:outline-none"
             autoFocus
           />
           <button
             onClick={() => setIsOpen(false)}
-            className="p-1 text-slate-500 hover:text-slate-300 rounded-lg hover:bg-slate-800/50 transition"
+            className="p-1 text-slate-500 hover:text-gray-700 rounded-lg hover:glass-secondary transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -169,13 +169,13 @@ export default function CommandPalette() {
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left transition-all ${
                     isSelected
                       ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                      : 'text-slate-300 hover:bg-slate-800/60'
+                      : 'text-gray-700 hover:glass-secondary'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`p-2 rounded-lg ${
-                        isSelected ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-400'
+                        isSelected ? 'bg-amber-500/20 text-amber-400' : 'glass-secondary text-gray-500'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -187,7 +187,7 @@ export default function CommandPalette() {
                   </div>
                   <div className="flex items-center gap-2">
                     {action.shortcut && (
-                      <span className="text-[10px] font-mono bg-slate-800 border border-slate-700 text-slate-400 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-mono glass-secondary border border-gray-200/80 text-gray-500 px-2 py-0.5 rounded">
                         {action.shortcut}
                       </span>
                     )}
@@ -200,18 +200,18 @@ export default function CommandPalette() {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 text-[10px] text-slate-500 font-medium">
+        <div className="flex items-center justify-between px-4 py-2.5 zb-dashboard-bg border-t border-gray-200/80 text-[10px] text-slate-500 font-medium">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-400">↑↓</kbd>{' '}
+              <kbd className="px-1.5 py-0.5 glass-secondary rounded border border-gray-200/80 font-mono text-gray-500">↑↓</kbd>{' '}
               Navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-400">↵</kbd>{' '}
+              <kbd className="px-1.5 py-0.5 glass-secondary rounded border border-gray-200/80 font-mono text-gray-500">↵</kbd>{' '}
               Select
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 font-mono text-slate-400">Esc</kbd>{' '}
+              <kbd className="px-1.5 py-0.5 glass-secondary rounded border border-gray-200/80 font-mono text-gray-500">Esc</kbd>{' '}
               Close
             </span>
           </div>

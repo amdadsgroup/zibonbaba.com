@@ -111,13 +111,13 @@ export default function NotificationCenterPage() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-sm w-full text-center">
           <div className="w-16 h-16 bg-red-500/10 rounded-2xl flex items-center justify-center text-red-500 mx-auto mb-6 border border-red-500/20">
             <Bell className="w-8 h-8" />
           </div>
-          <h1 className="text-xl font-black text-white mb-2">Authentication Required</h1>
-          <p className="text-xs text-slate-400 mb-6">Please log in to customize and view your notification center alerts.</p>
+          <h1 className="text-xl font-black text-[#1F2937] mb-2">Authentication Required</h1>
+          <p className="text-xs text-gray-500 mb-6">Please log in to customize and view your notification center alerts.</p>
           <Link href="/customer/auth?mode=login&redirect=%2Fnotifications" className="bg-[#FFC107] text-slate-950 font-black text-xs px-6 py-3 rounded-2xl block w-full">
             Proceed to Login
           </Link>
@@ -152,7 +152,7 @@ export default function NotificationCenterPage() {
         : 'border-red-550/40 bg-gradient-to-r from-red-950/40 to-slate-900/40 shadow-[0_0_15px_rgba(239,68,68,0.1)]';
     }
     if (n.priority === 'HIGH') return 'border-amber-500/10 bg-amber-500/[0.02]';
-    return 'border-white/5 bg-white/[0.01]';
+    return 'border-gray-200/80 bg-white/[0.01]';
   };
 
   const handlePreferenceChange = (key: keyof NotificationPreference, val: boolean) => {
@@ -186,21 +186,21 @@ export default function NotificationCenterPage() {
   const allowedRuleRoles = ['admin', 'superadmin'];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col md:flex-row relative overflow-hidden">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] font-sans flex flex-col md:flex-row relative overflow-hidden">
       
       {/* Real-time floating Notification Toast */}
       {activeToast && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-slate-900 border border-white/10 rounded-2xl p-4 shadow-2xl animate-slide-up backdrop-blur-xl">
+        <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-2xl animate-slide-up backdrop-blur-xl">
           <div className="flex gap-3">
             <div className="w-10 h-10 bg-[#FFC107]/10 border border-[#FFC107]/20 text-[#FFC107] rounded-xl flex items-center justify-center shrink-0">
               <Bell className="w-5 h-5 animate-swing" />
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-[9px] font-black text-[#FFC107] uppercase tracking-wider block">{activeToast.module} Alert</span>
-              <h4 className="text-xs font-black text-white truncate mt-0.5">{activeToast.title}</h4>
-              <p className="text-[11px] text-slate-400 mt-1 leading-snug">{activeToast.body}</p>
+              <h4 className="text-xs font-black text-[#1F2937] truncate mt-0.5">{activeToast.title}</h4>
+              <p className="text-[11px] text-gray-500 mt-1 leading-snug">{activeToast.body}</p>
             </div>
-            <button onClick={() => setActiveToast(null)} className="text-slate-500 hover:text-white self-start">
+            <button onClick={() => setActiveToast(null)} className="text-slate-500 hover:text-[#1F2937] self-start">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -208,11 +208,11 @@ export default function NotificationCenterPage() {
       )}
 
       {/* Sidebar navigation */}
-      <aside className="w-full md:w-64 bg-slate-950 border-r border-white/5 flex flex-col z-10 shrink-0">
-        <div className="h-16 flex items-center justify-between px-6 border-b border-white/5">
+      <aside className="w-full md:w-64 zb-dashboard-bg border-r border-gray-200/80 flex flex-col z-10 shrink-0">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-gray-200/80">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-[#FFC107] flex items-center justify-center text-slate-950 font-black text-xs">ZB</span>
-            <span className="font-extrabold text-xs tracking-wider uppercase text-white">Notification <span className="text-[#FFC107]">Hub</span></span>
+            <span className="font-extrabold text-xs tracking-wider uppercase text-[#1F2937]">Notification <span className="text-[#FFC107]">Hub</span></span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className={`w-2 h-2 rounded-full ${wsConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'}`} title={wsConnected ? 'Connected to WebSocket' : 'Disconnected'} />
@@ -222,14 +222,14 @@ export default function NotificationCenterPage() {
 
         <nav className="flex-grow p-4 space-y-1.5 overflow-y-auto">
           <button onClick={() => setActiveTab('all')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-            activeTab === 'all' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+            activeTab === 'all' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-[#1F2937] shadow-md' : 'text-gray-500 hover:glass-secondary hover:text-[#1F2937] border-transparent'
           }`}>
             <Bell className="w-4 h-4" />
             <span>All Alerts</span>
           </button>
 
           <button onClick={() => setActiveTab('unread')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-            activeTab === 'unread' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+            activeTab === 'unread' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-[#1F2937] shadow-md' : 'text-gray-500 hover:glass-secondary hover:text-[#1F2937] border-transparent'
           }`}>
             <Layers className="w-4 h-4" />
             <span>Unread Alerts</span>
@@ -241,14 +241,14 @@ export default function NotificationCenterPage() {
           </button>
 
           <button onClick={() => setActiveTab('critical')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-            activeTab === 'critical' ? 'bg-red-500/20 border-red-500/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+            activeTab === 'critical' ? 'bg-red-500/20 border-red-500/30 text-white shadow-md' : 'text-slate-400 hover:glass-secondary hover:text-white border-transparent'
           }`}>
             <ShieldAlert className="w-4 h-4 text-red-400" />
             <span>Critical Queue</span>
           </button>
 
           <button onClick={() => setActiveTab('preferences')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-            activeTab === 'preferences' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+            activeTab === 'preferences' ? 'bg-[#FFC107]/20 border-[#FFC107]/30 text-[#1F2937] shadow-md' : 'text-gray-500 hover:glass-secondary hover:text-[#1F2937] border-transparent'
           }`}>
             <Settings className="w-4 h-4" />
             <span>Preferences</span>
@@ -258,14 +258,14 @@ export default function NotificationCenterPage() {
             <>
               <div className="text-[8px] font-black text-slate-500 uppercase tracking-widest px-3.5 pt-4 pb-1">Enterprise Admin</div>
               <button onClick={() => setActiveTab('rules')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-                activeTab === 'rules' ? 'bg-emerald-500/20 border-emerald-500/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+                activeTab === 'rules' ? 'bg-emerald-500/20 border-emerald-500/30 text-white shadow-md' : 'text-slate-400 hover:glass-secondary hover:text-white border-transparent'
               }`}>
                 <ToggleLeft className="w-4 h-4 text-emerald-400" />
                 <span>Automation Rules</span>
               </button>
 
               <button onClick={() => setActiveTab('ai')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl border transition-all ${
-                activeTab === 'ai' ? 'bg-indigo-500/20 border-indigo-500/30 text-white shadow-md' : 'text-slate-400 hover:bg-white/5 hover:text-white border-transparent'
+                activeTab === 'ai' ? 'bg-indigo-500/20 border-indigo-500/30 text-white shadow-md' : 'text-slate-400 hover:glass-secondary hover:text-white border-transparent'
               }`}>
                 <BrainCircuit className="w-4 h-4 text-indigo-400" />
                 <span>AI Prediction Sandbox</span>
@@ -275,10 +275,10 @@ export default function NotificationCenterPage() {
         </nav>
 
         {/* Back Link */}
-        <div className="p-4 border-t border-white/5 bg-slate-950/40">
+        <div className="p-4 border-t border-gray-200/80 zb-dashboard-bg">
           <button
             onClick={() => router.back()}
-            className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-[#FFC107]/10 hover:text-[#FFC107] text-slate-350 text-xs font-bold py-2.5 rounded-xl transition-all border border-white/5"
+            className="w-full flex items-center justify-center gap-2 glass-secondary hover:bg-[#FFC107]/10 hover:text-[#FFC107] text-slate-350 text-xs font-bold py-2.5 rounded-xl transition-all border border-gray-200/80"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Dashboard</span>
@@ -290,13 +290,13 @@ export default function NotificationCenterPage() {
       <main className="flex-grow p-6 md:p-8 overflow-y-auto z-10">
         
         {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/5 pb-5 mb-8">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-200/80 pb-5 mb-8">
           <div>
-            <h1 className="text-xl font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <h1 className="text-xl font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
               <Bell className="w-5 h-5 text-[#FFC107]" />
               Ecosystem Notification Hub
             </h1>
-            <p className="text-xs text-slate-400 mt-1">Centralized, real-time message stream and channel settings across Zibonbaba.</p>
+            <p className="text-xs text-gray-500 mt-1">Centralized, real-time message stream and channel settings across Zibonbaba.</p>
           </div>
           <div className="flex gap-2">
             <button
@@ -304,7 +304,7 @@ export default function NotificationCenterPage() {
                 setLoading(true);
                 fetchNotifications().finally(() => setLoading(false));
               }}
-              className="bg-white/5 border border-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors"
+              className="glass-secondary border border-gray-200/80 hover:glass-secondary text-gray-700 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -322,7 +322,7 @@ export default function NotificationCenterPage() {
         {(activeTab === 'all' || activeTab === 'unread' || activeTab === 'critical') && (
           <div className="space-y-6 animate-fade-in">
             {/* Filter Bar */}
-            <div className="bg-white/[0.02] border border-white/5 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center">
+            <div className="bg-white/[0.02] border border-gray-200/80 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center">
               <div className="relative flex-1 w-full">
                 <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
@@ -330,7 +330,7 @@ export default function NotificationCenterPage() {
                   placeholder="Search alerts (e.g. order, refund, withdrawal)..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="w-full bg-white/5 border border-white/5 text-xs text-white placeholder-slate-500 rounded-xl pl-10 pr-4 py-2.5 outline-none focus:border-[#FFC107] transition-colors"
+                  className="w-full glass-secondary border border-gray-200/80 text-xs text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 outline-none focus:border-[#FFC107] transition-colors"
                 />
               </div>
 
@@ -338,7 +338,7 @@ export default function NotificationCenterPage() {
                 <select
                   value={filterPriority}
                   onChange={e => setFilterPriority(e.target.value)}
-                  className="bg-slate-900 border border-white/5 text-xs text-slate-350 rounded-xl px-3 py-2.5 outline-none"
+                  className="glass-primary border border-gray-200/80 text-xs text-slate-350 rounded-xl px-3 py-2.5 outline-none"
                 >
                   <option value="">All Priorities</option>
                   <option value="CRITICAL">Critical Only</option>
@@ -351,7 +351,7 @@ export default function NotificationCenterPage() {
                 <select
                   value={filterModule}
                   onChange={e => setFilterModule(e.target.value)}
-                  className="bg-slate-900 border border-white/5 text-xs text-slate-350 rounded-xl px-3 py-2.5 outline-none"
+                  className="glass-primary border border-gray-200/80 text-xs text-slate-350 rounded-xl px-3 py-2.5 outline-none"
                 >
                   <option value="">All Modules</option>
                   <option value="MARKETPLACE">Marketplace</option>
@@ -369,7 +369,7 @@ export default function NotificationCenterPage() {
             {/* List */}
             <div className="space-y-3">
               {filteredNotifications.length === 0 ? (
-                <div className="text-center py-16 bg-white/[0.01] border border-white/5 rounded-2xl text-slate-500 text-xs">
+                <div className="text-center py-16 bg-white/[0.01] border border-gray-200/80 rounded-2xl text-slate-500 text-xs">
                   No notifications matching selected filters.
                 </div>
               ) : (
@@ -382,15 +382,15 @@ export default function NotificationCenterPage() {
                       <div className="mt-0.5 shrink-0">{getPriorityIcon(n.priority)}</div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-xs font-black text-white">{n.title}</h4>
-                          <span className="text-[8px] font-black bg-white/5 border border-white/5 text-slate-450 px-1.5 py-0.25 rounded uppercase">
+                          <h4 className="text-xs font-black text-[#1F2937]">{n.title}</h4>
+                          <span className="text-[8px] font-black glass-secondary border border-gray-200/80 text-slate-450 px-1.5 py-0.25 rounded uppercase">
                             {n.module}
                           </span>
                           {!n.isRead && (
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FFC107] animate-pulse" />
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1 leading-snug">{n.body}</p>
+                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">{n.body}</p>
                         <div className="flex items-center gap-3 text-[9px] text-slate-500 mt-2 font-mono">
                           <span>Sent via: {n.channels}</span>
                           <span>·</span>
@@ -399,7 +399,7 @@ export default function NotificationCenterPage() {
                       </div>
                     </div>
 
-                    <div className="flex gap-2 self-stretch md:self-auto border-t border-white/5 md:border-t-0 pt-3 md:pt-0">
+                    <div className="flex gap-2 self-stretch md:self-auto border-t border-gray-200/80 md:border-t-0 pt-3 md:pt-0">
                       {n.priority === 'CRITICAL' && !n.isAcknowledged && (
                         <button
                           onClick={() => acknowledgeNotification(n.id)}
@@ -411,14 +411,14 @@ export default function NotificationCenterPage() {
                       {!n.isRead && (
                         <button
                           onClick={() => markNotificationAsRead(n.id)}
-                          className="flex-1 border border-white/5 hover:bg-white/5 text-slate-300 text-[9.5px] font-bold px-3 py-2 rounded-xl transition-colors"
+                          className="flex-1 border border-gray-200/80 hover:glass-secondary text-gray-700 text-[9.5px] font-bold px-3 py-2 rounded-xl transition-colors"
                         >
                           Mark Read
                         </button>
                       )}
                       <button
                         onClick={() => archiveNotification(n.id)}
-                        className="p-2 border border-white/5 hover:bg-white/5 text-slate-500 hover:text-white rounded-xl transition-colors"
+                        className="p-2 border border-gray-200/80 hover:glass-secondary text-slate-500 hover:text-[#1F2937] rounded-xl transition-colors"
                         title="Archive"
                       >
                         <Archive className="w-3.5 h-3.5" />
@@ -433,8 +433,8 @@ export default function NotificationCenterPage() {
 
         {/* PREFERENCES TAB */}
         {activeTab === 'preferences' && preferences && (
-          <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-xl max-w-xl space-y-6 animate-fade-in">
-            <h3 className="text-sm font-black text-white uppercase tracking-widest border-b border-white/5 pb-3 flex items-center gap-2">
+          <div className="bg-white/[0.02] border border-gray-200/80 p-6 rounded-2xl shadow-xl max-w-xl space-y-6 animate-fade-in">
+            <h3 className="text-sm font-black text-[#1F2937] uppercase tracking-widest border-b border-gray-200/80 pb-3 flex items-center gap-2">
               <Settings className="w-4 h-4 text-[#FFC107]" />
               Notification Channels Preferences
             </h3>
@@ -448,18 +448,18 @@ export default function NotificationCenterPage() {
                 { key: 'telegramEnabled' as const, label: 'Telegram Notifications', desc: 'Optional bot summaries and logs', icon: Shield },
                 { key: 'marketingMuted' as const, label: 'Mute Marketing Broadcasts', desc: 'Suppress promotional flash deals and updates', icon: SlidersHorizontal }
               ].map(item => (
-                <div key={item.key} className="flex justify-between items-center p-3.5 bg-white/5 border border-white/5 rounded-xl">
+                <div key={item.key} className="flex justify-between items-center p-3.5 glass-secondary border border-gray-200/80 rounded-xl">
                   <div className="flex gap-3">
-                    <item.icon className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
+                    <item.icon className="w-4 h-4 text-gray-500 mt-0.5 shrink-0" />
                     <div>
-                      <h4 className="text-white">{item.label}</h4>
-                      <p className="text-[10px] text-slate-400 font-medium mt-0.5">{item.desc}</p>
+                      <h4 className="text-[#1F2937]">{item.label}</h4>
+                      <p className="text-[10px] text-gray-500 font-medium mt-0.5">{item.desc}</p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handlePreferenceChange(item.key, !preferences[item.key])}
-                    className="text-slate-400 hover:text-white"
+                    className="text-gray-500 hover:text-[#1F2937]"
                   >
                     {preferences[item.key] ? (
                       <ToggleRight className="w-8 h-8 text-[#FFC107]" />
@@ -477,8 +477,8 @@ export default function NotificationCenterPage() {
         {activeTab === 'rules' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
             {/* Rules list */}
-            <div className="bg-white/[0.02] border border-white/5 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
-              <h3 className="text-xs font-black text-white uppercase tracking-widest border-b border-white/5 pb-3">Active Triggers Automation Rules</h3>
+            <div className="bg-white/[0.02] border border-gray-200/80 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
+              <h3 className="text-xs font-black text-[#1F2937] uppercase tracking-widest border-b border-gray-200/80 pb-3">Active Triggers Automation Rules</h3>
               <div className="space-y-3">
                 {rules.length === 0 ? (
                   <p className="text-center text-slate-500 text-xs py-8">No automation rules created.</p>
@@ -489,18 +489,18 @@ export default function NotificationCenterPage() {
                       action = JSON.parse(rule.actionPayload);
                     } catch (_) {}
                     return (
-                      <div key={rule.id} className="p-4 bg-white/5 border border-white/5 rounded-xl flex items-center justify-between text-xs">
+                      <div key={rule.id} className="p-4 glass-secondary border border-gray-200/80 rounded-xl flex items-center justify-between text-xs">
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-[9px] bg-[#FFC107]/10 text-[#FFC107] border border-[#FFC107]/20 px-1.5 py-0.25 rounded">{rule.triggerEvent}</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 mt-2 font-medium">
-                            Notify roles: <span className="text-slate-200 font-bold">{action.roles?.join(', ')}</span> 
-                            {' '}via channels: <span className="text-slate-200 font-bold">{action.channels?.join(', ')}</span>
+                          <p className="text-[10px] text-gray-500 mt-2 font-medium">
+                            Notify roles: <span className="text-[#1F2937] font-bold">{action.roles?.join(', ')}</span> 
+                            {' '}via channels: <span className="text-[#1F2937] font-bold">{action.channels?.join(', ')}</span>
                           </p>
                         </div>
                         <span className={`text-[8.5px] font-black px-2 py-0.5 rounded border ${
-                          rule.isActive ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-white/5 border-white/5 text-slate-500'
+                          rule.isActive ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'glass-secondary border-gray-200/80 text-slate-500'
                         }`}>
                           {rule.isActive ? 'ACTIVE' : 'MUTED'}
                         </span>
@@ -512,15 +512,15 @@ export default function NotificationCenterPage() {
             </div>
 
             {/* Create Rule Form */}
-            <div className="bg-white/[0.02] border border-white/5 p-5 rounded-2xl shadow-xl space-y-4 h-fit">
-              <h3 className="text-xs font-black text-white uppercase tracking-widest border-b border-white/5 pb-3">Configure Rule Node</h3>
+            <div className="bg-white/[0.02] border border-gray-200/80 p-5 rounded-2xl shadow-xl space-y-4 h-fit">
+              <h3 className="text-xs font-black text-[#1F2937] uppercase tracking-widest border-b border-gray-200/80 pb-3">Configure Rule Node</h3>
               <form onSubmit={handleSaveRuleSubmit} className="space-y-4 text-xs font-bold">
                 <div>
                   <label className="block text-[8px] font-black text-slate-500 uppercase mb-1">Trigger Event</label>
                   <select
                     value={newRuleEvent}
                     onChange={e => setNewRuleEvent(e.target.value)}
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937]"
                   >
                     <option value="ORDER_DELIVERED">ORDER_DELIVERED</option>
                     <option value="REFUND_APPROVED">REFUND_APPROVED</option>
@@ -536,7 +536,7 @@ export default function NotificationCenterPage() {
                     value={newRuleRoles}
                     onChange={e => setNewRuleRoles(e.target.value)}
                     placeholder="CUSTOMER, VENDOR_ADMIN"
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white font-semibold"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] font-semibold"
                   />
                 </div>
                 <div>
@@ -547,15 +547,15 @@ export default function NotificationCenterPage() {
                     value={newRuleChannels}
                     onChange={e => setNewRuleChannels(e.target.value)}
                     placeholder="In-App, Email, SMS"
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white font-semibold"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] font-semibold"
                   />
                 </div>
                 <div className="flex items-center justify-between p-1">
-                  <span className="text-slate-400">Rule Active Status</span>
+                  <span className="text-gray-500">Rule Active Status</span>
                   <button
                     type="button"
                     onClick={() => setNewRuleActive(!newRuleActive)}
-                    className="text-slate-400"
+                    className="text-gray-500"
                   >
                     {newRuleActive ? (
                       <ToggleRight className="w-8 h-8 text-emerald-400" />
@@ -576,33 +576,33 @@ export default function NotificationCenterPage() {
         {activeTab === 'ai' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in">
             {/* AI smart forecast info */}
-            <div className="bg-[#1F2937]/35 border border-white/5 p-6 rounded-2xl shadow-xl flex flex-col justify-between">
+            <div className="bg-[#1F2937]/35 border border-gray-200/80 p-6 rounded-2xl shadow-xl flex flex-col justify-between">
               <div>
                 <span className="flex items-center gap-1.5 text-xs font-bold text-indigo-400">
                   <Sparkles className="w-4 h-4 animate-pulse" />
                   Intelligent Dispatch Sandbox
                 </span>
-                <p className="text-xs text-slate-400 mt-3 leading-relaxed">
+                <p className="text-xs text-gray-500 mt-3 leading-relaxed">
                   Zibonbaba's AI engine automatically monitors catalog inventory, reseller quota completions, customer engagement patterns, and payment logs. Use this form to simulate prediction notifications.
                 </p>
                 <div className="mt-6 space-y-3">
-                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-[10.5px]">
+                  <div className="p-3 glass-secondary rounded-xl border border-gray-200/80 text-[10.5px]">
                     <span className="text-indigo-400 font-bold">Smart Timing</span>: Messages are queued and delivered during active hours to maximize read-rates.
                   </div>
-                  <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-[10.5px]">
+                  <div className="p-3 glass-secondary rounded-xl border border-gray-200/80 text-[10.5px]">
                     <span className="text-indigo-400 font-bold">Predictive Risk Alerts</span>: Triggers automatically on low stock depletion or customer churn probabilities.
                   </div>
                 </div>
               </div>
-              <div className="border-t border-white/5 pt-4 mt-6 flex justify-between text-[10px] text-slate-500 font-mono">
+              <div className="border-t border-gray-200/80 pt-4 mt-6 flex justify-between text-[10px] text-slate-500 font-mono">
                 <span>Model: zibonbaba-notify-v1</span>
                 <span>Inference: 45ms</span>
               </div>
             </div>
 
             {/* AI trigger form */}
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-2xl shadow-xl space-y-4">
-              <h3 className="text-xs font-black text-white uppercase tracking-widest border-b border-white/5 pb-3">Simulate AI Inference Trigger</h3>
+            <div className="bg-white/[0.02] border border-gray-200/80 p-6 rounded-2xl shadow-xl space-y-4">
+              <h3 className="text-xs font-black text-[#1F2937] uppercase tracking-widest border-b border-gray-200/80 pb-3">Simulate AI Inference Trigger</h3>
               <form onSubmit={handleTriggerAiSubmit} className="space-y-4 text-xs font-bold">
                 <div>
                   <label className="block text-[8px] font-black text-slate-500 uppercase mb-1">Target User ID (e.g. self)</label>
@@ -611,7 +611,7 @@ export default function NotificationCenterPage() {
                     required
                     value={aiTargetUser}
                     onChange={e => setAiTargetUser(e.target.value)}
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937]"
                   />
                 </div>
                 <div>
@@ -621,7 +621,7 @@ export default function NotificationCenterPage() {
                     required
                     value={aiTitle}
                     onChange={e => setAiTitle(e.target.value)}
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937]"
                   />
                 </div>
                 <div>
@@ -631,7 +631,7 @@ export default function NotificationCenterPage() {
                     required
                     value={aiBody}
                     onChange={e => setAiBody(e.target.value)}
-                    className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white resize-none"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] resize-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -640,7 +640,7 @@ export default function NotificationCenterPage() {
                     <select
                       value={aiPriority}
                       onChange={e => setAiPriority(e.target.value)}
-                      className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white"
+                      className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937]"
                     >
                       <option value="INFO">INFO</option>
                       <option value="LOW">LOW</option>
@@ -654,7 +654,7 @@ export default function NotificationCenterPage() {
                     <select
                       value={aiModule}
                       onChange={e => setAiModule(e.target.value)}
-                      className="w-full bg-slate-900 border border-white/5 rounded-xl p-2.5 text-white"
+                      className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937]"
                     >
                       <option value="MARKETPLACE">Marketplace</option>
                       <option value="ERP">ERP</option>

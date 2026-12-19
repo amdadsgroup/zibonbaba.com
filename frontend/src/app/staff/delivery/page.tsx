@@ -452,7 +452,7 @@ export default function DeliveryHubPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans relative overflow-x-hidden pb-16">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] font-sans relative overflow-x-hidden pb-16">
       {/* Glow Effects */}
       <div className="absolute top-[-100px] left-[-100px] w-[500px] h-[500px] bg-[#FFC107]/10 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute top-[300px] right-[-100px] w-[450px] h-[450px] bg-blue-500/10 blur-[150px] rounded-full pointer-events-none" />
@@ -472,22 +472,22 @@ export default function DeliveryHubPage() {
       )}
 
       {/* Header Bar */}
-      <header className="border-b border-white/10 bg-slate-900/60 backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-8 py-4">
+      <header className="border-b border-gray-200/80 glass-primary backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-8 py-4">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="bg-[#FFC107] text-slate-950 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-wider">
                 Logistics OS
               </span>
-              <span className="text-slate-400 text-xs font-mono">
+              <span className="text-gray-500 text-xs font-mono">
                 {activeHubDetails ? activeHubDetails.code : 'ENTERPRISE HUB NETWORK'}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1 flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1F2937] mt-1 flex items-center gap-2">
               <Building2 className="text-[#FFC107]" size={28} />
               Delivery Hub & Rider Dispatch Station
             </h1>
-            <p className="text-slate-400 text-xs mt-0.5">
+            <p className="text-gray-500 text-xs mt-0.5">
               Intake parcels, station delivery fleet, and assign riders for fast last-mile fulfillment.
             </p>
           </div>
@@ -498,7 +498,7 @@ export default function DeliveryHubPage() {
               <select
                 value={selectedHubId}
                 onChange={(e) => setSelectedHubId(e.target.value)}
-                className="bg-slate-900 border border-white/15 text-white font-bold text-xs rounded-xl px-4 py-2.5 pr-8 focus:outline-none focus:border-[#FFC107] appearance-none cursor-pointer shadow-lg"
+                className="glass-primary border border-gray-200/80 text-[#1F2937] font-bold text-xs rounded-xl px-4 py-2.5 pr-8 focus:outline-none focus:border-[#FFC107] appearance-none cursor-pointer shadow-lg"
               >
                 <option value="ALL">🏢 All Delivery Hubs ({hubs.length})</option>
                 {hubs.map((h) => (
@@ -509,21 +509,21 @@ export default function DeliveryHubPage() {
               </select>
               <ChevronDown
                 size={14}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
               />
             </div>
 
             {/* Quick Actions */}
             <button
               onClick={() => setIsCreateHubModalOpen(true)}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-white/10 transition cursor-pointer shadow"
+              className="flex items-center gap-2 glass-secondary hover:bg-white/90 text-[#1F2937] text-xs font-bold px-3.5 py-2.5 rounded-xl border border-gray-200/80 transition cursor-pointer shadow"
             >
               <Plus size={15} /> Add Hub
             </button>
 
             <button
               onClick={handleOpenManifest}
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl border border-white/10 transition cursor-pointer shadow"
+              className="flex items-center gap-2 glass-secondary hover:bg-white/90 text-[#1F2937] text-xs font-bold px-3.5 py-2.5 rounded-xl border border-gray-200/80 transition cursor-pointer shadow"
             >
               <Printer size={15} /> Manifest
             </button>
@@ -531,7 +531,7 @@ export default function DeliveryHubPage() {
             <button
               onClick={loadAllData}
               disabled={loading}
-              className="p-2.5 bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white rounded-xl border border-white/10 transition cursor-pointer"
+              className="p-2.5 glass-secondary hover:glass-secondary text-gray-700 hover:text-[#1F2937] rounded-xl border border-gray-200/80 transition cursor-pointer"
               title="Refresh Data"
             >
               <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
@@ -544,7 +544,7 @@ export default function DeliveryHubPage() {
       <main className="max-w-7xl mx-auto px-4 sm:px-8 mt-6 space-y-6">
         {/* Active Hub Banner (if a specific hub is selected) */}
         {activeHubDetails && (
-          <div className="bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-950/80 border border-[#FFC107]/20 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="zb-dashboard-bg/90 via-slate-900/60 to-slate-950/80 border border-[#FFC107]/20 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="bg-[#FFC107]/20 text-[#FFC107] font-black text-xs px-2.5 py-0.5 rounded-lg border border-[#FFC107]/30">
@@ -553,22 +553,22 @@ export default function DeliveryHubPage() {
                 <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
                   <Circle size={8} fill="currentColor" /> {activeHubDetails.status}
                 </span>
-                <span className="text-xs text-slate-400 font-medium">
+                <span className="text-xs text-gray-500 font-medium">
                   🕒 {activeHubDetails.operatingHours}
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-white">{activeHubDetails.name}</h2>
-              <p className="text-xs text-slate-300 flex items-center gap-1.5">
+              <h2 className="text-xl font-bold text-[#1F2937]">{activeHubDetails.name}</h2>
+              <p className="text-xs text-gray-700 flex items-center gap-1.5">
                 <MapPin size={13} className="text-[#FFC107]" />
                 {activeHubDetails.address}, {activeHubDetails.district}, {activeHubDetails.division}
               </p>
               {activeHubDetails.coverageAreas?.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Coverage:</span>
+                  <span className="text-[10px] text-gray-500 uppercase font-bold">Coverage:</span>
                   {activeHubDetails.coverageAreas.map((zone: string) => (
                     <span
                       key={zone}
-                      className="bg-white/5 border border-white/10 text-slate-300 text-[10px] font-medium px-2 py-0.5 rounded-md"
+                      className="glass-secondary border border-gray-200/80 text-gray-700 text-[10px] font-medium px-2 py-0.5 rounded-md"
                     >
                       {zone}
                     </span>
@@ -578,20 +578,20 @@ export default function DeliveryHubPage() {
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <div className="bg-slate-950/80 border border-white/10 rounded-xl px-4 py-2.5 text-right">
-                <span className="text-[10px] text-slate-400 uppercase font-bold block">
+              <div className="zb-dashboard-bg border border-gray-200/80 rounded-xl px-4 py-2.5 text-right">
+                <span className="text-[10px] text-gray-500 uppercase font-bold block">
                   Station Manager
                 </span>
-                <span className="text-xs font-bold text-white block">
+                <span className="text-xs font-bold text-[#1F2937] block">
                   {activeHubDetails.manager?.name || 'Unassigned Manager'}
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-gray-500 font-mono">
                   {activeHubDetails.contactNumber || activeHubDetails.manager?.phone || 'N/A'}
                 </span>
               </div>
               <button
                 onClick={() => setSelectedHubId('ALL')}
-                className="bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl border border-white/10 transition cursor-pointer"
+                className="glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-gray-200/80 transition cursor-pointer"
               >
                 View All Hubs
               </button>
@@ -601,43 +601,43 @@ export default function DeliveryHubPage() {
 
         {/* Live Metrics Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">In Hub Queue</span>
               <Package size={16} className="text-amber-400" />
             </div>
             <div>
-              <span className="text-2xl font-black text-white">{stats.totalParcels}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Parcels to dispatch</span>
+              <span className="text-2xl font-black text-[#1F2937]">{stats.totalParcels}</span>
+              <span className="text-[10px] text-gray-500 block mt-0.5">Parcels to dispatch</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">Online Riders</span>
               <Bike size={16} className="text-emerald-400" />
             </div>
             <div>
               <span className="text-2xl font-black text-emerald-400">{stats.activeRiders}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">
+              <span className="text-[10px] text-gray-500 block mt-0.5">
                 of {stats.totalRiders} Stationed
               </span>
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">Delivered</span>
               <CheckCircle2 size={16} className="text-blue-400" />
             </div>
             <div>
-              <span className="text-2xl font-black text-white">{stats.deliveredToday}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Completed drops</span>
+              <span className="text-2xl font-black text-[#1F2937]">{stats.deliveredToday}</span>
+              <span className="text-[10px] text-gray-500 block mt-0.5">Completed drops</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">COD In Transit</span>
               <DollarSign size={16} className="text-[#FFC107]" />
             </div>
@@ -645,18 +645,18 @@ export default function DeliveryHubPage() {
               <span className="text-2xl font-black text-[#FFC107]">
                 ৳{stats.codInTransit.toLocaleString()}
               </span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Total cash to collect</span>
+              <span className="text-[10px] text-gray-500 block mt-0.5">Total cash to collect</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">Capacity Load</span>
               <Layers size={16} className="text-purple-400" />
             </div>
             <div>
-              <span className="text-2xl font-black text-white">{stats.capacityUsage}%</span>
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <span className="text-2xl font-black text-[#1F2937]">{stats.capacityUsage}%</span>
+              <div className="w-full glass-secondary h-1.5 rounded-full mt-1.5 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all ${
                     stats.capacityUsage > 85 ? 'bg-red-500' : 'bg-[#FFC107]'
@@ -667,27 +667,27 @@ export default function DeliveryHubPage() {
             </div>
           </div>
 
-          <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
-            <div className="flex items-center justify-between text-slate-400 mb-2">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 shadow-lg flex flex-col justify-between">
+            <div className="flex items-center justify-between text-gray-500 mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider">Hub Network</span>
               <Building2 size={16} className="text-cyan-400" />
             </div>
             <div>
               <span className="text-2xl font-black text-cyan-400">{hubs.length}</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Active regional hubs</span>
+              <span className="text-[10px] text-gray-500 block mt-0.5">Active regional hubs</span>
             </div>
           </div>
         </div>
 
         {/* Navigation Tabs Bar */}
-        <div className="flex flex-wrap items-center justify-between border-b border-white/10 pb-4 gap-4">
-          <div className="flex items-center gap-1.5 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10 shadow-inner">
+        <div className="flex flex-wrap items-center justify-between border-b border-gray-200/80 pb-4 gap-4">
+          <div className="flex items-center gap-1.5 glass-primary p-1.5 rounded-2xl border border-gray-200/80 shadow-inner">
             <button
               onClick={() => setActiveTab('dispatch')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === 'dispatch'
                   ? 'bg-[#FFC107] text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-gray-700 hover:text-[#1F2937] hover:glass-secondary'
               }`}
             >
               <Truck size={15} />
@@ -699,7 +699,7 @@ export default function DeliveryHubPage() {
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === 'fleet'
                   ? 'bg-[#FFC107] text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-gray-700 hover:text-[#1F2937] hover:glass-secondary'
               }`}
             >
               <Bike size={15} />
@@ -711,7 +711,7 @@ export default function DeliveryHubPage() {
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === 'inbound'
                   ? 'bg-[#FFC107] text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-gray-700 hover:text-[#1F2937] hover:glass-secondary'
               }`}
             >
               <Package size={15} />
@@ -723,7 +723,7 @@ export default function DeliveryHubPage() {
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 activeTab === 'hubs'
                   ? 'bg-[#FFC107] text-slate-950 shadow-md'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  : 'text-gray-700 hover:text-[#1F2937] hover:glass-secondary'
               }`}
             >
               <Building2 size={15} />
@@ -745,7 +745,7 @@ export default function DeliveryHubPage() {
               </button>
               <button
                 onClick={() => setSelectedOrderIds([])}
-                className="text-slate-400 hover:text-white p-1 text-xs"
+                className="text-gray-500 hover:text-[#1F2937] p-1 text-xs"
               >
                 Clear
               </button>
@@ -759,7 +759,7 @@ export default function DeliveryHubPage() {
         {activeTab === 'dispatch' && (
           <div className="space-y-4 animate-fade-in">
             {/* Filter Bar */}
-            <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-2 flex-wrap">
                 {['ALL', 'PENDING', 'PROCESSING', 'READY_FOR_DELIVERY'].map((st) => (
                   <button
@@ -767,8 +767,8 @@ export default function DeliveryHubPage() {
                     onClick={() => setOrderFilterTab(st)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl transition cursor-pointer ${
                       orderFilterTab === st
-                        ? 'bg-white/20 text-white border border-white/20'
-                        : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
+                        ? 'bg-white/20 text-[#1F2937] border border-gray-200/80'
+                        : 'glass-secondary text-gray-500 hover:text-[#1F2937] hover:glass-secondary border border-transparent'
                     }`}
                   >
                     {st === 'ALL'
@@ -782,22 +782,22 @@ export default function DeliveryHubPage() {
                 <div className="relative">
                   <Search
                     size={15}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
                   />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search Order, Phone, Area..."
-                    className="bg-slate-950 border border-white/10 text-white text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-[#FFC107] w-64 placeholder:text-slate-500"
+                    className="zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-[#FFC107] w-64 placeholder:text-slate-500"
                   />
                 </div>
               </div>
             </div>
 
             {/* Orders Table / Cards */}
-            <div className="bg-slate-900/60 border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-              <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+            <div className="glass-primary border border-gray-200/80 rounded-2xl overflow-hidden shadow-xl">
+              <div className="p-4 border-b border-gray-200/80 flex items-center justify-between bg-white/[0.02]">
                 <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
@@ -808,13 +808,13 @@ export default function DeliveryHubPage() {
                     onChange={toggleSelectAllOrders}
                     className="rounded text-[#FFC107] focus:ring-0 cursor-pointer w-4 h-4"
                   />
-                  <span className="text-xs font-black text-slate-300 uppercase tracking-wider">
+                  <span className="text-xs font-black text-gray-700 uppercase tracking-wider">
                     Parcels Ready For Rider Dispatch ({filteredOrders.length})
                   </span>
                 </div>
               </div>
 
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-gray-200/70">
                 {filteredOrders.map((ord) => {
                   const isSelected = selectedOrderIds.includes(ord.id);
                   return (
@@ -833,7 +833,7 @@ export default function DeliveryHubPage() {
                         />
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-sm font-bold text-white">
+                            <span className="font-mono text-sm font-bold text-[#1F2937]">
                               #{ord.id.slice(0, 8).toUpperCase()}
                             </span>
                             {ord.isResellerOrder && (
@@ -851,34 +851,34 @@ export default function DeliveryHubPage() {
                             )}
                           </div>
 
-                          <div className="text-xs font-semibold text-white flex items-center gap-2">
+                          <div className="text-xs font-semibold text-[#1F2937] flex items-center gap-2">
                             <span>{ord.customerName}</span>
-                            <span className="text-slate-400 font-mono font-normal">
+                            <span className="text-gray-500 font-mono font-normal">
                               ({ord.customerPhone})
                             </span>
                           </div>
 
-                          <p className="text-xs text-slate-300 flex items-center gap-1.5">
+                          <p className="text-xs text-gray-700 flex items-center gap-1.5">
                             <MapPin size={13} className="text-[#FFC107] shrink-0" />
                             <span>
                               {ord.address}, {ord.district} {ord.upazila ? `(${ord.upazila})` : ''}
                             </span>
                           </p>
 
-                          <div className="text-[11px] text-slate-400 flex items-center gap-2">
+                          <div className="text-[11px] text-gray-500 flex items-center gap-2">
                             <span className="text-slate-500">Items:</span>
                             <span>{ord.itemsSummary || `${ord.itemsCount} products`}</span>
                             <span className="text-slate-600">•</span>
                             <span className="text-slate-500">Store:</span>
-                            <span className="text-slate-300 font-medium">{ord.storeName}</span>
+                            <span className="text-gray-700 font-medium">{ord.storeName}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* Right Actions & Value */}
-                      <div className="flex items-center justify-between lg:justify-end gap-5 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-white/5">
+                      <div className="flex items-center justify-between lg:justify-end gap-5 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-gray-200/80">
                         <div className="text-left lg:text-right font-mono">
-                          <span className="text-[10px] text-slate-400 block font-sans uppercase font-bold">
+                          <span className="text-[10px] text-gray-500 block font-sans uppercase font-bold">
                             Total COD Amount
                           </span>
                           <span className="text-base font-black text-[#FFC107]">
@@ -901,7 +901,7 @@ export default function DeliveryHubPage() {
                 {filteredOrders.length === 0 && (
                   <div className="py-16 text-center text-slate-500 space-y-3">
                     <CheckCircle2 size={40} className="mx-auto text-emerald-500/60" />
-                    <p className="text-sm font-bold text-slate-300">
+                    <p className="text-sm font-bold text-gray-700">
                       All orders in this queue have been dispatched to riders!
                     </p>
                     <p className="text-xs text-slate-500">
@@ -919,12 +919,12 @@ export default function DeliveryHubPage() {
         {/* ========================================================================= */}
         {activeTab === 'fleet' && (
           <div className="space-y-4 animate-fade-in">
-            <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="glass-primary border border-gray-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                   Stationed Fleet ({filteredRiders.length} Riders)
                 </span>
-                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={riderFilterOnline}
@@ -938,7 +938,7 @@ export default function DeliveryHubPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsStationRiderModalOpen(true)}
-                  className="flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white text-xs font-bold px-3.5 py-2 rounded-xl border border-white/10 transition cursor-pointer"
+                  className="flex items-center gap-2 glass-secondary hover:bg-white/90 text-[#1F2937] text-xs font-bold px-3.5 py-2 rounded-xl border border-gray-200/80 transition cursor-pointer"
                 >
                   <UserPlus size={15} /> Station New Rider
                 </button>
@@ -952,24 +952,24 @@ export default function DeliveryHubPage() {
                 return (
                   <div
                     key={r.id}
-                    className="bg-slate-900/60 border border-white/10 rounded-2xl p-5 shadow-xl hover:border-white/20 transition-all space-y-4 flex flex-col justify-between"
+                    className="glass-primary border border-gray-200/80 rounded-2xl p-5 shadow-xl hover:border-gray-200/80 transition-all space-y-4 flex flex-col justify-between"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-white">{r.fullName}</h3>
+                            <h3 className="text-sm font-bold text-[#1F2937]">{r.fullName}</h3>
                             <span
                               className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${
                                 isOnline
                                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                                  : 'bg-white/5 border-white/5 text-slate-500'
+                                  : 'glass-secondary border-gray-200/80 text-slate-500'
                               }`}
                             >
                               {isOnline ? '🟢 ONLINE' : '⚪ OFFLINE'}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-400 font-mono mt-0.5">
+                          <p className="text-xs text-gray-500 font-mono mt-0.5">
                             {r.phone || r.email}
                           </p>
                           <span className="text-[10px] text-[#FFC107] font-semibold block mt-0.5">
@@ -977,7 +977,7 @@ export default function DeliveryHubPage() {
                           </span>
                         </div>
 
-                        <div className="p-2 bg-white/5 rounded-xl text-slate-300">
+                        <div className="p-2 glass-secondary rounded-xl text-gray-700">
                           {r.vehicleType === 'MOTORCYCLE' || r.vehicleType === 'BIKE' ? (
                             <Bike size={20} />
                           ) : (
@@ -987,12 +987,12 @@ export default function DeliveryHubPage() {
                       </div>
 
                       {/* Performance Specs */}
-                      <div className="grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl border border-white/5 text-center font-mono">
+                      <div className="grid grid-cols-3 gap-2 zb-dashboard-bg p-3 rounded-xl border border-gray-200/80 text-center font-mono">
                         <div>
                           <span className="text-[9px] text-slate-500 block uppercase font-sans font-bold">
                             Active
                           </span>
-                          <span className="text-xs font-bold text-white">{activeTasks}</span>
+                          <span className="text-xs font-bold text-[#1F2937]">{activeTasks}</span>
                         </div>
                         <div>
                           <span className="text-[9px] text-slate-500 block uppercase font-sans font-bold">
@@ -1012,19 +1012,19 @@ export default function DeliveryHubPage() {
                         </div>
                       </div>
 
-                      <div className="text-[11px] text-slate-400 space-y-1">
+                      <div className="text-[11px] text-gray-500 space-y-1">
                         <div className="flex justify-between">
                           <span>Vehicle Reg:</span>
-                          <span className="text-slate-200 font-mono">{r.vehicleNumber || 'N/A'}</span>
+                          <span className="text-[#1F2937] font-mono">{r.vehicleNumber || 'N/A'}</span>
                         </div>
                         <div className="flex justify-between">
                           <span>Driving License:</span>
-                          <span className="text-slate-200 font-mono">{r.drivingLicense || 'Verified'}</span>
+                          <span className="text-[#1F2937] font-mono">{r.drivingLicense || 'Verified'}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 flex gap-2">
+                    <div className="pt-3 border-t border-gray-200/80 flex gap-2">
                       <button
                         onClick={() => {
                           setAssignRiderId(r.userId || r.id);
@@ -1047,7 +1047,7 @@ export default function DeliveryHubPage() {
               {filteredRiders.length === 0 && (
                 <div className="col-span-full py-16 text-center text-slate-500 space-y-2">
                   <Bike size={36} className="mx-auto text-slate-600" />
-                  <p className="text-sm font-bold text-slate-400">
+                  <p className="text-sm font-bold text-gray-500">
                     No riders found matching the current criteria.
                   </p>
                 </div>
@@ -1061,28 +1061,28 @@ export default function DeliveryHubPage() {
         {/* ========================================================================= */}
         {activeTab === 'inbound' && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-            <div className="bg-slate-900/60 border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="glass-primary border border-gray-200/80 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
               <div>
                 <span className="bg-[#FFC107]/10 text-[#FFC107] border border-[#FFC107]/20 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
                   Intake Scanner
                 </span>
-                <h2 className="text-xl font-bold text-white mt-1.5">
+                <h2 className="text-xl font-bold text-[#1F2937] mt-1.5">
                   Receive Inbound Package into Delivery Hub
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Scan the parcel barcode or enter Order ID to check it into this hub station before assigning to a courier.
                 </p>
               </div>
 
               <form onSubmit={handleInboundIntake} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1.5">
+                  <label className="text-xs font-bold text-gray-700 block mb-1.5">
                     Target Hub Location
                   </label>
                   <select
                     value={selectedHubId !== 'ALL' ? selectedHubId : hubs[0]?.id || ''}
                     onChange={(e) => setSelectedHubId(e.target.value)}
-                    className="w-full bg-slate-950 border border-white/15 text-white text-xs font-bold rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107]"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs font-bold rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107]"
                   >
                     {hubs.map((h) => (
                       <option key={h.id} value={h.id}>
@@ -1093,7 +1093,7 @@ export default function DeliveryHubPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1.5">
+                  <label className="text-xs font-bold text-gray-700 block mb-1.5">
                     Order ID / Barcode Tracking # *
                   </label>
                   <div className="relative">
@@ -1102,13 +1102,13 @@ export default function DeliveryHubPage() {
                       value={inboundOrderId}
                       onChange={(e) => setInboundOrderId(e.target.value)}
                       placeholder="e.g. 5401 or ORD-5401 or full UUID"
-                      className="w-full bg-slate-950 border border-white/15 text-white font-mono text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107] placeholder:text-slate-600"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] font-mono text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107] placeholder:text-slate-600"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1.5">
+                  <label className="text-xs font-bold text-gray-700 block mb-1.5">
                     Package Condition & Inbound Notes (Optional)
                   </label>
                   <textarea
@@ -1116,7 +1116,7 @@ export default function DeliveryHubPage() {
                     value={inboundNotes}
                     onChange={(e) => setInboundNotes(e.target.value)}
                     placeholder="e.g. Received from Tejgaon Central Warehouse in good condition."
-                    className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#FFC107] placeholder:text-slate-600"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#FFC107] placeholder:text-slate-600"
                   />
                 </div>
 
@@ -1137,7 +1137,7 @@ export default function DeliveryHubPage() {
                     <CheckCircle2 size={16} />
                     <span>Package Successfully Received & Checked In</span>
                   </div>
-                  <div className="text-xs text-slate-300 space-y-1">
+                  <div className="text-xs text-gray-700 space-y-1">
                     <p>
                       <strong>Order:</strong> #{inboundSuccess.id.slice(0, 8).toUpperCase()}
                     </p>
@@ -1164,8 +1164,8 @@ export default function DeliveryHubPage() {
           <div className="space-y-4 animate-fade-in">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">Registered Regional Delivery Hubs</h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-lg font-bold text-[#1F2937]">Registered Regional Delivery Hubs</h2>
+                <p className="text-xs text-gray-500">
                   Manage hubs, station capacity, and regional coverage lines.
                 </p>
               </div>
@@ -1182,7 +1182,7 @@ export default function DeliveryHubPage() {
               {hubs.map((h) => (
                 <div
                   key={h.id}
-                  className="bg-slate-900/60 border border-white/10 rounded-2xl p-5 shadow-xl hover:border-white/20 transition-all space-y-4 flex flex-col justify-between"
+                  className="glass-primary border border-gray-200/80 rounded-2xl p-5 shadow-xl hover:border-gray-200/80 transition-all space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between">
@@ -1190,8 +1190,8 @@ export default function DeliveryHubPage() {
                         <span className="bg-[#FFC107]/20 text-[#FFC107] font-black text-[10px] px-2 py-0.5 rounded-md border border-[#FFC107]/30">
                           {h.code}
                         </span>
-                        <h3 className="text-base font-bold text-white mt-1.5">{h.name}</h3>
-                        <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                        <h3 className="text-base font-bold text-[#1F2937] mt-1.5">{h.name}</h3>
+                        <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                           <MapPin size={12} className="text-[#FFC107]" />
                           {h.district}, {h.division}
                         </p>
@@ -1202,23 +1202,23 @@ export default function DeliveryHubPage() {
                       </span>
                     </div>
 
-                    <div className="bg-slate-950/60 p-3 rounded-xl border border-white/5 space-y-2 text-xs">
+                    <div className="zb-dashboard-bg p-3 rounded-xl border border-gray-200/80 space-y-2 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Address:</span>
-                        <span className="text-slate-200 text-right max-w-[180px] truncate">
+                        <span className="text-gray-500">Address:</span>
+                        <span className="text-[#1F2937] text-right max-w-[180px] truncate">
                           {h.address}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Contact:</span>
-                        <span className="text-slate-200 font-mono">{h.contactNumber || 'N/A'}</span>
+                        <span className="text-gray-500">Contact:</span>
+                        <span className="text-[#1F2937] font-mono">{h.contactNumber || 'N/A'}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Operating Hours:</span>
-                        <span className="text-slate-200">{h.operatingHours}</span>
+                        <span className="text-gray-500">Operating Hours:</span>
+                        <span className="text-[#1F2937]">{h.operatingHours}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Stationed Fleet:</span>
+                        <span className="text-gray-500">Stationed Fleet:</span>
                         <span className="text-emerald-400 font-bold">
                           {h.stats?.totalRiders || 0} Riders ({h.stats?.onlineRiders || 0} Online)
                         </span>
@@ -1227,11 +1227,11 @@ export default function DeliveryHubPage() {
 
                     {/* Capacity Utilization Progress Bar */}
                     <div>
-                      <div className="flex justify-between text-[11px] font-bold text-slate-400 mb-1">
+                      <div className="flex justify-between text-[11px] font-bold text-gray-500 mb-1">
                         <span>Capacity Utilization</span>
-                        <span className="text-white">{h.stats?.capacityUtilization || 0}%</span>
+                        <span className="text-[#1F2937]">{h.stats?.capacityUtilization || 0}%</span>
                       </div>
-                      <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div className="w-full glass-secondary h-2 rounded-full overflow-hidden">
                         <div
                           className="bg-[#FFC107] h-full rounded-full"
                           style={{ width: `${Math.min(100, h.stats?.capacityUtilization || 0)}%` }}
@@ -1240,13 +1240,13 @@ export default function DeliveryHubPage() {
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 flex gap-2">
+                  <div className="pt-3 border-t border-gray-200/80 flex gap-2">
                     <button
                       onClick={() => {
                         setSelectedHubId(h.id);
                         setActiveTab('dispatch');
                       }}
-                      className="flex-1 bg-white/10 hover:bg-white/15 text-white text-xs font-bold py-2 rounded-xl transition cursor-pointer text-center"
+                      className="flex-1 glass-secondary hover:bg-white/90 text-[#1F2937] text-xs font-bold py-2 rounded-xl transition cursor-pointer text-center"
                     >
                       Open Station
                     </button>
@@ -1262,45 +1262,45 @@ export default function DeliveryHubPage() {
       {/* MODAL: ASSIGN RIDER TO ORDER */}
       {/* ========================================================================= */}
       {isAssignModalOpen && selectedOrderForAssign && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
               <div>
                 <span className="text-[10px] font-black text-[#FFC107] uppercase tracking-wider">
                   Dispatch Assignment
                 </span>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-[#1F2937]">
                   Assign Rider to #{selectedOrderForAssign.id.slice(0, 8).toUpperCase()}
                 </h3>
               </div>
               <button
                 onClick={() => setIsAssignModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg"
+                className="p-1 text-gray-500 hover:text-[#1F2937] rounded-lg"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Order Brief */}
-            <div className="bg-slate-950/80 p-3.5 rounded-xl border border-white/5 space-y-1.5 text-xs">
+            <div className="zb-dashboard-bg p-3.5 rounded-xl border border-gray-200/80 space-y-1.5 text-xs">
               <div className="flex justify-between font-bold">
-                <span className="text-white">{selectedOrderForAssign.customerName}</span>
+                <span className="text-[#1F2937]">{selectedOrderForAssign.customerName}</span>
                 <span className="text-[#FFC107] font-mono">
                   COD: ৳{selectedOrderForAssign.total.toLocaleString()}
                 </span>
               </div>
-              <p className="text-slate-400 flex items-center gap-1">
+              <p className="text-gray-500 flex items-center gap-1">
                 <MapPin size={12} className="text-[#FFC107]" />
                 {selectedOrderForAssign.address}, {selectedOrderForAssign.district}
               </p>
-              <p className="text-slate-400 font-mono text-[11px]">
+              <p className="text-gray-500 font-mono text-[11px]">
                 Phone: {selectedOrderForAssign.customerPhone}
               </p>
             </div>
 
             {/* Select Delivery Rider */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-300 block">
+              <label className="text-xs font-bold text-gray-700 block">
                 Select Stationed Delivery Rider *
               </label>
               <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
@@ -1313,12 +1313,12 @@ export default function DeliveryHubPage() {
                       onClick={() => setAssignRiderId(riderId)}
                       className={`p-3 rounded-xl border transition cursor-pointer flex items-center justify-between ${
                         isSelected
-                          ? 'bg-[#FFC107]/10 border-[#FFC107] text-white'
-                          : 'bg-slate-950/60 border-white/5 hover:border-white/15 text-slate-300'
+                          ? 'bg-[#FFC107]/10 border-[#FFC107] text-[#1F2937]'
+                          : 'zb-dashboard-bg border-gray-200/80 hover:border-gray-200/80 text-gray-700'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-white/5 rounded-lg">
+                        <div className="p-2 glass-secondary rounded-lg">
                           {r.vehicleType === 'MOTORCYCLE' || r.vehicleType === 'BIKE' ? (
                             <Bike size={16} className="text-[#FFC107]" />
                           ) : (
@@ -1327,26 +1327,26 @@ export default function DeliveryHubPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-white">{r.fullName}</span>
+                            <span className="font-bold text-xs text-[#1F2937]">{r.fullName}</span>
                             <span
                               className={`text-[8px] font-bold px-1.5 py-0.2 rounded-full ${
-                                r.isOnline ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/5 text-slate-500'
+                                r.isOnline ? 'bg-emerald-500/20 text-emerald-400' : 'glass-secondary text-slate-500'
                               }`}
                             >
                               {r.isOnline ? 'ONLINE' : 'OFFLINE'}
                             </span>
                           </div>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-gray-500 font-mono">
                             {r.phone || r.email} • {r.preferredZone || 'Central Zone'}
                           </span>
                         </div>
                       </div>
 
                       <div className="text-right font-mono text-[11px]">
-                        <span className="text-slate-400 block text-[9px] font-sans uppercase">
+                        <span className="text-gray-500 block text-[9px] font-sans uppercase">
                           Active Load
                         </span>
-                        <span className="text-white font-bold">
+                        <span className="text-[#1F2937] font-bold">
                           {r.activeTasksCount || r.activeAssignments || 0} Tasks
                         </span>
                       </div>
@@ -1359,25 +1359,25 @@ export default function DeliveryHubPage() {
             {/* Custom Delivery Fee & SLA */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-gray-700 block mb-1">
                   Delivery Fee (BDT)
                 </label>
                 <input
                   type="number"
                   value={assignDeliveryFee}
                   onChange={(e) => setAssignDeliveryFee(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/15 text-white font-mono text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] font-mono text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-gray-700 block mb-1">
                   Est. Delivery Time
                 </label>
                 <select
                   value={assignEstHours}
                   onChange={(e) => setAssignEstHours(e.target.value)}
-                  className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
                 >
                   <option value="2">⚡ Express (2 Hours)</option>
                   <option value="6">🚀 Same Day (6 Hours)</option>
@@ -1389,7 +1389,7 @@ export default function DeliveryHubPage() {
 
             {/* Special Instructions */}
             <div>
-              <label className="text-xs font-bold text-slate-300 block mb-1">
+              <label className="text-xs font-bold text-gray-700 block mb-1">
                 Special Delivery Instructions (Optional)
               </label>
               <input
@@ -1397,7 +1397,7 @@ export default function DeliveryHubPage() {
                 value={assignInstructions}
                 onChange={(e) => setAssignInstructions(e.target.value)}
                 placeholder="e.g. Call customer before arrival. Handle fragile package with care."
-                className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
+                className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#FFC107]"
               />
             </div>
 
@@ -1406,7 +1406,7 @@ export default function DeliveryHubPage() {
               <button
                 type="button"
                 onClick={() => setIsAssignModalOpen(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
+                className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -1428,37 +1428,37 @@ export default function DeliveryHubPage() {
       {/* MODAL: BULK DISPATCH ORDERS */}
       {/* ========================================================================= */}
       {isBulkAssignModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-in">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-in">
+            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
               <div>
                 <span className="text-[10px] font-black text-[#FFC107] uppercase tracking-wider">
                   Bulk Batch Dispatch
                 </span>
-                <h3 className="text-lg font-bold text-white">
+                <h3 className="text-lg font-bold text-[#1F2937]">
                   Dispatch {selectedOrderIds.length} Selected Orders
                 </h3>
               </div>
               <button
                 onClick={() => setIsBulkAssignModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg"
+                className="p-1 text-gray-500 hover:text-[#1F2937] rounded-lg"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-gray-700">
               All {selectedOrderIds.length} selected orders will be assigned to the selected courier with automatically generated delivery OTPs.
             </p>
 
             <div>
-              <label className="text-xs font-bold text-slate-300 block mb-1.5">
+              <label className="text-xs font-bold text-gray-700 block mb-1.5">
                 Select Dispatch Rider *
               </label>
               <select
                 value={assignRiderId}
                 onChange={(e) => setAssignRiderId(e.target.value)}
-                className="w-full bg-slate-950 border border-white/15 text-white text-xs font-bold rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107]"
+                className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs font-bold rounded-xl px-4 py-3 focus:outline-none focus:border-[#FFC107]"
               >
                 <option value="">-- Choose Rider --</option>
                 {riders.map((r) => (
@@ -1473,7 +1473,7 @@ export default function DeliveryHubPage() {
               <button
                 type="button"
                 onClick={() => setIsBulkAssignModalOpen(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
+                className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -1494,18 +1494,18 @@ export default function DeliveryHubPage() {
       {/* MODAL: CREATE DELIVERY HUB */}
       {/* ========================================================================= */}
       {isCreateHubModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-scale-in max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
               <div>
                 <span className="text-[10px] font-black text-[#FFC107] uppercase tracking-wider">
                   Hub Network Provisioning
                 </span>
-                <h3 className="text-lg font-bold text-white">Create New Delivery Hub</h3>
+                <h3 className="text-lg font-bold text-[#1F2937]">Create New Delivery Hub</h3>
               </div>
               <button
                 onClick={() => setIsCreateHubModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg"
+                className="p-1 text-gray-500 hover:text-[#1F2937] rounded-lg"
               >
                 <X size={18} />
               </button>
@@ -1513,20 +1513,20 @@ export default function DeliveryHubPage() {
 
             <form onSubmit={handleCreateHub} className="space-y-3.5">
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">Hub Name *</label>
+                <label className="text-xs font-bold text-gray-700 block mb-1">Hub Name *</label>
                 <input
                   type="text"
                   required
                   value={newHubName}
                   onChange={(e) => setNewHubName(e.target.value)}
                   placeholder="e.g. Mirpur Logistics Hub"
-                  className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
+                  <label className="text-xs font-bold text-gray-700 block mb-1">
                     Hub Code (Optional)
                   </label>
                   <input
@@ -1534,46 +1534,46 @@ export default function DeliveryHubPage() {
                     value={newHubCode}
                     onChange={(e) => setNewHubCode(e.target.value)}
                     placeholder="e.g. HUB-MIR-01"
-                    className="w-full bg-slate-950 border border-white/15 text-white font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">Division</label>
+                  <label className="text-xs font-bold text-gray-700 block mb-1">Division</label>
                   <input
                     type="text"
                     value={newHubDivision}
                     onChange={(e) => setNewHubDivision(e.target.value)}
-                    className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">District *</label>
+                  <label className="text-xs font-bold text-gray-700 block mb-1">District *</label>
                   <input
                     type="text"
                     required
                     value={newHubDistrict}
                     onChange={(e) => setNewHubDistrict(e.target.value)}
-                    className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-300 block mb-1">
+                  <label className="text-xs font-bold text-gray-700 block mb-1">
                     Daily Capacity (Parcels)
                   </label>
                   <input
                     type="number"
                     value={newHubCapacity}
                     onChange={(e) => setNewHubCapacity(e.target.value)}
-                    className="w-full bg-slate-950 border border-white/15 text-white font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-gray-700 block mb-1">
                   Full Street Address *
                 </label>
                 <input
@@ -1582,12 +1582,12 @@ export default function DeliveryHubPage() {
                   value={newHubAddress}
                   onChange={(e) => setNewHubAddress(e.target.value)}
                   placeholder="e.g. House 42, Road 11, Mirpur-10, Dhaka"
-                  className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-gray-700 block mb-1">
                   Contact Number (Helpline)
                 </label>
                 <input
@@ -1595,12 +1595,12 @@ export default function DeliveryHubPage() {
                   value={newHubContact}
                   onChange={(e) => setNewHubContact(e.target.value)}
                   placeholder="+8801700000000"
-                  className="w-full bg-slate-950 border border-white/15 text-white font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] font-mono text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-300 block mb-1">
+                <label className="text-xs font-bold text-gray-700 block mb-1">
                   Coverage Zones (Comma Separated)
                 </label>
                 <input
@@ -1608,7 +1608,7 @@ export default function DeliveryHubPage() {
                   value={newHubCoverage}
                   onChange={(e) => setNewHubCoverage(e.target.value)}
                   placeholder="Mirpur 1, Mirpur 2, Mirpur 10, Pallabi, Kazipara"
-                  className="w-full bg-slate-950 border border-white/15 text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#FFC107]"
                 />
               </div>
 
@@ -1616,7 +1616,7 @@ export default function DeliveryHubPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreateHubModalOpen(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
+                  className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-2.5 rounded-xl transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1637,7 +1637,7 @@ export default function DeliveryHubPage() {
       {/* MODAL: DISPATCH MANIFEST (PRINTABLE) */}
       {/* ========================================================================= */}
       {isManifestModalOpen && manifestData && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white text-slate-900 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 animate-scale-in max-h-[90vh] overflow-y-auto print:p-0 print:shadow-none">
             {/* Manifest Header */}
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
@@ -1651,7 +1651,7 @@ export default function DeliveryHubPage() {
               </div>
               <button
                 onClick={() => setIsManifestModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-900 print:hidden"
+                className="p-1 text-gray-500 hover:text-slate-900 print:hidden"
               >
                 <X size={20} />
               </button>
@@ -1660,19 +1660,19 @@ export default function DeliveryHubPage() {
             {/* Courier & Shift Info */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">Courier</span>
+                <span className="text-[10px] text-gray-500 block uppercase font-bold">Courier</span>
                 <span className="font-bold text-slate-900">{manifestData.riderName}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">Vehicle</span>
+                <span className="text-[10px] text-gray-500 block uppercase font-bold">Vehicle</span>
                 <span className="font-bold text-slate-900">{manifestData.vehicle}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">Date</span>
+                <span className="text-[10px] text-gray-500 block uppercase font-bold">Date</span>
                 <span className="font-bold text-slate-900">{manifestData.date}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">
+                <span className="text-[10px] text-gray-500 block uppercase font-bold">
                   Total Collectible
                 </span>
                 <span className="font-black text-amber-600">
@@ -1709,7 +1709,7 @@ export default function DeliveryHubPage() {
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-900">
                         ৳{o.total.toLocaleString()}
                       </td>
-                      <td className="py-2.5 px-3 text-center text-[10px] text-slate-400">
+                      <td className="py-2.5 px-3 text-center text-[10px] text-gray-500">
                         [ _________ ]
                       </td>
                     </tr>
@@ -1742,7 +1742,7 @@ export default function DeliveryHubPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center gap-2"
+                className="glass-primary hover:glass-secondary text-[#1F2937] text-xs font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center gap-2"
               >
                 <Printer size={15} /> Print Manifest
               </button>

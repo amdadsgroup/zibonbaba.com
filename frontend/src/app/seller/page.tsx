@@ -253,12 +253,12 @@ export default function SellerPortalPage() {
   // Strict Role & Auth Guard
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4 relative overflow-hidden">
         {/* Background Gradients */}
         <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
         <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
 
-        <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-8 max-w-md w-full text-center text-white backdrop-blur-xl shadow-2xl relative z-10">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-md w-full text-center text-[#1F2937] backdrop-blur-xl shadow-2xl relative z-10">
           <div className="w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-400 mx-auto mb-5 border border-amber-500/20 shadow-glow">
             <Store className="w-8 h-8" />
           </div>
@@ -266,7 +266,7 @@ export default function SellerPortalPage() {
             <Sparkles size={13} /> Seller Center
           </div>
           <h1 className="text-2xl font-black mb-2 tracking-tight">Welcome to Seller Center</h1>
-          <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+          <p className="text-xs text-gray-500 mb-6 leading-relaxed">
             Manage your store inventory, track customer orders, view analytics, and request fast payouts in your merchant dashboard.
           </p>
           <div className="space-y-3">
@@ -280,15 +280,15 @@ export default function SellerPortalPage() {
             </Link>
             <Link
               href="/seller/register"
-              className="bg-white/5 hover:bg-white/10 text-white font-bold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 w-full border border-white/10 hover:border-white/20 transition-all duration-200"
+              className="glass-secondary hover:glass-secondary text-[#1F2937] font-bold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 w-full border border-gray-200/80 hover:border-gray-200/80 transition-all duration-200"
             >
               <Plus className="w-4 h-4 text-amber-400" />
               <span>Create Seller Account</span>
-              <ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
+              <ArrowRight className="w-4 h-4 ml-auto text-gray-500" />
             </Link>
           </div>
-          <div className="mt-6 pt-5 border-t border-white/10">
-            <Link href="/" className="text-xs text-slate-400 hover:text-white transition-colors inline-flex items-center gap-1.5">
+          <div className="mt-6 pt-5 border-t border-gray-200/80">
+            <Link href="/" className="text-xs text-gray-500 hover:text-[#1F2937] transition-colors inline-flex items-center gap-1.5">
               ← Return to Marketplace
             </Link>
           </div>
@@ -301,13 +301,13 @@ export default function SellerPortalPage() {
   const allowedRoles = ['vendor', 'staff', 'vendor_admin', 'vendor_staff', 'seller', 'superadmin', 'admin'];
   if (!allowedRoles.includes(normalizedRole)) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="bg-slate-900/90 border border-white/10 rounded-3xl p-8 max-w-md w-full text-center text-white backdrop-blur-xl shadow-2xl relative z-10">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-md w-full text-center text-[#1F2937] backdrop-blur-xl shadow-2xl relative z-10">
           <div className="w-16 h-16 bg-rose-500/10 rounded-2xl flex items-center justify-center text-rose-500 mx-auto mb-5 border border-rose-500/20">
             <ShieldAlert className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-black mb-2">Seller Access Required</h1>
-          <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+          <p className="text-xs text-gray-500 mb-6 leading-relaxed">
             You are currently signed in with a Customer account. Please register your store or switch to your Seller account to access this portal.
           </p>
           <div className="space-y-3">
@@ -321,15 +321,15 @@ export default function SellerPortalPage() {
             </Link>
             <Link
               href="/seller/login"
-              className="bg-white/5 hover:bg-white/10 text-white font-bold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 w-full border border-white/10 transition-all duration-200"
+              className="glass-secondary hover:glass-secondary text-[#1F2937] font-bold text-sm px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 w-full border border-gray-200/80 transition-all duration-200"
             >
               <Lock className="w-4 h-4 text-amber-400" />
               <span>Login with Seller Account</span>
-              <ArrowRight className="w-4 h-4 ml-auto text-slate-400" />
+              <ArrowRight className="w-4 h-4 ml-auto text-gray-500" />
             </Link>
             <button
               onClick={() => router.push('/')}
-              className="text-xs text-slate-400 hover:text-white pt-2 block w-full text-center transition-colors"
+              className="text-xs text-gray-500 hover:text-[#1F2937] pt-2 block w-full text-center transition-colors"
             >
               Back to Marketplace
             </button>
@@ -649,19 +649,19 @@ export default function SellerPortalPage() {
   const lowStockItems = sellerProducts.filter(p => p.stock <= 10);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-slate-100 flex flex-col md:flex-row antialiased overflow-x-hidden">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] flex flex-col md:flex-row antialiased overflow-x-hidden">
       {/* MOBILE SELLER HEADER (< md) */}
-      <div className="md:hidden bg-gray-900 border-b border-white/10 p-4 shrink-0 space-y-3">
+      <div className="md:hidden glass-primary border-b border-gray-200/80 p-4 shrink-0 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center font-black text-gray-950 text-base shadow-glow">
               Z
             </div>
             <div>
-              <h2 className="font-black text-white text-sm tracking-tight leading-none">
+              <h2 className="font-black text-[#1F2937] text-sm tracking-tight leading-none">
                 Zibon<span className="text-primary">baba</span> <span className="text-[10px] text-yellow-400 font-bold uppercase">Seller</span>
               </h2>
-              <span className="text-[9px] text-slate-400 font-semibold truncate block max-w-[140px]">
+              <span className="text-[9px] text-gray-500 font-semibold truncate block max-w-[140px]">
                 {storeInfo?.name || 'My Store'}
               </span>
             </div>
@@ -669,7 +669,7 @@ export default function SellerPortalPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="text-[10px] font-bold text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 border border-white/5"
+              className="text-[10px] font-bold text-gray-500 hover:text-[#1F2937] px-2.5 py-1 rounded-lg glass-secondary border border-gray-200/80"
             >
               Marketplace
             </Link>
@@ -701,7 +701,7 @@ export default function SellerPortalPage() {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
                 activeTab === tab.id
                   ? 'bg-primary text-gray-950 font-black shadow-glow'
-                  : 'bg-white/5 text-slate-400 hover:text-white border border-white/5'
+                  : 'glass-secondary text-gray-500 hover:text-[#1F2937] border border-gray-200/80'
               }`}
             >
               <tab.icon className="w-3.5 h-3.5" />
@@ -712,14 +712,14 @@ export default function SellerPortalPage() {
       </div>
 
       {/* DESKTOP SIDEBAR NAVIGATION (>= md) */}
-      <aside className="hidden md:flex w-64 bg-gray-900 border-r border-white/10 p-5 flex-col justify-between shrink-0">
+      <aside className="hidden md:flex w-64 glass-primary border-r border-gray-200/80 p-5 flex-col justify-between shrink-0">
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center font-black text-gray-950 text-xl shadow-glow">
               Z
             </div>
             <div>
-              <h2 className="font-black text-white text-base tracking-tight leading-none">
+              <h2 className="font-black text-[#1F2937] text-base tracking-tight leading-none">
                 Zibon<span className="text-primary">baba</span>
               </h2>
               <span className="text-[10px] text-yellow-400 font-bold uppercase tracking-wider block mt-1">
@@ -729,14 +729,14 @@ export default function SellerPortalPage() {
           </div>
 
           {/* Store Info Mini Badge */}
-          <div className="bg-white/5 border border-white/10 rounded-xl p-3">
+          <div className="glass-secondary border border-gray-200/80 rounded-xl p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-400 font-bold uppercase">Active Store</span>
+              <span className="text-[10px] text-gray-500 font-bold uppercase">Active Store</span>
               <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${storeInfo?.isApproved ? 'bg-emerald-500/20 text-emerald-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
                 {storeInfo?.isApproved ? 'VERIFIED' : 'PENDING'}
               </span>
             </div>
-            <p className="text-xs font-bold text-white mt-1 truncate">{storeInfo?.name || 'My Seller Store'}</p>
+            <p className="text-xs font-bold text-[#1F2937] mt-1 truncate">{storeInfo?.name || 'My Seller Store'}</p>
             {storeInfo?.id && (
               <Link
                 href={`/store/${storeInfo.id}`}
@@ -764,7 +764,7 @@ export default function SellerPortalPage() {
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-primary text-gray-950 font-black shadow-glow'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    : 'text-gray-500 hover:text-[#1F2937] hover:glass-secondary'
                 }`}
               >
                 <tab.icon className="w-4 h-4 shrink-0" />
@@ -775,10 +775,10 @@ export default function SellerPortalPage() {
         </div>
 
         {/* Footer Actions */}
-        <div className="space-y-2 pt-6 border-t border-white/10">
+        <div className="space-y-2 pt-6 border-t border-gray-200/80">
           <Link
             href="/"
-            className="flex items-center gap-2 text-xs text-slate-400 hover:text-white px-3 py-2 rounded-lg hover:bg-white/5 transition-colors"
+            className="flex items-center gap-2 text-xs text-gray-500 hover:text-[#1F2937] px-3 py-2 rounded-lg hover:glass-secondary transition-colors"
           >
             <ArrowRight className="w-3.5 h-3.5 rotate-180" /> Back to Marketplace
           </Link>
@@ -797,9 +797,9 @@ export default function SellerPortalPage() {
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-6 min-w-0">
         {/* Top Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200/80">
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight">
+            <h1 className="text-2xl font-black text-[#1F2937] tracking-tight">
               {activeTab === 'analytics' && 'Store Performance & Analytics'}
               {activeTab === 'products' && 'Product Inventory Management'}
               {activeTab === 'orders' && 'Order Processing Queue'}
@@ -807,7 +807,7 @@ export default function SellerPortalPage() {
               {activeTab === 'staff' && 'Store Staff & Roles'}
               {activeTab === 'settings' && 'Store Configuration'}
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5">
               Store ID: <span className="font-mono text-primary">{storeInfo?.id || 'Pending Store ID'}</span> | Commission: <span className="text-emerald-400 font-bold">{storeInfo?.commissionRate || 8.5}%</span>
             </p>
           </div>
@@ -821,7 +821,7 @@ export default function SellerPortalPage() {
                 fetchSellerWallet();
                 fetchSellerAnalytics();
               }}
-              className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-xs font-bold"
+              className="p-2 glass-secondary hover:glass-secondary border border-gray-200/80 rounded-xl text-gray-700 hover:text-[#1F2937] transition-all flex items-center gap-1.5 text-xs font-bold"
               title="Sync Store Data"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -836,7 +836,7 @@ export default function SellerPortalPage() {
             <Clock className="w-5 h-5 shrink-0 mt-0.5 text-yellow-400" />
             <div>
               <h4 className="font-bold text-sm text-yellow-400 mb-1">Store Application Under Review</h4>
-              <p className="text-gray-300 leading-relaxed">
+              <p className="text-gray-700 leading-relaxed">
                 Welcome to Zibonbaba! Your store application is currently in <span className="text-yellow-400 font-bold">Pending Admin Verification</span>. You can prepare your product catalog and store settings now. Your products will automatically publish live to millions of buyers once verified.
               </p>
             </div>
@@ -848,31 +848,31 @@ export default function SellerPortalPage() {
           <div className="space-y-6 animate-fade-in">
             {/* KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Available Balance</span>
-                <h4 className="text-2xl font-black text-white mt-1 text-emerald-400">৳{earnings.toLocaleString()}</h4>
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl">
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Available Balance</span>
+                <h4 className="text-2xl font-black text-[#1F2937] mt-1 text-emerald-400">৳{earnings.toLocaleString()}</h4>
                 <span className="text-[9px] text-slate-500 mt-1 block">Settled net escrow</span>
               </div>
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Store Orders</span>
-                <h4 className="text-2xl font-black text-white mt-1 text-blue-400">{sellerOrders.length}</h4>
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl">
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total Store Orders</span>
+                <h4 className="text-2xl font-black text-[#1F2937] mt-1 text-blue-400">{sellerOrders.length}</h4>
                 <span className="text-[9px] text-slate-500 mt-1 block">Lifecycle transactions</span>
               </div>
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Catalog SKUs</span>
-                <h4 className="text-2xl font-black text-white mt-1 text-primary">{sellerProducts.length}</h4>
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl">
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Catalog SKUs</span>
+                <h4 className="text-2xl font-black text-[#1F2937] mt-1 text-primary">{sellerProducts.length}</h4>
                 <span className="text-[9px] text-slate-500 mt-1 block">Registered items</span>
               </div>
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Low Stock Alerts</span>
-                <h4 className="text-2xl font-black text-white mt-1 text-rose-400">{lowStockItems.length}</h4>
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl">
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Low Stock Alerts</span>
+                <h4 className="text-2xl font-black text-[#1F2937] mt-1 text-rose-400">{lowStockItems.length}</h4>
                 <span className="text-[9px] text-slate-500 mt-1 block">Items under 10 stock</span>
               </div>
             </div>
 
             {/* Monthly Performance Chart */}
-            <div className="bg-white/5 border border-white/10 p-6 rounded-2xl shadow-xl">
-              <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest border-b border-white/10 pb-3 mb-4">
+            <div className="glass-secondary border border-gray-200/80 p-6 rounded-2xl shadow-xl">
+              <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest border-b border-gray-200/80 pb-3 mb-4">
                 Monthly Store GMV Performance
               </h3>
               {monthlyGMV.length === 0 ? (
@@ -922,9 +922,9 @@ export default function SellerPortalPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Product List */}
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest">
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
+                <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+                  <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest">
                     Your Store Products ({sellerProducts.length})
                   </h3>
                   <button onClick={fetchSellerProducts} className="text-primary text-xs flex items-center gap-1 font-bold hover:underline">
@@ -935,14 +935,14 @@ export default function SellerPortalPage() {
                 {sellerProducts.length === 0 ? (
                   <div className="text-center py-12 space-y-3">
                     <Package className="w-10 h-10 text-slate-600 mx-auto" />
-                    <p className="text-xs text-slate-400">No products registered in this store yet.</p>
+                    <p className="text-xs text-gray-500">No products registered in this store yet.</p>
                     <p className="text-[11px] text-slate-500">Fill in the form on the right to register your first product SKU.</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-white/10 bg-white/5 text-slate-400 font-bold">
+                        <tr className="border-b border-gray-200/80 glass-secondary text-gray-500 font-bold">
                           <th className="py-2.5 px-3">Photo</th>
                           <th className="py-2.5 px-3">SKU</th>
                           <th className="py-2.5 px-3">Product Name</th>
@@ -951,11 +951,11 @@ export default function SellerPortalPage() {
                           <th className="py-2.5 px-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5 font-semibold text-slate-300">
+                      <tbody className="divide-y divide-gray-200/70 font-semibold text-gray-700">
                         {sellerProducts.map(p => (
-                          <tr key={p.id} className="hover:bg-white/5 transition-colors">
+                          <tr key={p.id} className="hover:glass-secondary transition-colors">
                             <td className="py-3 px-3">
-                              <div className="w-10 h-10 rounded-xl overflow-hidden glass-secondary/5 border border-white/10 flex items-center justify-center shrink-0">
+                              <div className="w-10 h-10 rounded-xl overflow-hidden glass-secondary/5 border border-gray-200/80 flex items-center justify-center shrink-0">
                                 {p.image ? (
                                   <img
                                     src={p.image}
@@ -971,7 +971,7 @@ export default function SellerPortalPage() {
                               </div>
                             </td>
                             <td className="py-3 px-3 font-mono font-bold text-primary">{p.sku}</td>
-                            <td className="py-3 px-3 text-white font-bold max-w-[180px] truncate" title={p.name}>{p.name}</td>
+                            <td className="py-3 px-3 text-[#1F2937] font-bold max-w-[180px] truncate" title={p.name}>{p.name}</td>
                             <td className="py-3 px-3 font-bold">৳{p.price.toLocaleString()}</td>
                             <td className="py-3 px-3 text-center">
                               <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
@@ -984,14 +984,14 @@ export default function SellerPortalPage() {
                               <div className="flex items-center justify-end gap-2">
                                 <button
                                   onClick={() => handleOpenEditProduct(p)}
-                                  className="p-1.5 bg-white/5 hover:bg-primary/20 hover:text-primary rounded-lg text-slate-400 transition cursor-pointer"
+                                  className="p-1.5 glass-secondary hover:bg-primary/20 hover:text-primary rounded-lg text-gray-500 transition cursor-pointer"
                                   title="Edit Product & Photo"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => handleDeleteProductItem(p.id)}
-                                  className="p-1.5 bg-white/5 hover:bg-rose-500/20 hover:text-rose-400 rounded-lg text-slate-400 transition cursor-pointer"
+                                  className="p-1.5 glass-secondary hover:bg-rose-500/20 hover:text-rose-400 rounded-lg text-slate-400 transition cursor-pointer"
                                   title="Delete Product"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1007,8 +1007,8 @@ export default function SellerPortalPage() {
               </div>
 
               {/* Add Product Form */}
-              <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl space-y-4">
-                <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest border-b border-white/10 pb-3 flex items-center justify-between">
+              <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl space-y-4">
+                <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest border-b border-gray-200/80 pb-3 flex items-center justify-between">
                   <span>Add New Product SKU</span>
                   <span className="text-[10px] text-primary font-bold flex items-center gap-1">
                     <Camera className="w-3 h-3" /> With Photo
@@ -1016,18 +1016,18 @@ export default function SellerPortalPage() {
                 </h3>
                 <form onSubmit={handleAddProduct} className="space-y-3 text-xs font-bold">
                   {/* PRODUCT IMAGE UPLOAD SECTION */}
-                  <div className="bg-black/30 border border-white/10 rounded-2xl p-3.5 space-y-3">
+                  <div className="bg-black/30 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] text-slate-300 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
+                      <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
                         <ImageIcon className="w-3.5 h-3.5 text-primary" />
                         <span>Product Photo</span>
                       </label>
-                      <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
+                      <div className="flex items-center gap-1 glass-secondary p-0.5 rounded-lg border border-gray-200/80">
                         <button
                           type="button"
                           onClick={() => setProdImageUploadMode('upload')}
                           className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                            prodImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-slate-400 hover:text-white'
+                            prodImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
                           }`}
                         >
                           Upload File
@@ -1036,7 +1036,7 @@ export default function SellerPortalPage() {
                           type="button"
                           onClick={() => setProdImageUploadMode('url')}
                           className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                            prodImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-slate-400 hover:text-white'
+                            prodImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
                           }`}
                         >
                           Image URL
@@ -1046,11 +1046,11 @@ export default function SellerPortalPage() {
 
                     {/* Image Preview or Dropzone */}
                     {newProdImage ? (
-                      <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 bg-white/5 p-2 flex items-center gap-3">
+                      <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 glass-secondary p-2 flex items-center gap-3">
                         <img
                           src={newProdImage}
                           alt="Uploaded Preview"
-                          className="w-16 h-16 rounded-lg object-cover border border-white/10 shrink-0"
+                          className="w-16 h-16 rounded-lg object-cover border border-gray-200/80 shrink-0"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
                           }}
@@ -1060,7 +1060,7 @@ export default function SellerPortalPage() {
                             <CheckCircle2 className="w-3 h-3" />
                             <span>Photo Attached</span>
                           </div>
-                          <p className="text-[10px] text-slate-400 truncate mt-0.5">{newProdImage}</p>
+                          <p className="text-[10px] text-gray-500 truncate mt-0.5">{newProdImage}</p>
                           <button
                             type="button"
                             onClick={() => {
@@ -1090,7 +1090,7 @@ export default function SellerPortalPage() {
                         {prodImageUploadMode === 'upload' ? (
                           <div
                             onClick={() => addImageFileInputRef.current?.click()}
-                            className={`border-2 border-dashed border-white/15 hover:border-primary/50 hover:bg-white/5 rounded-xl p-4 text-center cursor-pointer transition-all ${
+                            className={`border-2 border-dashed border-gray-200/80 hover:border-primary/50 hover:glass-secondary rounded-xl p-4 text-center cursor-pointer transition-all ${
                               isUploadingProdImage ? 'opacity-50 pointer-events-none' : ''
                             }`}
                           >
@@ -1102,14 +1102,14 @@ export default function SellerPortalPage() {
                               className="hidden"
                             />
                             {isUploadingProdImage ? (
-                              <div className="flex flex-col items-center gap-2 text-slate-400 py-1">
+                              <div className="flex flex-col items-center gap-2 text-gray-500 py-1">
                                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
                                 <span className="text-[11px] font-bold">Uploading product image...</span>
                               </div>
                             ) : (
-                              <div className="flex flex-col items-center gap-1.5 text-slate-400 py-1">
+                              <div className="flex flex-col items-center gap-1.5 text-gray-500 py-1">
                                 <Upload className="w-6 h-6 text-primary mb-0.5" />
-                                <p className="text-[11px] font-bold text-white">Click or Drop Photo Here</p>
+                                <p className="text-[11px] font-bold text-[#1F2937]">Click or Drop Photo Here</p>
                                 <span className="text-[9px] text-slate-500">Supports JPG, PNG, WEBP (Max 5MB)</span>
                               </div>
                             )}
@@ -1117,13 +1117,13 @@ export default function SellerPortalPage() {
                         ) : (
                           <div className="space-y-1.5">
                             <div className="relative">
-                              <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-3 text-slate-400" />
+                              <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-3 text-gray-500" />
                               <input
                                 type="url"
                                 placeholder="https://example.com/product-image.jpg"
                                 value={newProdImage}
                                 onChange={e => setNewProdImage(e.target.value)}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-3 text-white text-xs outline-none focus:border-primary"
+                                className="w-full glass-secondary border border-gray-200/80 rounded-xl py-2 pl-9 pr-3 text-[#1F2937] text-xs outline-none focus:border-primary"
                               />
                             </div>
                             <span className="text-[9px] text-slate-500 block">Paste any public web image URL or CDN link</span>
@@ -1134,19 +1134,19 @@ export default function SellerPortalPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase mb-1">Product Name *</label>
+                    <label className="block text-[10px] text-gray-500 uppercase mb-1">Product Name *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Wireless Noise Canceling Headphones"
                       value={newProdName}
                       onChange={e => setNewProdName(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                      className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[10px] text-slate-400 uppercase mb-1">Price (৳) *</label>
+                      <label className="block text-[10px] text-gray-500 uppercase mb-1">Price (৳) *</label>
                       <input
                         type="number"
                         required
@@ -1154,27 +1154,27 @@ export default function SellerPortalPage() {
                         placeholder="2500"
                         value={newProdPrice}
                         onChange={e => setNewProdPrice(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                        className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-400 uppercase mb-1">SKU Code</label>
+                      <label className="block text-[10px] text-gray-500 uppercase mb-1">SKU Code</label>
                       <input
                         type="text"
                         placeholder="AUTO-GEN"
                         value={newProdSKU}
                         onChange={e => setNewProdSKU(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary font-mono"
+                        className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary font-mono"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[10px] text-slate-400 uppercase mb-1">Category</label>
+                      <label className="block text-[10px] text-gray-500 uppercase mb-1">Category</label>
                       <select
                         value={newProdCategory}
                         onChange={e => setNewProdCategory(e.target.value)}
-                        className="w-full bg-gray-900 border border-white/10 rounded-xl p-2.5 text-white outline-none"
+                        className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none"
                       >
                         {['Electronics & Gadgets', 'Apparel & Fashion', 'Health & Beauty', 'Home & Kitchen', 'Groceries & Pantry', 'Books & Stationery', 'General Retail'].map(cat => (
                           <option key={cat} value={cat}>{cat}</option>
@@ -1182,23 +1182,23 @@ export default function SellerPortalPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-400 uppercase mb-1">Initial Stock</label>
+                      <label className="block text-[10px] text-gray-500 uppercase mb-1">Initial Stock</label>
                       <input
                         type="number"
                         value={newProdStock}
                         onChange={e => setNewProdStock(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none"
+                        className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase mb-1">Description</label>
+                    <label className="block text-[10px] text-gray-500 uppercase mb-1">Description</label>
                     <textarea
                       rows={3}
                       value={newProdDesc}
                       onChange={e => setNewProdDesc(e.target.value)}
                       placeholder="Product features, specifications, and warranty details..."
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none resize-none"
+                      className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none resize-none"
                     />
                   </div>
                   <button
@@ -1226,9 +1226,9 @@ export default function SellerPortalPage() {
 
         {/* ORDERS TAB */}
         {activeTab === 'orders' && (
-          <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl animate-fade-in space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest">
+          <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl animate-fade-in space-y-4">
+            <div className="flex items-center justify-between border-b border-gray-200/80 pb-3">
+              <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest">
                 Store Order Dispatch Queue ({sellerOrders.length})
               </h3>
               <button onClick={fetchSellerOrders} className="text-primary text-xs flex items-center gap-1 font-bold hover:underline">
@@ -1239,14 +1239,14 @@ export default function SellerPortalPage() {
             {sellerOrders.length === 0 ? (
               <div className="text-center py-12 space-y-2">
                 <ShoppingBag className="w-10 h-10 text-slate-600 mx-auto" />
-                <p className="text-xs text-slate-400">No customer orders received for your store yet.</p>
+                <p className="text-xs text-gray-500">No customer orders received for your store yet.</p>
                 <p className="text-[11px] text-slate-500">Orders placed by customers for your products will appear here in real time.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-white/5 text-slate-400 font-bold">
+                    <tr className="border-b border-gray-200/80 glass-secondary text-gray-500 font-bold">
                       <th className="py-2.5 px-3">Order Ref</th>
                       <th className="py-2.5 px-3">Customer</th>
                       <th className="py-2.5 px-3">Subtotal</th>
@@ -1255,12 +1255,12 @@ export default function SellerPortalPage() {
                       <th className="py-2.5 px-3 text-right">Update Lifecycle</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 font-semibold text-slate-300">
+                  <tbody className="divide-y divide-gray-200/70 font-semibold text-gray-700">
                     {sellerOrders.map(o => (
-                      <tr key={o.id} className="hover:bg-white/5 transition-colors">
+                      <tr key={o.id} className="hover:glass-secondary transition-colors">
                         <td className="py-3.5 px-3 font-mono font-bold text-primary">{o.id}</td>
                         <td className="py-3.5 px-3">
-                          <p className="text-white font-bold flex items-center gap-1.5">
+                          <p className="text-[#1F2937] font-bold flex items-center gap-1.5">
                             <Shield className="w-3 h-3 text-emerald-400" />
                             {o.customerName || 'Verified Buyer'}
                           </p>
@@ -1281,7 +1281,7 @@ export default function SellerPortalPage() {
                           <select
                             value={o.status}
                             onChange={(e) => handleStatusChange(o.id, e.target.value)}
-                            className="bg-gray-900 border border-white/10 text-white text-[10px] font-bold px-2 py-1 rounded-lg outline-none cursor-pointer"
+                            className="glass-primary border border-gray-200/80 text-[#1F2937] text-[10px] font-bold px-2 py-1 rounded-lg outline-none cursor-pointer"
                           >
                             <option value="PENDING">PENDING</option>
                             <option value="PROCESSING">PROCESSING</option>
@@ -1303,13 +1303,13 @@ export default function SellerPortalPage() {
         {/* WALLET TAB */}
         {activeTab === 'wallet' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-            <div className="bg-white/5 border border-white/10 p-6 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
+            <div className="glass-secondary border border-gray-200/80 p-6 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
               <div>
                 <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest block mb-1">
                   Settled Escrow Balance
                 </span>
-                <h3 className="text-3xl font-black text-white">৳{earnings.toLocaleString()} BDT</h3>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                <h3 className="text-3xl font-black text-[#1F2937]">৳{earnings.toLocaleString()} BDT</h3>
+                <p className="text-xs text-gray-500 mt-2 leading-relaxed">
                   Gross Sales: ৳{totalGrossSales.toLocaleString()} | Platform Commission: {storeInfo?.commissionRate || 8.5}%. Withdrawals are transferred directly to your bank account after verification.
                 </p>
               </div>
@@ -1321,7 +1321,7 @@ export default function SellerPortalPage() {
                   placeholder="Withdraw amount (৳)..."
                   value={withdrawAmount}
                   onChange={e => setWithdrawAmount(e.target.value)}
-                  className="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-primary w-full"
+                  className="glass-secondary border border-gray-200/80 rounded-xl px-4 py-2.5 text-xs text-[#1F2937] outline-none focus:border-primary w-full"
                 />
                 <button
                   type="submit"
@@ -1333,8 +1333,8 @@ export default function SellerPortalPage() {
             </div>
 
             {/* Withdrawal logs */}
-            <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl space-y-3.5">
-              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-white/10 pb-2">
+            <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl space-y-3.5">
+              <h4 className="text-[10px] font-black text-gray-500 uppercase tracking-widest border-b border-gray-200/80 pb-2">
                 Payout Requests History
               </h4>
               {withdraws.length === 0 ? (
@@ -1342,10 +1342,10 @@ export default function SellerPortalPage() {
               ) : (
                 <div className="space-y-2.5 overflow-y-auto max-h-60 pr-1">
                   {withdraws.map(w => (
-                    <div key={w.id} className="p-3 bg-white/5 border border-white/10 rounded-xl flex justify-between items-center text-xs">
+                    <div key={w.id} className="p-3 glass-secondary border border-gray-200/80 rounded-xl flex justify-between items-center text-xs">
                       <div>
                         <span className="font-mono text-[9px] text-primary block">{w.id}</span>
-                        <span className="text-white font-bold mt-0.5 block">৳{w.amount.toLocaleString()}</span>
+                        <span className="text-[#1F2937] font-bold mt-0.5 block">৳{w.amount.toLocaleString()}</span>
                       </div>
                       <span className={`text-[9px] font-black px-2 py-0.5 rounded border ${
                         w.status === 'COMPLETED' || w.status === 'APPROVED' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400'
@@ -1363,8 +1363,8 @@ export default function SellerPortalPage() {
         {/* STAFF TAB */}
         {activeTab === 'staff' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-            <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
-              <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest border-b border-white/10 pb-3">
+            <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl lg:col-span-2 space-y-4">
+              <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest border-b border-gray-200/80 pb-3">
                 Active Store Staff Members ({staffList.length})
               </h3>
               {staffList.length === 0 ? (
@@ -1372,10 +1372,10 @@ export default function SellerPortalPage() {
               ) : (
                 <div className="space-y-2.5">
                   {staffList.map(stf => (
-                    <div key={stf.id} className="p-4 bg-white/5 border border-white/10 rounded-xl flex items-center justify-between text-xs">
+                    <div key={stf.id} className="p-4 glass-secondary border border-gray-200/80 rounded-xl flex items-center justify-between text-xs">
                       <div>
-                        <h4 className="font-black text-white">{stf.name}</h4>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Role: {stf.role} | Permissions: {stf.permissions}</p>
+                        <h4 className="font-black text-[#1F2937]">{stf.name}</h4>
+                        <p className="text-[10px] text-gray-500 mt-0.5">Role: {stf.role} | Permissions: {stf.permissions}</p>
                       </div>
                       <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-black px-2 py-0.5 rounded uppercase">
                         {stf.status}
@@ -1386,37 +1386,37 @@ export default function SellerPortalPage() {
               )}
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-5 rounded-2xl shadow-xl space-y-4">
-              <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest border-b border-white/10 pb-3">
+            <div className="glass-secondary border border-gray-200/80 p-5 rounded-2xl shadow-xl space-y-4">
+              <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest border-b border-gray-200/80 pb-3">
                 Invite Staff Member
               </h3>
               <form onSubmit={handleAddStaff} className="space-y-3 text-xs font-bold">
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase mb-1">Staff Full Name</label>
+                  <label className="block text-[10px] text-gray-500 uppercase mb-1">Staff Full Name</label>
                   <input
                     type="text"
                     required
                     value={newStaffName}
                     onChange={e => setNewStaffName(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none"
+                    className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase mb-1">Staff Email Address</label>
+                  <label className="block text-[10px] text-gray-500 uppercase mb-1">Staff Email Address</label>
                   <input
                     type="email"
                     required
                     value={newStaffEmail}
                     onChange={e => setNewStaffEmail(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none"
+                    className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase mb-1">Designation</label>
+                  <label className="block text-[10px] text-gray-500 uppercase mb-1">Designation</label>
                   <select
                     value={newStaffRole}
                     onChange={e => setNewStaffRole(e.target.value)}
-                    className="w-full bg-gray-900 border border-white/10 rounded-xl p-2.5 text-white outline-none"
+                    className="w-full glass-primary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none"
                   >
                     <option value="Store Manager">Store Manager</option>
                     <option value="Inventory Staff">Inventory Staff</option>
@@ -1436,28 +1436,28 @@ export default function SellerPortalPage() {
 
         {/* SETTINGS TAB */}
         {activeTab === 'settings' && (
-          <div className="bg-white/5 border border-white/10 p-6 rounded-2xl shadow-xl max-w-xl space-y-4 animate-fade-in">
-            <h3 className="text-xs font-black text-slate-300 uppercase tracking-widest border-b border-white/10 pb-3">
+          <div className="glass-secondary border border-gray-200/80 p-6 rounded-2xl shadow-xl max-w-xl space-y-4 animate-fade-in">
+            <h3 className="text-xs font-black text-gray-700 uppercase tracking-widest border-b border-gray-200/80 pb-3">
               Store Profile & Identity
             </h3>
             <form onSubmit={handleSaveStoreSettings} className="space-y-4 text-xs font-bold">
               <div>
-                <label className="block text-[10px] text-slate-400 uppercase mb-1">Store Name *</label>
+                <label className="block text-[10px] text-gray-500 uppercase mb-1">Store Name *</label>
                 <input
                   type="text"
                   required
                   value={storeNameInput}
                   onChange={e => setStoreNameInput(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                  className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-slate-400 uppercase mb-1">Store Description</label>
+                <label className="block text-[10px] text-gray-500 uppercase mb-1">Store Description</label>
                 <textarea
                   rows={3}
                   value={storeDescInput}
                   onChange={e => setStoreDescInput(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none resize-none"
+                  className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none resize-none"
                 />
               </div>
               <button
@@ -1473,30 +1473,30 @@ export default function SellerPortalPage() {
         {/* EDIT PRODUCT MODAL */}
         {editingProduct && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-gray-900 border border-white/10 rounded-2xl p-6 max-w-md w-full relative space-y-4">
+            <div className="glass-primary border border-gray-200/80 rounded-2xl p-6 max-w-md w-full relative space-y-4">
               <button
                 onClick={() => setEditingProduct(null)}
-                className="absolute top-4 right-4 text-slate-400 hover:text-white"
+                className="absolute top-4 right-4 text-gray-500 hover:text-[#1F2937]"
               >
                 <X className="w-5 h-5" />
               </button>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">
+              <h3 className="text-sm font-black text-[#1F2937] uppercase tracking-wider">
                 Edit SKU: {editingProduct.sku}
               </h3>
               <form onSubmit={handleSaveEditProduct} className="space-y-3 text-xs font-bold">
                 {/* EDIT PRODUCT IMAGE UPLOAD SECTION */}
-                <div className="bg-black/30 border border-white/10 rounded-2xl p-3.5 space-y-3">
+                <div className="bg-black/30 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-slate-300 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
+                    <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
                       <ImageIcon className="w-3.5 h-3.5 text-primary" />
                       <span>Product Photo</span>
                     </label>
-                    <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
+                    <div className="flex items-center gap-1 glass-secondary p-0.5 rounded-lg border border-gray-200/80">
                       <button
                         type="button"
                         onClick={() => setEditProdImageUploadMode('upload')}
                         className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                          editProdImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-slate-400 hover:text-white'
+                          editProdImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
                         }`}
                       >
                         Upload File
@@ -1505,7 +1505,7 @@ export default function SellerPortalPage() {
                         type="button"
                         onClick={() => setEditProdImageUploadMode('url')}
                         className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                          editProdImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-slate-400 hover:text-white'
+                          editProdImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
                         }`}
                       >
                         Image URL
@@ -1514,11 +1514,11 @@ export default function SellerPortalPage() {
                   </div>
 
                   {editProdImage ? (
-                    <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 bg-white/5 p-2 flex items-center gap-3">
+                    <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 glass-secondary p-2 flex items-center gap-3">
                       <img
                         src={editProdImage}
                         alt="Product Photo"
-                        className="w-14 h-14 rounded-lg object-cover border border-white/10 shrink-0"
+                        className="w-14 h-14 rounded-lg object-cover border border-gray-200/80 shrink-0"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
                         }}
@@ -1528,7 +1528,7 @@ export default function SellerPortalPage() {
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Photo Linked</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 truncate mt-0.5">{editProdImage}</p>
+                        <p className="text-[10px] text-gray-500 truncate mt-0.5">{editProdImage}</p>
                         <button
                           type="button"
                           onClick={() => {
@@ -1558,7 +1558,7 @@ export default function SellerPortalPage() {
                       {editProdImageUploadMode === 'upload' ? (
                         <div
                           onClick={() => editImageFileInputRef.current?.click()}
-                          className={`border-2 border-dashed border-white/15 hover:border-primary/50 hover:bg-white/5 rounded-xl p-3 text-center cursor-pointer transition-all ${
+                          className={`border-2 border-dashed border-gray-200/80 hover:border-primary/50 hover:glass-secondary rounded-xl p-3 text-center cursor-pointer transition-all ${
                             isUploadingEditImage ? 'opacity-50 pointer-events-none' : ''
                           }`}
                         >
@@ -1570,14 +1570,14 @@ export default function SellerPortalPage() {
                             className="hidden"
                           />
                           {isUploadingEditImage ? (
-                            <div className="flex flex-col items-center gap-1.5 text-slate-400 py-1">
+                            <div className="flex flex-col items-center gap-1.5 text-gray-500 py-1">
                               <Loader2 className="w-5 h-5 animate-spin text-primary" />
                               <span className="text-[10px] font-bold">Uploading new image...</span>
                             </div>
                           ) : (
-                            <div className="flex flex-col items-center gap-1 text-slate-400 py-1">
+                            <div className="flex flex-col items-center gap-1 text-gray-500 py-1">
                               <Upload className="w-5 h-5 text-primary mb-0.5" />
-                              <p className="text-[10px] font-bold text-white">Click or Drop New Photo</p>
+                              <p className="text-[10px] font-bold text-[#1F2937]">Click or Drop New Photo</p>
                               <span className="text-[8px] text-slate-500">Supports JPG, PNG, WEBP</span>
                             </div>
                           )}
@@ -1585,13 +1585,13 @@ export default function SellerPortalPage() {
                       ) : (
                         <div className="space-y-1">
                           <div className="relative">
-                            <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+                            <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-500" />
                             <input
                               type="url"
                               placeholder="https://example.com/product-image.jpg"
                               value={editProdImage}
                               onChange={e => setEditProdImage(e.target.value)}
-                              className="w-full bg-white/5 border border-white/10 rounded-xl py-1.5 pl-9 pr-3 text-white text-xs outline-none focus:border-primary"
+                              className="w-full glass-secondary border border-gray-200/80 rounded-xl py-1.5 pl-9 pr-3 text-[#1F2937] text-xs outline-none focus:border-primary"
                             />
                           </div>
                           <span className="text-[8px] text-slate-500 block">Enter web image URL</span>
@@ -1602,52 +1602,52 @@ export default function SellerPortalPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase mb-1">Product Name</label>
+                  <label className="block text-[10px] text-gray-500 uppercase mb-1">Product Name</label>
                   <input
                     type="text"
                     required
                     value={editName}
                     onChange={e => setEditName(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                    className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase mb-1">Price (৳)</label>
+                    <label className="block text-[10px] text-gray-500 uppercase mb-1">Price (৳)</label>
                     <input
                       type="number"
                       required
                       step="0.01"
                       value={editPrice}
                       onChange={e => setEditPrice(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                      className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase mb-1">Stock Units</label>
+                    <label className="block text-[10px] text-gray-500 uppercase mb-1">Stock Units</label>
                     <input
                       type="number"
                       required
                       value={editStock}
                       onChange={e => setEditStock(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none focus:border-primary"
+                      className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none focus:border-primary"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase mb-1">Description</label>
+                  <label className="block text-[10px] text-gray-500 uppercase mb-1">Description</label>
                   <textarea
                     rows={3}
                     value={editDesc}
                     onChange={e => setEditDesc(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-white outline-none resize-none"
+                    className="w-full glass-secondary border border-gray-200/80 rounded-xl p-2.5 text-[#1F2937] outline-none resize-none"
                   />
                 </div>
                 <div className="flex gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={() => setEditingProduct(null)}
-                    className="flex-1 bg-white/5 text-slate-300 font-bold py-2.5 rounded-xl hover:bg-white/10 transition-colors"
+                    className="flex-1 glass-secondary text-gray-700 font-bold py-2.5 rounded-xl hover:glass-secondary transition-colors"
                   >
                     Cancel
                   </button>

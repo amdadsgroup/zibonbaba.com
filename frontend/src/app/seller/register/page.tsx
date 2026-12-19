@@ -40,7 +40,7 @@ function Field({ id, label, type = 'text', value, onChange, placeholder, icon, r
   const isPassword = type === 'password';
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-semibold text-gray-300 mb-1.5">
+      <label htmlFor={id} className="block text-xs font-semibold text-gray-700 mb-1.5">
         {label}{!required && <span className="text-gray-500 text-xs ml-1">(optional)</span>}
       </label>
       <div className="relative">
@@ -52,13 +52,13 @@ function Field({ id, label, type = 'text', value, onChange, placeholder, icon, r
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
-          className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
+          className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
         />
         {isPassword && (
           <button
             type="button"
             onClick={() => setShow(!show)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors p-1"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors p-1"
             tabIndex={-1}
             aria-label={show ? 'Hide password' : 'Show password'}
           >
@@ -178,26 +178,26 @@ export default function SellerRegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-950 text-white relative overflow-hidden px-4">
+      <div className="min-h-screen flex items-center justify-center zb-ambient-bg text-[#1F2937] relative overflow-hidden px-4">
         <Link
           href="/"
-          className="absolute top-4 left-4 z-50 p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors border border-white/10 backdrop-blur-sm"
+          className="absolute top-4 left-4 z-50 p-2.5 rounded-full glass-secondary hover:glass-secondary text-gray-500 hover:text-[#1F2937] transition-colors border border-gray-200/80 backdrop-blur-sm"
         >
           <ArrowLeft size={20} />
         </Link>
 
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
+        <div className="absolute inset-0 zb-ambient-bg" />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
 
-        <div className="relative z-10 w-full max-w-md text-center backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl">
+        <div className="relative z-10 w-full max-w-md text-center backdrop-blur-xl glass-secondary border border-gray-200/80 rounded-3xl p-8 sm:p-10 shadow-2xl">
           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/20 border border-primary/30 rounded-2xl flex items-center justify-center mx-auto mb-5 text-primary shadow-glow">
             <Store size={36} />
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white mb-2">
+          <h2 className="text-xl sm:text-2xl font-black text-[#1F2937] mb-2">
             Store Registered Successfully! 🏪
           </h2>
-          <p className="text-gray-400 text-xs sm:text-sm mb-6 leading-relaxed">
-            Your store application for <span className="text-white font-bold">&quot;{storeName}&quot;</span> has been created. You can now access your Seller Center dashboard to manage products, orders, and sales.
+          <p className="text-gray-500 text-xs sm:text-sm mb-6 leading-relaxed">
+            Your store application for <span className="text-[#1F2937] font-bold">&quot;{storeName}&quot;</span> has been created. You can now access your Seller Center dashboard to manage products, orders, and sales.
           </p>
 
           <div className="flex flex-col gap-3">
@@ -209,7 +209,7 @@ export default function SellerRegisterPage() {
             </Link>
             <Link
               href="/seller/login"
-              className="w-full inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-bold px-6 py-3 rounded-xl transition-all text-sm"
+              className="w-full inline-flex items-center justify-center gap-2 glass-secondary hover:glass-secondary border border-gray-200/80 text-gray-700 font-bold px-6 py-3 rounded-xl transition-all text-sm"
             >
               Sign In to Seller Center
             </Link>
@@ -220,11 +220,11 @@ export default function SellerRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gray-950 text-white py-10 px-4 sm:px-6">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden zb-ambient-bg text-[#1F2937] py-10 px-4 sm:px-6">
       {/* Back Button */}
       <Link
         href="/"
-        className="absolute top-4 left-4 z-50 p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors border border-white/10 backdrop-blur-sm"
+        className="absolute top-4 left-4 z-50 p-2.5 rounded-full glass-secondary hover:glass-secondary text-gray-500 hover:text-[#1F2937] transition-colors border border-gray-200/80 backdrop-blur-sm"
         aria-label="Back to Home"
       >
         <ArrowLeft size={20} />
@@ -232,7 +232,7 @@ export default function SellerRegisterPage() {
 
       {/* Background Gradients */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
+        <div className="absolute inset-0 zb-ambient-bg" />
         <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
         <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
       </div>
@@ -246,14 +246,14 @@ export default function SellerRegisterPage() {
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-xs font-bold text-primary mb-2">
             <TrendingUp size={14} /> Merchant Partner Program
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">Create Seller Store</h1>
-          <p className="text-gray-400 text-xs sm:text-sm mt-1">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#1F2937] tracking-tight">Create Seller Store</h1>
+          <p className="text-gray-500 text-xs sm:text-sm mt-1">
             Start selling on Zibonbaba and reach millions of active customers
           </p>
         </div>
 
         {/* Card Container */}
-        <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
+        <div className="backdrop-blur-xl glass-secondary border border-gray-200/80 rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
           {/* Error Message */}
           {error && (
             <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-3 text-xs sm:text-sm">
@@ -284,7 +284,7 @@ export default function SellerRegisterPage() {
             />
 
             <div>
-              <label htmlFor="seller-category" className="block text-xs font-semibold text-gray-300 mb-1.5">
+              <label htmlFor="seller-category" className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Business Category
               </label>
               <div className="relative">
@@ -295,7 +295,7 @@ export default function SellerRegisterPage() {
                   id="seller-category"
                   value={businessCategory}
                   onChange={(e) => setBusinessCategory(e.target.value)}
-                  className="w-full bg-gray-900 border border-white/10 text-white rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all appearance-none cursor-pointer"
+                  className="w-full glass-primary border border-gray-200/80 text-[#1F2937] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all appearance-none cursor-pointer"
                 >
                   {BUSINESS_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -356,11 +356,11 @@ export default function SellerRegisterPage() {
                     onChange={(e) => setTermsAccepted(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-4 h-4 border border-white/20 rounded bg-white/5 peer-checked:bg-primary peer-checked:border-primary transition-all flex items-center justify-center">
+                  <div className="w-4 h-4 border border-gray-200/80 rounded glass-secondary peer-checked:bg-primary peer-checked:border-primary transition-all flex items-center justify-center">
                     {termsAccepted && <CheckCircle2 size={11} className="text-gray-950" />}
                   </div>
                 </div>
-                <span className="text-xs text-gray-400 leading-relaxed select-none">
+                <span className="text-xs text-gray-500 leading-relaxed select-none">
                   I agree to the{' '}
                   <span className="text-primary font-bold hover:underline cursor-pointer">Seller Terms of Service</span>
                   {' '}and{' '}
@@ -391,7 +391,7 @@ export default function SellerRegisterPage() {
           </form>
 
           {/* Login Link */}
-          <p className="text-center text-xs sm:text-sm text-gray-400 pt-2 border-t border-white/10">
+          <p className="text-center text-xs sm:text-sm text-gray-500 pt-2 border-t border-gray-200/80">
             Already have a seller account?{' '}
             <Link
               href="/seller/login"

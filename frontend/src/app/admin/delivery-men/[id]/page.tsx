@@ -94,9 +94,9 @@ export default function AdminDeliveryManDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6">
+      <div className="min-h-screen zb-dashboard-bg text-[#1F2937] flex flex-col items-center justify-center p-6">
         <div className="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="text-sm text-slate-400">Loading Delivery Partner Fleet Record...</p>
+        <p className="text-sm text-gray-500">Loading Delivery Partner Fleet Record...</p>
       </div>
     );
   }
@@ -108,36 +108,36 @@ export default function AdminDeliveryManDetailPage() {
   const isApproved = d.accountStatus === 'ACTIVE' || dp.status === 'APPROVED';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white pb-24 selection:bg-amber-500 selection:text-black">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] pb-24 selection:bg-amber-500 selection:text-black">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-white/10 px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-40 zb-dashboard-bg backdrop-blur-xl border-b border-gray-200/80 px-4 py-3 sm:px-6">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-xl glass-secondary hover:glass-secondary text-gray-700 hover:text-[#1F2937] transition-all cursor-pointer"
             >
               <ArrowLeft size={18} />
             </Link>
             <div>
-              <h1 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-black text-[#1F2937] flex items-center gap-2">
                 Rider Fleet Profile <span className="font-mono text-amber-400 text-xs">{d.deliveryManId}</span>
               </h1>
-              <p className="text-[11px] text-slate-400">Administrative Logistics Management Portal</p>
+              <p className="text-[11px] text-gray-500">Administrative Logistics Management Portal</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={fetchRider}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-xl glass-secondary hover:glass-secondary text-gray-700 hover:text-[#1F2937] transition-all cursor-pointer"
               title="Refresh"
             >
               <RefreshCw size={16} />
             </button>
             <Link
               href="/admin"
-              className="px-3 py-1.5 rounded-xl bg-white/5 hover:glass-secondary/10 border border-white/10 text-xs font-bold"
+              className="px-3 py-1.5 rounded-xl glass-secondary hover:glass-secondary/10 border border-gray-200/80 text-xs font-bold"
             >
               All Couriers
             </Link>
@@ -161,7 +161,7 @@ export default function AdminDeliveryManDetailPage() {
         )}
 
         {/* Master Action Banner */}
-        <div className="bg-slate-900 border border-white/10 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center overflow-hidden font-black text-2xl text-amber-400 font-mono">
               {d.avatar ? (
@@ -173,7 +173,7 @@ export default function AdminDeliveryManDetailPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-black text-white">{d.fullName}</h2>
+                <h2 className="text-xl font-black text-[#1F2937]">{d.fullName}</h2>
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                   isSuspended
                     ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
@@ -184,7 +184,7 @@ export default function AdminDeliveryManDetailPage() {
                   {d.accountStatus}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono">{d.email} • {d.phone}</p>
+              <p className="text-xs text-gray-500 font-mono">{d.email} • {d.phone}</p>
             </div>
           </div>
 
@@ -234,34 +234,34 @@ export default function AdminDeliveryManDetailPage() {
 
         {/* Operational Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-slate-900 border border-white/10 space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase block">Total Deliveries</span>
-            <span className="text-2xl font-black font-mono text-white">{stats.totalDeliveries || 0}</span>
+          <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
+            <span className="text-[10px] text-gray-500 font-bold uppercase block">Total Deliveries</span>
+            <span className="text-2xl font-black font-mono text-[#1F2937]">{stats.totalDeliveries || 0}</span>
             <span className="text-[10px] text-emerald-400 block">{stats.completionRate || 100}% Completion</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900 border border-white/10 space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase block">Live Availability</span>
+          <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
+            <span className="text-[10px] text-gray-500 font-bold uppercase block">Live Availability</span>
             <span className="text-sm font-black text-amber-400 block">{dp.availabilityStatus || 'OFFLINE'}</span>
-            <span className="text-[10px] text-slate-400 font-mono">Status: {dp.isOnline ? 'Online' : 'Offline'}</span>
+            <span className="text-[10px] text-gray-500 font-mono">Status: {dp.isOnline ? 'Online' : 'Offline'}</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900 border border-white/10 space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase block">Wallet Balance</span>
+          <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
+            <span className="text-[10px] text-gray-500 font-bold uppercase block">Wallet Balance</span>
             <span className="text-2xl font-black font-mono text-amber-400">৳{(d.walletBalance || 0).toLocaleString()}</span>
-            <span className="text-[10px] text-slate-400 block">Earnings: ৳{stats.totalEarnings || 0}</span>
+            <span className="text-[10px] text-gray-500 block">Earnings: ৳{stats.totalEarnings || 0}</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900 border border-white/10 space-y-1">
-            <span className="text-[10px] text-slate-400 font-bold uppercase block">Cash in Hand (COD)</span>
-            <span className="text-2xl font-black font-mono text-white">৳{(stats.cashInHand || 0).toLocaleString()}</span>
-            <span className="text-[10px] text-slate-400 block">Customer holdings</span>
+          <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
+            <span className="text-[10px] text-gray-500 font-bold uppercase block">Cash in Hand (COD)</span>
+            <span className="text-2xl font-black font-mono text-[#1F2937]">৳{(stats.cashInHand || 0).toLocaleString()}</span>
+            <span className="text-[10px] text-gray-500 block">Customer holdings</span>
           </div>
         </div>
 
         {/* Hub & Territory Dispatch Configuration */}
-        <section className="bg-slate-900 border border-white/10 rounded-3xl p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <section className="glass-primary border border-gray-200/80 rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
             <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
               <Building size={16} /> Hub & Territory Dispatch Configuration
             </h3>
@@ -282,11 +282,11 @@ export default function AdminDeliveryManDetailPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Stationed Dispatch Hub</label>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">Stationed Dispatch Hub</label>
               <select
                 value={selectedHubId}
                 onChange={(e) => setSelectedHubId(e.target.value)}
-                className="w-full bg-slate-800 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
               >
                 <option value="">No Hub Assigned (Independent)</option>
                 {d.availableHubs?.map((h: any) => (
@@ -298,31 +298,31 @@ export default function AdminDeliveryManDetailPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Assigned Zone</label>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">Assigned Zone</label>
               <input
                 type="text"
                 value={selectedZone}
                 onChange={(e) => setSelectedZone(e.target.value)}
-                className="w-full bg-slate-800 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Service Area</label>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">Service Area</label>
               <input
                 type="text"
                 value={selectedServiceArea}
                 onChange={(e) => setSelectedServiceArea(e.target.value)}
-                className="w-full bg-slate-800 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Delivery Speed Tier</label>
+              <label className="block text-[11px] font-bold text-gray-700 mb-1">Delivery Speed Tier</label>
               <select
                 value={selectedDeliveryType}
                 onChange={(e) => setSelectedDeliveryType(e.target.value)}
-                className="w-full bg-slate-800 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
               >
                 <option value="EXPRESS">Express Priority</option>
                 <option value="STANDARD">Standard Logistics</option>
@@ -333,47 +333,47 @@ export default function AdminDeliveryManDetailPage() {
         </section>
 
         {/* Vehicle & Equipment Details */}
-        <section className="bg-slate-900 border border-white/10 rounded-3xl p-6 space-y-4">
-          <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2 pb-3 border-b border-white/10">
+        <section className="glass-primary border border-gray-200/80 rounded-3xl p-6 space-y-4">
+          <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2 pb-3 border-b border-gray-200/80">
             <Bike size={16} /> Vehicle & Documentation Specifications
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Vehicle Type & Model</span>
-              <span className="font-bold text-white mt-1 block">
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-gray-200/80">
+              <span className="text-[10px] text-gray-500 font-bold uppercase block">Vehicle Type & Model</span>
+              <span className="font-bold text-[#1F2937] mt-1 block">
                 {dp.vehicleType || 'MOTORCYCLE'} {dp.vehicleModel ? `• ${dp.vehicleModel}` : ''}
               </span>
               <span className="text-[10px] text-slate-500 font-mono mt-0.5 block">Ownership: {dp.vehicleOwnership || 'OWNED'}</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Registration Plate</span>
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-gray-200/80">
+              <span className="text-[10px] text-gray-500 font-bold uppercase block">Registration Plate</span>
               <span className="font-mono font-bold text-amber-400 mt-1 block">
                 {dp.vehicleNumber || 'DHAKA METRO-HA-12-3456'}
               </span>
               <span className="text-[10px] text-slate-500 mt-0.5 block">Color: {dp.vehicleColor || 'Black'}</span>
             </div>
 
-            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-white/5">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Driving License & NID</span>
-              <span className="font-mono text-slate-200 mt-1 block">DL: {dp.drivingLicense || 'DL-8802938192'}</span>
-              <span className="font-mono text-slate-400 mt-0.5 block">NID: {dp.nidNumber || '19942691234567890'}</span>
+            <div className="p-3.5 rounded-2xl glass-primary/[0.02] border border-gray-200/80">
+              <span className="text-[10px] text-gray-500 font-bold uppercase block">Driving License & NID</span>
+              <span className="font-mono text-[#1F2937] mt-1 block">DL: {dp.drivingLicense || 'DL-8802938192'}</span>
+              <span className="font-mono text-gray-500 mt-0.5 block">NID: {dp.nidNumber || '19942691234567890'}</span>
             </div>
           </div>
         </section>
 
         {/* Audit Logs Timeline */}
-        <section className="bg-slate-900 border border-white/10 rounded-3xl p-6 space-y-4">
-          <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2 pb-3 border-b border-white/10">
+        <section className="glass-primary border border-gray-200/80 rounded-3xl p-6 space-y-4">
+          <h3 className="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2 pb-3 border-b border-gray-200/80">
             <History size={16} /> Audit & Activity Trail
           </h3>
 
           <div className="space-y-2 text-xs">
             {d.auditLogs && d.auditLogs.length > 0 ? (
               d.auditLogs.map((log: any) => (
-                <div key={log.id} className="p-3 rounded-xl glass-secondary/[0.02] border border-white/5 flex items-center justify-between">
-                  <span className="font-mono text-slate-300">{log.action}</span>
+                <div key={log.id} className="p-3 rounded-xl glass-secondary/[0.02] border border-gray-200/80 flex items-center justify-between">
+                  <span className="font-mono text-gray-700">{log.action}</span>
                   <span className="text-[10px] text-slate-500 font-mono">{new Date(log.createdAt).toLocaleString()}</span>
                 </div>
               ))
@@ -387,11 +387,11 @@ export default function AdminDeliveryManDetailPage() {
       {/* Suspend Modal */}
       {isSuspendModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 className="text-base font-black text-rose-400 flex items-center gap-2">
               <ShieldAlert size={18} /> Suspend Delivery Partner
             </h3>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-gray-700">
               The rider will be blocked from receiving or accepting deliveries. Please provide an administrative reason.
             </p>
             <textarea
@@ -400,7 +400,7 @@ export default function AdminDeliveryManDetailPage() {
               placeholder="e.g. Compliance review, traffic safety violation, or pending documentation update."
               value={suspendNotes}
               onChange={(e) => setSuspendNotes(e.target.value)}
-              className="w-full bg-slate-800 border border-white/10 text-white rounded-xl p-3 text-xs focus:outline-none"
+              className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl p-3 text-xs focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -417,7 +417,7 @@ export default function AdminDeliveryManDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsSuspendModalOpen(false)}
-                className="px-4 py-3 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer"
+                className="px-4 py-3 rounded-xl glass-secondary text-gray-700 text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -429,11 +429,11 @@ export default function AdminDeliveryManDetailPage() {
       {/* Reject Modal */}
       {isRejectModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 className="text-base font-black text-rose-400 flex items-center gap-2">
               <XCircle size={18} /> Reject Partner Application
             </h3>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-gray-700">
               Please enter the reason for rejection (e.g. invalid driving license, illegible NID).
             </p>
             <textarea
@@ -442,7 +442,7 @@ export default function AdminDeliveryManDetailPage() {
               placeholder="e.g. Driving license expired. Please re-apply with valid document."
               value={rejectNotes}
               onChange={(e) => setRejectNotes(e.target.value)}
-              className="w-full bg-slate-800 border border-white/10 text-white rounded-xl p-3 text-xs focus:outline-none"
+              className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl p-3 text-xs focus:outline-none"
             />
             <div className="flex gap-2">
               <button
@@ -459,7 +459,7 @@ export default function AdminDeliveryManDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsRejectModalOpen(false)}
-                className="px-4 py-3 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer"
+                className="px-4 py-3 rounded-xl glass-secondary text-gray-700 text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>

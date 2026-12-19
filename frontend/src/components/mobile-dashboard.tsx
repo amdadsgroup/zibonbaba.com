@@ -248,7 +248,7 @@ export default function MobileDashboard() {
 
   if (!isLoggedIn) {
     return (
-      <div className="flex-1 bg-neutral-dark text-white pb-24 overflow-y-auto px-6 py-12 flex flex-col items-center justify-center min-h-[70vh] text-center md:hidden">
+      <div className="flex-1 zb-dashboard-bg text-[#1F2937] pb-24 overflow-y-auto px-6 py-12 flex flex-col items-center justify-center min-h-[70vh] text-center md:hidden">
         <div className="p-5 rounded-full bg-primary/10 border border-primary/20 mb-6">
           <User className="w-14 h-14 text-primary" />
         </div>
@@ -265,7 +265,7 @@ export default function MobileDashboard() {
           </Link>
           <Link
             href="/customer/auth?mode=register"
-            className="w-full border border-neutral-light/30 hover:bg-white/10 text-white font-bold text-xs py-3 rounded-lg text-center transition-colors"
+            className="w-full border border-neutral-light/30 hover:glass-secondary text-[#1F2937] font-bold text-xs py-3 rounded-lg text-center transition-colors"
           >
             Register
           </Link>
@@ -316,7 +316,7 @@ export default function MobileDashboard() {
             onClick={() => setActiveTab(id)}
             className={`flex items-center gap-1 text-[10px] font-black py-2 px-3.5 rounded-full border whitespace-nowrap active:scale-95 transition-all ${
               activeTab === id
-                ? 'bg-neutral-dark border-neutral-dark text-white'
+                ? 'zb-dashboard-bg border-neutral-dark text-[#1F2937]'
                 : 'bg-white border-neutral-light text-neutral-body'
             }`}
           >
@@ -382,7 +382,7 @@ export default function MobileDashboard() {
 
           {/* PWA Install Promo */}
           {pwaInstallable && (
-            <div className="bg-gradient-to-r from-neutral-dark to-neutral-dark/90 text-white p-4 rounded-lg border border-primary/20 shadow-sm flex items-center justify-between">
+            <div className="bg-gradient-to-r from-neutral-dark to-neutral-dark/90 text-[#1F2937] p-4 rounded-lg border border-primary/20 shadow-sm flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-black">Get Zibonbaba App</h4>
                 <p className="text-[9px] text-neutral-muted mt-0.5 leading-snug">Install now for the best native mobile experience & offline speed.</p>
@@ -515,7 +515,7 @@ export default function MobileDashboard() {
                 <input type="tel" value={profilePhone} onChange={e => setProfilePhone(e.target.value)}
                   className="w-full bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-bold" />
               </div>
-              <button type="submit" className="w-full bg-neutral-dark hover:bg-neutral-dark/95 text-white text-[10px] font-black py-2 rounded-md active:scale-95 transition-transform">
+              <button type="submit" className="w-full zb-dashboard-bg hover:zb-dashboard-bg text-[#1F2937] text-[10px] font-black py-2 rounded-md active:scale-95 transition-transform">
                 Save Changes
               </button>
             </form>
@@ -579,7 +579,7 @@ export default function MobileDashboard() {
             <CreditCard className="w-8 h-8 mx-auto mb-2 text-neutral-dark" />
             <span className="text-[9px] font-black uppercase text-neutral-dark/80">Available Wallet Funds</span>
             <h2 className="text-3xl font-black mt-1">৳{walletBalance.toFixed(2)}</h2>
-            <span className="text-[8px] bg-neutral-dark text-white rounded-full px-2 py-0.5 inline-block mt-3.5 font-bold">
+            <span className="text-[8px] zb-dashboard-bg text-[#1F2937] rounded-full px-2 py-0.5 inline-block mt-3.5 font-bold">
               ✓ Protected by Zibonbaba Secure Gateway
             </span>
           </div>
@@ -607,7 +607,7 @@ export default function MobileDashboard() {
                   className="w-full bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-black"
                 />
               </div>
-              <button type="submit" className="w-full bg-neutral-dark hover:bg-neutral-dark/95 text-white text-[10px] font-black py-2 rounded-md active:scale-95 transition-transform">
+              <button type="submit" className="w-full zb-dashboard-bg hover:zb-dashboard-bg text-[#1F2937] text-[10px] font-black py-2 rounded-md active:scale-95 transition-transform">
                 Simulate Gateway Recharge
               </button>
             </form>

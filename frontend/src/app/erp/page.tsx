@@ -480,7 +480,7 @@ export default function ErpDashboardPage() {
                     <div
                       className={`max-w-xs p-3 rounded-lg text-xs leading-relaxed ${
                         chat.sender === 'user'
-                          ? 'bg-neutral-dark text-white rounded-br-none'
+                          ? 'zb-dashboard-bg text-[#1F2937] rounded-br-none'
                           : 'bg-neutral-light border border-neutral-light text-neutral-dark rounded-bl-none'
                       }`}
                     >

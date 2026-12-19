@@ -324,15 +324,15 @@ export default function AccountsManagementPage() {
             <CheckCircle size={16} />
             <span>{toastMessage}</span>
           </div>
-          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-white">✕</button>
+          <button onClick={() => setToastMessage(null)} className="text-emerald-500 hover:text-[#1F2937]">✕</button>
         </div>
       )}
 
       {/* ── Top Action & Filter Controls Bar ── */}
-      <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl mb-8">
+      <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Search Bar */}
-          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs text-white focus-within:border-amber-500/50 w-full md:w-80">
+          <div className="flex items-center glass-primary border border-gray-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-[#1F2937] focus-within:border-amber-500/50 w-full md:w-80">
             <Search size={16} className="text-slate-500 mr-2" />
             <input
               type="text"
@@ -349,7 +349,7 @@ export default function AccountsManagementPage() {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold rounded-2xl px-3.5 py-2.5 outline-none"
+              className="glass-primary border border-gray-200/80 text-gray-700 text-xs font-bold rounded-2xl px-3.5 py-2.5 outline-none"
             >
               {ALL_ROLES.map((r) => (
                 <option key={r} value={r}>Role: {r}</option>
@@ -360,7 +360,7 @@ export default function AccountsManagementPage() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold rounded-2xl px-3.5 py-2.5 outline-none"
+              className="glass-primary border border-gray-200/80 text-gray-700 text-xs font-bold rounded-2xl px-3.5 py-2.5 outline-none"
             >
               <option value="ALL">Status: All</option>
               <option value="ACTIVE">Active</option>
@@ -380,7 +380,7 @@ export default function AccountsManagementPage() {
 
         {/* Bulk Action Bar (when rows are checked) */}
         {selectedAccountIds.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between bg-slate-900/60 p-3 rounded-2xl">
+          <div className="mt-4 pt-4 border-t border-gray-200/80 flex items-center justify-between glass-primary p-3 rounded-2xl">
             <span className="text-xs font-bold text-amber-400">
               {selectedAccountIds.length} account(s) selected
             </span>
@@ -409,10 +409,10 @@ export default function AccountsManagementPage() {
       </div>
 
       {/* ── Main Accounts Table ── */}
-      <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 shadow-xl mb-8">
+      <div className="zb-dashboard-bg border border-gray-200/80 rounded-3xl p-6 shadow-xl mb-8">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-slate-400 font-extrabold uppercase text-[9px] tracking-wider border-b border-slate-800">
+            <thead className="glass-primary text-gray-500 font-extrabold uppercase text-[9px] tracking-wider border-b border-gray-200/80">
               <tr>
                 <th className="py-3.5 px-4">
                   <input
@@ -433,11 +433,11 @@ export default function AccountsManagementPage() {
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-medium">
+            <tbody className="divide-y divide-gray-200/70 font-medium">
               {filteredAccounts.map((acc) => {
                 const isSelected = selectedAccountIds.includes(acc.id);
                 return (
-                  <tr key={acc.id} className={`hover:bg-slate-900/60 transition-colors ${isSelected ? 'bg-amber-500/5' : ''}`}>
+                  <tr key={acc.id} className={`hover:glass-primary transition-colors ${isSelected ? 'bg-amber-500/5' : ''}`}>
                     <td className="py-3.5 px-4">
                       <input
                         type="checkbox"
@@ -446,21 +446,21 @@ export default function AccountsManagementPage() {
                         className="w-4 h-4 accent-amber-500"
                       />
                     </td>
-                    <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2.5">
+                    <td className="py-3.5 px-4 font-bold text-[#1F2937] flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 font-black flex items-center justify-center text-xs shrink-0">
                         {acc.name.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-extrabold text-white text-xs">{acc.name}</p>
+                        <p className="font-extrabold text-[#1F2937] text-xs">{acc.name}</p>
                         <span className="text-[10px] text-slate-500 block font-mono">ID: {acc.id}</span>
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-mono text-slate-200 block text-[11px]">{acc.email}</span>
-                      <span className="text-[10px] text-slate-400 block font-mono">{acc.phone}</span>
+                      <span className="font-mono text-[#1F2937] block text-[11px]">{acc.email}</span>
+                      <span className="text-[10px] text-gray-500 block font-mono">{acc.phone}</span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black border bg-slate-900 text-amber-400 border-slate-700">
+                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black border glass-primary text-amber-400 border-gray-200/80">
                         {acc.role}
                       </span>
                     </td>
@@ -474,12 +474,12 @@ export default function AccountsManagementPage() {
                         {acc.status}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">{acc.joined}</td>
+                    <td className="py-3.5 px-4 font-mono text-gray-500 text-[11px]">{acc.joined}</td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => setEditAccount(acc)}
-                          className="p-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors"
+                          className="p-1.5 rounded-xl glass-primary hover:glass-secondary text-gray-700 hover:text-[#1F2937] border border-gray-200/80 transition-colors"
                           title="Edit account details"
                         >
                           <Edit size={14} />
@@ -503,54 +503,54 @@ export default function AccountsManagementPage() {
 
       {/* ── Add User Modal ── */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-white">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
-              <h3 className="font-black text-sm uppercase tracking-wider text-white">Create New System Account</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-500 hover:text-white">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-[#1F2937]">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-200/80 mb-5">
+              <h3 className="font-black text-sm uppercase tracking-wider text-[#1F2937]">Create New System Account</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-slate-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleCreateAccount} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Full Name</label>
+                <label className="block font-bold text-gray-700 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Abdullah Al Mamun"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Email Address</label>
+                <label className="block font-bold text-gray-700 mb-1">Email Address</label>
                 <input
                   type="email"
                   required
                   placeholder="user@zibonbaba.com"
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Phone Number</label>
+                <label className="block font-bold text-gray-700 mb-1">Phone Number</label>
                 <input
                   type="text"
                   placeholder="01711-000000"
                   value={formPhone}
                   onChange={(e) => setFormPhone(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Role Designation</label>
+                  <label className="block font-bold text-gray-700 mb-1">Role Designation</label>
                   <select
                     value={formRole}
                     onChange={(e) => setFormRole(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2.5 outline-none font-bold"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 outline-none font-bold"
                   >
                     {ALL_ROLES.filter((r) => r !== 'ALL').map((r) => (
                       <option key={r} value={r}>{r}</option>
@@ -558,11 +558,11 @@ export default function AccountsManagementPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Initial Status</label>
+                  <label className="block font-bold text-gray-700 mb-1">Initial Status</label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as any)}
-                    className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2.5 outline-none font-bold"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 outline-none font-bold"
                   >
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="PENDING">PENDING</option>
@@ -574,7 +574,7 @@ export default function AccountsManagementPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-400 font-bold hover:bg-slate-800"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200/80 text-gray-500 font-bold hover:glass-secondary"
                 >
                   Cancel
                 </button>
@@ -592,40 +592,40 @@ export default function AccountsManagementPage() {
 
       {/* ── Edit User Modal ── */}
       {editAccount && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-white">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
-              <h3 className="font-black text-sm uppercase tracking-wider text-white">Edit User Account</h3>
-              <button onClick={() => setEditAccount(null)} className="text-slate-500 hover:text-white">
+        <div className="fixed inset-0 z-50 zb-dashboard-bg backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-in text-[#1F2937]">
+            <div className="flex items-center justify-between pb-4 border-b border-gray-200/80 mb-5">
+              <h3 className="font-black text-sm uppercase tracking-wider text-[#1F2937]">Edit User Account</h3>
+              <button onClick={() => setEditAccount(null)} className="text-slate-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleUpdateAccount} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Full Name</label>
+                <label className="block font-bold text-gray-700 mb-1">Full Name</label>
                 <input
                   type="text"
                   value={editAccount.name}
                   onChange={(e) => setEditAccount({ ...editAccount, name: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Email Address</label>
+                <label className="block font-bold text-gray-700 mb-1">Email Address</label>
                 <input
                   type="email"
                   value={editAccount.email}
                   onChange={(e) => setEditAccount({ ...editAccount, email: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3.5 py-2.5 outline-none focus:border-amber-500"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Role Designation</label>
+                  <label className="block font-bold text-gray-700 mb-1">Role Designation</label>
                   <select
                     value={editAccount.role}
                     onChange={(e) => setEditAccount({ ...editAccount, role: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2.5 outline-none font-bold"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 outline-none font-bold"
                   >
                     {ALL_ROLES.filter((r) => r !== 'ALL').map((r) => (
                       <option key={r} value={r}>{r}</option>
@@ -633,11 +633,11 @@ export default function AccountsManagementPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Account Status</label>
+                  <label className="block font-bold text-gray-700 mb-1">Account Status</label>
                   <select
                     value={editAccount.status}
                     onChange={(e) => setEditAccount({ ...editAccount, status: e.target.value as any })}
-                    className="w-full bg-slate-950 border border-slate-800 text-white rounded-xl px-3 py-2.5 outline-none font-bold"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 outline-none font-bold"
                   >
                     <option value="ACTIVE">ACTIVE</option>
                     <option value="PENDING">PENDING</option>
@@ -650,7 +650,7 @@ export default function AccountsManagementPage() {
                 <button
                   type="button"
                   onClick={() => setEditAccount(null)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-400 font-bold hover:bg-slate-800"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200/80 text-gray-500 font-bold hover:glass-secondary"
                 >
                   Cancel
                 </button>

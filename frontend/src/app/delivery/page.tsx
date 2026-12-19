@@ -391,15 +391,15 @@ export default function DeliveryPortalPage() {
   // If user is not logged in OR is logged in as a non-delivery role (e.g. Customer)
   if (!isLoggedIn || !isDeliveryRole) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-        <div className="bg-gray-900 border border-white/10 rounded-3xl p-7 sm:p-9 max-w-md w-full text-center text-white shadow-2xl space-y-5">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4">
+        <div className="glass-primary border border-gray-200/80 rounded-3xl p-7 sm:p-9 max-w-md w-full text-center text-[#1F2937] shadow-2xl space-y-5">
           <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto border border-primary/20 shadow-glow">
             <Bike className="w-8 h-8" />
           </div>
 
           <div>
-            <h1 className="text-xl font-black mb-1.5 text-white">Delivery Partner Console</h1>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <h1 className="text-xl font-black mb-1.5 text-[#1F2937]">Delivery Partner Console</h1>
+            <p className="text-xs text-gray-500 leading-relaxed">
               {isLoggedIn
                 ? `You are currently signed in as ${effectiveRole || 'Customer'}. Switch to your Delivery Partner account to access the courier dispatch console.`
                 : 'Sign in to access your courier dispatch console, manage deliveries, and view earnings.'}
@@ -424,7 +424,7 @@ export default function DeliveryPortalPage() {
             {/* Join Fleet */}
             <Link
               href="/delivery/register"
-              className="bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-bold text-xs px-6 py-3 rounded-2xl block w-full text-center transition-all"
+              className="glass-secondary hover:glass-secondary border border-gray-200/80 text-gray-700 font-bold text-xs px-6 py-3 rounded-2xl block w-full text-center transition-all"
             >
               Join Delivery Fleet (Register)
             </Link>
@@ -432,7 +432,7 @@ export default function DeliveryPortalPage() {
             {/* Back to Marketplace */}
             <Link
               href="/"
-              className="text-gray-500 hover:text-gray-300 text-[11px] block text-center pt-1"
+              className="text-gray-500 hover:text-gray-700 text-[11px] block text-center pt-1"
             >
               Back to Marketplace
             </Link>
@@ -456,21 +456,21 @@ export default function DeliveryPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white flex flex-col pb-20 sm:pb-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] flex flex-col pb-20 sm:pb-6">
       {/* Top Header */}
-      <header className="border-b border-white/10 bg-gray-900/80 backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex items-center justify-between">
+      <header className="border-b border-gray-200/80 glass-primary backdrop-blur-xl sticky top-0 z-40 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center font-black text-gray-900 text-lg shadow-glow">
             <Bike size={20} />
           </div>
           <div>
-            <h1 className="font-extrabold text-sm tracking-tight text-white flex items-center gap-1.5">
+            <h1 className="font-extrabold text-sm tracking-tight text-[#1F2937] flex items-center gap-1.5">
               Zibonbaba Express
               <span className="text-[10px] px-2 py-0.2 rounded-full bg-primary/10 border border-primary/20 text-primary font-bold">
                 RIDER
               </span>
             </h1>
-            <p className="text-[10px] text-gray-400 font-medium">Zone: {dashboardData?.profile?.preferredZone || 'Dhaka Central'}</p>
+            <p className="text-[10px] text-gray-500 font-medium">Zone: {dashboardData?.profile?.preferredZone || 'Dhaka Central'}</p>
           </div>
         </div>
 
@@ -482,7 +482,7 @@ export default function DeliveryPortalPage() {
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black border transition-all cursor-pointer ${
               isOnline
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-glow'
-                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
+                : 'glass-secondary border-gray-200/80 text-gray-500 hover:glass-secondary'
             }`}
           >
             <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-gray-500'}`} />
@@ -491,7 +491,7 @@ export default function DeliveryPortalPage() {
 
           <Link
             href="/delivery/profile"
-            className="text-gray-400 hover:text-primary p-1.5 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+            className="text-gray-500 hover:text-primary p-1.5 rounded-lg hover:glass-secondary cursor-pointer transition-colors"
             title="Full Profile Center & Settings"
           >
             <User size={16} />
@@ -499,7 +499,7 @@ export default function DeliveryPortalPage() {
 
           <button
             onClick={() => { logout(); router.push('/delivery/login'); }}
-            className="text-gray-400 hover:text-red-400 p-1.5 rounded-lg hover:bg-white/5 cursor-pointer"
+            className="text-gray-500 hover:text-red-400 p-1.5 rounded-lg hover:glass-secondary cursor-pointer"
             title="Sign Out"
           >
             <LogOut size={16} />
@@ -530,17 +530,17 @@ export default function DeliveryPortalPage() {
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-gray-900/80 border border-white/10 p-3 rounded-2xl text-center">
-            <span className="text-[9px] font-bold text-gray-400 uppercase block">Today Done</span>
-            <span className="text-lg font-black text-white">{stats.todayDeliveries} Drops</span>
+          <div className="glass-primary border border-gray-200/80 p-3 rounded-2xl text-center">
+            <span className="text-[9px] font-bold text-gray-500 uppercase block">Today Done</span>
+            <span className="text-lg font-black text-[#1F2937]">{stats.todayDeliveries} Drops</span>
           </div>
 
-          <div className="bg-gray-900/80 border border-white/10 p-3 rounded-2xl text-center">
+          <div className="glass-primary border border-gray-200/80 p-3 rounded-2xl text-center">
             <span className="text-[9px] font-bold text-emerald-400 uppercase block">Today Earned</span>
             <span className="text-lg font-black text-emerald-400">৳{stats.todayEarnings}</span>
           </div>
 
-          <div className="bg-gray-900/80 border border-white/10 p-3 rounded-2xl text-center">
+          <div className="glass-primary border border-gray-200/80 p-3 rounded-2xl text-center">
             <span className="text-[9px] font-bold text-amber-400 uppercase block">Cash in Hand</span>
             <span className="text-lg font-black text-amber-400">৳{stats.cashInHand}</span>
           </div>
@@ -552,14 +552,14 @@ export default function DeliveryPortalPage() {
         {activeTab === 'active' && (
           <div className="space-y-4">
             {activeTask ? (
-              <div className="bg-gray-900 border-2 border-primary/40 rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl relative overflow-hidden">
+              <div className="glass-primary border-2 border-primary/40 rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl relative overflow-hidden">
                 {/* Header Tag */}
-                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
                   <div className="flex items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-primary text-gray-950 uppercase shadow-glow">
                       Active Assignment
                     </span>
-                    <span className="font-mono text-xs font-bold text-gray-300">
+                    <span className="font-mono text-xs font-bold text-gray-700">
                       #{activeTask.orderId.slice(0, 8).toUpperCase()}
                     </span>
                   </div>
@@ -569,7 +569,7 @@ export default function DeliveryPortalPage() {
                 </div>
 
                 {/* Progress Stepper */}
-                <div className="grid grid-cols-4 gap-1 text-center text-[9px] font-bold text-gray-400">
+                <div className="grid grid-cols-4 gap-1 text-center text-[9px] font-bold text-gray-500">
                   {[
                     { key: 'ASSIGNED', label: '1. Assigned' },
                     { key: 'ACCEPTED', label: '2. Accepted' },
@@ -587,20 +587,20 @@ export default function DeliveryPortalPage() {
                     return (
                       <div key={idx} className="space-y-1">
                         <div className={`h-1.5 rounded-full transition-all ${
-                          isCompleted ? 'bg-primary' : 'bg-white/10'
+                          isCompleted ? 'bg-primary' : 'glass-secondary'
                         } ${isCurrent ? 'ring-2 ring-primary ring-offset-2 ring-offset-gray-900' : ''}`} />
-                        <span className={isCompleted ? 'text-white' : 'text-gray-500'}>{step.label}</span>
+                        <span className={isCompleted ? 'text-[#1F2937]' : 'text-gray-500'}>{step.label}</span>
                       </div>
                     );
                   })}
                 </div>
 
                 {/* Customer & Location Details */}
-                <div className="bg-white/5 border border-white/5 rounded-2xl p-4 space-y-3">
+                <div className="glass-secondary border border-gray-200/80 rounded-2xl p-4 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-base font-black text-white">{activeTask.customerName}</h3>
-                      <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5 font-mono">
+                      <h3 className="text-base font-black text-[#1F2937]">{activeTask.customerName}</h3>
+                      <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5 font-mono">
                         <Phone size={12} className="text-primary" /> {activeTask.customerPhone}
                       </p>
                     </div>
@@ -614,11 +614,11 @@ export default function DeliveryPortalPage() {
                   </div>
 
                   {/* Delivery Address & Navigation */}
-                  <div className="pt-3 border-t border-white/5 flex items-start justify-between gap-3">
+                  <div className="pt-3 border-t border-gray-200/80 flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2">
                       <MapPin size={16} className="text-rose-400 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold text-gray-200">{activeTask.address}</p>
+                        <p className="text-xs font-bold text-[#1F2937]">{activeTask.address}</p>
                         <p className="text-[10px] text-gray-500">{activeTask.upazila ? `${activeTask.upazila}, ` : ''}{activeTask.district}</p>
                       </div>
                     </div>
@@ -634,10 +634,10 @@ export default function DeliveryPortalPage() {
                   </div>
 
                   {/* Items & COD Collection Info */}
-                  <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+                  <div className="pt-3 border-t border-gray-200/80 flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-[10px] text-gray-400 uppercase font-bold block">Package Items</span>
-                      <span className="text-gray-200 font-medium">{activeTask.itemsSummary}</span>
+                      <span className="text-[10px] text-gray-500 uppercase font-bold block">Package Items</span>
+                      <span className="text-[#1F2937] font-medium">{activeTask.itemsSummary}</span>
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] text-amber-400 uppercase font-bold block">COD Amount to Collect</span>
@@ -655,7 +655,7 @@ export default function DeliveryPortalPage() {
                       <button
                         onClick={() => handleTaskTransition(activeTask, 'REJECTED')}
                         disabled={actionLoading}
-                        className="bg-white/5 hover:bg-red-500/20 text-gray-400 hover:text-red-400 font-bold py-3.5 rounded-2xl text-xs transition-colors cursor-pointer"
+                        className="glass-secondary hover:bg-red-500/20 text-gray-400 hover:text-red-400 font-bold py-3.5 rounded-2xl text-xs transition-colors cursor-pointer"
                       >
                         Decline Task
                       </button>
@@ -706,7 +706,7 @@ export default function DeliveryPortalPage() {
                           setSelectedTaskForAction(activeTask);
                           setIsFailedModalOpen(true);
                         }}
-                        className="w-full bg-white/5 hover:bg-red-500/10 border border-white/5 text-gray-400 hover:text-red-400 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
+                        className="w-full glass-secondary hover:bg-red-500/10 border border-gray-200/80 text-gray-400 hover:text-red-400 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
                       >
                         Report Delivery Issue / Unreachable Customer
                       </button>
@@ -716,13 +716,13 @@ export default function DeliveryPortalPage() {
               </div>
             ) : (
               /* No Active Task */
-              <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-8 text-center space-y-4">
+              <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 text-center space-y-4">
                 <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
                   <Compass className="w-8 h-8 animate-spin" style={{ animationDuration: '10s' }} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-white">No Active Delivery Task</h3>
-                  <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+                  <h3 className="text-lg font-black text-[#1F2937]">No Active Delivery Task</h3>
+                  <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
                     {isOnline
                       ? 'You are online and active in the dispatch queue. You will receive an instant notification when a shipment is assigned.'
                       : 'You are currently offline. Switch your status to Online to start receiving shipment assignments.'}
@@ -764,7 +764,7 @@ export default function DeliveryPortalPage() {
                   className={`text-[11px] font-bold px-3 py-1.5 rounded-xl border whitespace-nowrap transition-all cursor-pointer ${
                     orderFilterTab === tab.key
                       ? 'bg-primary text-gray-950 border-primary font-black shadow-glow'
-                      : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'
+                      : 'glass-secondary border-gray-200/80 text-gray-500 hover:text-[#1F2937]'
                   }`}
                 >
                   {tab.label}
@@ -777,23 +777,23 @@ export default function DeliveryPortalPage() {
               {orders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="bg-gray-900/90 border border-white/10 hover:border-primary/40 rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all shadow-lg"
+                  className="glass-primary border border-gray-200/80 hover:border-primary/40 rounded-2xl p-4 sm:p-5 space-y-3.5 transition-all shadow-lg"
                 >
                   {/* Header Row */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-black text-white">
+                        <span className="font-mono text-xs font-black text-[#1F2937]">
                           #{ord.orderId.slice(0, 8).toUpperCase()}
                         </span>
                         {ord.storeName && (
-                          <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] text-gray-300 font-medium flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-md glass-secondary border border-gray-200/80 text-[10px] text-gray-700 font-medium flex items-center gap-1">
                             <Store size={10} className="text-primary" /> {ord.storeName}
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-black text-gray-100 mt-1">{ord.customerName}</h4>
-                      <div className="flex items-center gap-3 text-xs text-gray-400 mt-0.5">
+                      <h4 className="text-sm font-black text-[#1F2937] mt-1">{ord.customerName}</h4>
+                      <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
                         <a
                           href={`tel:${ord.customerPhone}`}
                           className="flex items-center gap-1 text-primary hover:underline font-mono"
@@ -803,7 +803,7 @@ export default function DeliveryPortalPage() {
                         {ord.altPhone && (
                           <a
                             href={`tel:${ord.altPhone}`}
-                            className="flex items-center gap-1 text-gray-400 hover:underline font-mono"
+                            className="flex items-center gap-1 text-gray-500 hover:underline font-mono"
                           >
                             Alt: {ord.altPhone}
                           </a>
@@ -829,11 +829,11 @@ export default function DeliveryPortalPage() {
                   </div>
 
                   {/* Delivery Location & Items Preview */}
-                  <div className="text-xs text-gray-300 space-y-1.5 pt-2.5 border-t border-white/5">
+                  <div className="text-xs text-gray-700 space-y-1.5 pt-2.5 border-t border-gray-200/80">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-1.5 flex-1 min-w-0">
                         <MapPin size={14} className="text-rose-400 shrink-0 mt-0.5" />
-                        <span className="truncate text-gray-300 text-xs">
+                        <span className="truncate text-gray-700 text-xs">
                           {ord.address}{ord.district ? `, ${ord.district}` : ''}
                         </span>
                       </div>
@@ -848,7 +848,7 @@ export default function DeliveryPortalPage() {
                     </div>
 
                     {ord.items && ord.items.length > 0 && (
-                      <div className="flex items-center gap-1 text-[11px] text-gray-400">
+                      <div className="flex items-center gap-1 text-[11px] text-gray-500">
                         <Package size={12} className="text-gray-500 shrink-0" />
                         <span className="truncate">
                           {ord.items.map((it: any) => `${it.quantity}x ${it.name}`).join(' • ')}
@@ -857,24 +857,24 @@ export default function DeliveryPortalPage() {
                     )}
 
                     <div className="flex justify-between items-center pt-2 font-mono text-xs">
-                      <span className="text-gray-400">
+                      <span className="text-gray-500">
                         COD to Collect: <b className="text-amber-400 font-bold">৳{ord.codAmount.toLocaleString()}</b>
                       </span>
-                      <span className="text-gray-400">
+                      <span className="text-gray-500">
                         Rider Fee: <b className="text-emerald-400 font-bold">+৳{ord.deliveryFee}</b>
                       </span>
                     </div>
                   </div>
 
                   {/* Direct Action Bar */}
-                  <div className="pt-2.5 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="pt-2.5 border-t border-gray-200/80 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedTaskDetail(ord);
                         setIsTaskDetailModalOpen(true);
                       }}
-                      className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-2 rounded-xl glass-secondary hover:glass-secondary text-gray-700 hover:text-[#1F2937] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <Eye size={14} /> Full Details
                     </button>
@@ -909,7 +909,7 @@ export default function DeliveryPortalPage() {
                               setCustomActiveTaskId(ord.id);
                               setActiveTab('active');
                             }}
-                            className="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-semibold"
+                            className="px-2.5 py-2 rounded-xl glass-secondary hover:glass-secondary text-gray-500 hover:text-[#1F2937] text-xs font-semibold"
                           >
                             Set Active
                           </button>
@@ -932,7 +932,7 @@ export default function DeliveryPortalPage() {
                               setCustomActiveTaskId(ord.id);
                               setActiveTab('active');
                             }}
-                            className="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs font-semibold"
+                            className="px-2.5 py-2 rounded-xl glass-secondary hover:glass-secondary text-gray-500 hover:text-[#1F2937] text-xs font-semibold"
                           >
                             Set Active
                           </button>
@@ -994,9 +994,9 @@ export default function DeliveryPortalPage() {
               ))}
 
               {orders.length === 0 && (
-                <div className="text-center py-12 bg-gray-900/40 rounded-3xl border border-white/5 space-y-2">
+                <div className="text-center py-12 glass-primary rounded-3xl border border-gray-200/80 space-y-2">
                   <Package className="w-8 h-8 text-gray-600 mx-auto" />
-                  <p className="text-xs text-gray-400 font-bold">No delivery tasks found in this filter.</p>
+                  <p className="text-xs text-gray-500 font-bold">No delivery tasks found in this filter.</p>
                 </div>
               )}
             </div>
@@ -1008,10 +1008,10 @@ export default function DeliveryPortalPage() {
         {/* ======================================================== */}
         {activeTab === 'earnings' && (
           <div className="space-y-4">
-            <div className="bg-gradient-to-br from-gray-900 to-gray-900/60 border border-white/10 rounded-3xl p-6 space-y-4">
+            <div className="zb-dashboard-bg/60 border border-gray-200/80 rounded-3xl p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Available Wallet Balance</span>
+                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Available Wallet Balance</span>
                   <p className="text-3xl font-black text-amber-400 mt-1">৳{(earningsData?.earnings?.availableBalance || 0).toLocaleString()}</p>
                 </div>
                 <button
@@ -1022,14 +1022,14 @@ export default function DeliveryPortalPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center text-xs">
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-200/80 text-center text-xs">
                 <div>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">This Week</span>
-                  <span className="font-bold text-white">৳{earningsData?.earnings?.thisWeek || 0}</span>
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">This Week</span>
+                  <span className="font-bold text-[#1F2937]">৳{earningsData?.earnings?.thisWeek || 0}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">This Month</span>
-                  <span className="font-bold text-white">৳{earningsData?.earnings?.thisMonth || 0}</span>
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">This Month</span>
+                  <span className="font-bold text-[#1F2937]">৳{earningsData?.earnings?.thisMonth || 0}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-emerald-400 font-bold uppercase block">All Time</span>
@@ -1039,14 +1039,14 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* Transactions */}
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">Earnings & Payout Ledger</h3>
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
+              <h3 className="text-xs font-black text-[#1F2937] uppercase tracking-wider">Earnings & Payout Ledger</h3>
               <div className="space-y-2">
                 {earningsData?.transactions?.map((tx: any) => (
-                  <div key={tx.id} className="p-3 bg-white/5 rounded-xl flex items-center justify-between text-xs">
+                  <div key={tx.id} className="p-3 glass-secondary rounded-xl flex items-center justify-between text-xs">
                     <div>
-                      <p className="font-bold text-white">{tx.description}</p>
-                      <p className="text-[10px] text-gray-400">{new Date(tx.date).toLocaleDateString()}</p>
+                      <p className="font-bold text-[#1F2937]">{tx.description}</p>
+                      <p className="text-[10px] text-gray-500">{new Date(tx.date).toLocaleDateString()}</p>
                     </div>
                     <span className={`font-mono font-black ${tx.type === 'CREDIT' ? 'text-emerald-400' : 'text-red-400'}`}>
                       {tx.type === 'CREDIT' ? '+' : '-'}৳{tx.amount.toLocaleString()}
@@ -1067,7 +1067,7 @@ export default function DeliveryPortalPage() {
         {activeTab === 'profile' && (
           <div className="space-y-4">
             {/* 1. Hero Identity & Status Card */}
-            <div className="bg-gradient-to-br from-gray-900 via-gray-900/90 to-gray-950 border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+            <div className="zb-dashboard-bg/90 to-gray-950 border border-gray-200/80 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {/* Rider Avatar with Tier Badge */}
@@ -1082,7 +1082,7 @@ export default function DeliveryPortalPage() {
 
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base sm:text-lg font-black text-white">
+                      <h3 className="text-base sm:text-lg font-black text-[#1F2937]">
                         {profileData?.user?.fullName || username || 'Express Fleet Rider'}
                       </h3>
                       <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-black uppercase">
@@ -1090,11 +1090,11 @@ export default function DeliveryPortalPage() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      ID: <span className="font-mono text-gray-300 font-bold">DM-{profileData?.user?.phone || '88017777777'}</span> • <span className="text-primary font-semibold">Express Fleet Courier</span>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      ID: <span className="font-mono text-gray-700 font-bold">DM-{profileData?.user?.phone || '88017777777'}</span> • <span className="text-primary font-semibold">Express Fleet Courier</span>
                     </p>
 
-                    <p className="text-[11px] text-gray-400 flex items-center gap-1 mt-1">
+                    <p className="text-[11px] text-gray-500 flex items-center gap-1 mt-1">
                       <MapPin size={12} className="text-primary" />
                       <span>{profileData?.deliveryProfile?.preferredZone || 'Dhaka Central (Gulshan - Banani)'}</span>
                     </p>
@@ -1113,7 +1113,7 @@ export default function DeliveryPortalPage() {
                   <button
                     type="button"
                     onClick={openEditProfileModal}
-                    className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-white/5 hover:glass-secondary/10 border border-white/10 text-gray-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl glass-secondary hover:glass-secondary/10 border border-gray-200/80 text-[#1F2937] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 size={13} className="text-primary" /> Edit
                   </button>
@@ -1125,42 +1125,42 @@ export default function DeliveryPortalPage() {
                     className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-glow cursor-pointer disabled:opacity-50 ${
                       isOnline
                         ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300'
-                        : 'bg-white/5 hover:bg-white/10 border border-white/10 text-gray-400'
+                        : 'glass-secondary hover:glass-secondary border border-gray-200/80 text-gray-500'
                     }`}
                   >
-                    <Power size={13} className={isOnline ? 'text-emerald-400' : 'text-gray-400'} />
+                    <Power size={13} className={isOnline ? 'text-emerald-400' : 'text-gray-500'} />
                     {isOnline ? 'Online (Duty)' : 'Go Online'}
                   </button>
                 </div>
               </div>
 
               {/* 2. Key Performance Metrics Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-white/10 font-mono text-xs">
-                <div className="p-3 bg-white/5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 font-sans uppercase font-bold block">Total Deliveries</span>
-                  <span className="text-base font-black text-white mt-0.5 block">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-gray-200/80 font-mono text-xs">
+                <div className="p-3 glass-secondary rounded-2xl">
+                  <span className="text-[10px] text-gray-500 font-sans uppercase font-bold block">Total Deliveries</span>
+                  <span className="text-base font-black text-[#1F2937] mt-0.5 block">
                     {profileData?.deliveryProfile?.completedDeliveries ?? stats.completedDeliveries ?? 0}
                   </span>
                   <span className="text-[10px] text-emerald-400 font-sans">98.5% Success</span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-2xl">
-                  <span className="text-[10px] text-gray-400 font-sans uppercase font-bold block">Rider Rating</span>
+                <div className="p-3 glass-secondary rounded-2xl">
+                  <span className="text-[10px] text-gray-500 font-sans uppercase font-bold block">Rider Rating</span>
                   <div className="flex items-center gap-1 text-base font-black text-amber-400 mt-0.5">
                     <Star size={14} className="fill-amber-400" /> 4.9 <span className="text-[10px] text-gray-500 font-sans font-normal">/ 5.0</span>
                   </div>
-                  <span className="text-[10px] text-gray-400 font-sans">Top Tier Rider</span>
+                  <span className="text-[10px] text-gray-500 font-sans">Top Tier Rider</span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-2xl">
+                <div className="p-3 glass-secondary rounded-2xl">
                   <span className="text-[10px] text-amber-400 font-sans uppercase font-bold block">Cash in Hand (COD)</span>
                   <span className="text-base font-black text-amber-400 mt-0.5 block">
                     ৳{(profileData?.deliveryProfile?.cashInHand ?? stats.cashInHand ?? 0).toLocaleString()}
                   </span>
-                  <span className="text-[10px] text-gray-400 font-sans">To Deposit</span>
+                  <span className="text-[10px] text-gray-500 font-sans">To Deposit</span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-2xl">
+                <div className="p-3 glass-secondary rounded-2xl">
                   <span className="text-[10px] text-emerald-400 font-sans uppercase font-bold block">Wallet Balance</span>
                   <span className="text-base font-black text-emerald-400 mt-0.5 block">
                     ৳{(profileData?.user?.walletBalance ?? earningsData?.earnings?.availableBalance ?? stats.availableBalance ?? 0).toLocaleString()}
@@ -1177,9 +1177,9 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* 3. Personal & Contact Information */}
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/80">
+                <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                   <User size={14} className="text-primary" /> Personal & Contact Details
                 </h4>
                 <button
@@ -1192,31 +1192,31 @@ export default function DeliveryPortalPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Full Name</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Full Name</span>
+                  <span className="font-bold text-[#1F2937] mt-0.5 block">
                     {profileData?.user?.fullName || username || 'Not Specified'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Primary Mobile Phone</span>
-                  <span className="font-mono font-bold text-white mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Primary Mobile Phone</span>
+                  <span className="font-mono font-bold text-[#1F2937] mt-0.5 block">
                     {profileData?.user?.phone || 'Not Specified'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Registered Email</span>
-                  <span className="font-mono text-gray-300 mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Registered Email</span>
+                  <span className="font-mono text-gray-700 mt-0.5 block">
                     {profileData?.user?.email || 'courier@zibonbaba.com'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl flex items-center justify-between">
+                <div className="p-3 glass-secondary rounded-xl flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-gray-400 font-bold uppercase block">Emergency Contact</span>
-                    <span className="font-mono font-bold text-gray-200 mt-0.5 block">
+                    <span className="text-[10px] text-gray-500 font-bold uppercase block">Emergency Contact</span>
+                    <span className="font-mono font-bold text-[#1F2937] mt-0.5 block">
                       {profileData?.deliveryProfile?.emergencyContact || 'Not Set'}
                     </span>
                   </div>
@@ -1234,9 +1234,9 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* 4. Vehicle & Equipment Details */}
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/80">
+                <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                   <Bike size={14} className="text-primary" /> Vehicle & Equipment
                 </h4>
                 <button
@@ -1249,24 +1249,24 @@ export default function DeliveryPortalPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Vehicle Type</span>
-                  <div className="flex items-center gap-1.5 font-bold text-white mt-0.5">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Vehicle Type</span>
+                  <div className="flex items-center gap-1.5 font-bold text-[#1F2937] mt-0.5">
                     <Bike size={14} className="text-primary" />
                     <span>{profileData?.deliveryProfile?.vehicleType || 'MOTORCYCLE / BIKE'}</span>
                   </div>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Vehicle Plate Number</span>
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Vehicle Plate Number</span>
                   <span className="font-mono font-bold text-amber-300 mt-0.5 block">
                     {profileData?.deliveryProfile?.vehicleNumber || 'DHAKA METRO-HA-12-3456'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Driving License No.</span>
-                  <span className="font-mono text-gray-300 mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Driving License No.</span>
+                  <span className="font-mono text-gray-700 mt-0.5 block">
                     {profileData?.deliveryProfile?.drivingLicense || 'DL-8802938192'}
                   </span>
                 </div>
@@ -1279,9 +1279,9 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* 5. Operating Territory & Dispatch Zones */}
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-white/5">
-                <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/80">
+                <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2">
                   <Compass size={14} className="text-primary" /> Operating Territory & Hub
                 </h4>
                 <button
@@ -1294,22 +1294,22 @@ export default function DeliveryPortalPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Division & District</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Division & District</span>
+                  <span className="font-bold text-[#1F2937] mt-0.5 block">
                     {profileData?.deliveryProfile?.district || 'Dhaka'}, {profileData?.deliveryProfile?.division || 'Dhaka'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Upazila / Coverage Area</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Upazila / Coverage Area</span>
+                  <span className="font-bold text-[#1F2937] mt-0.5 block">
                     {profileData?.deliveryProfile?.upazila || 'Gulshan / Banani / Baridhara'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">Assigned Dispatch Hub</span>
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">Assigned Dispatch Hub</span>
                   <span className="font-bold text-primary mt-0.5 block">
                     {dashboardData?.profile?.stationedHub
                       ? `${dashboardData.profile.stationedHub.name} (${dashboardData.profile.stationedHub.code})`
@@ -1320,22 +1320,22 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* 6. Identity & Compliance */}
-            <div className="bg-gray-900/80 border border-white/10 rounded-3xl p-5 space-y-3">
-              <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2 pb-2 border-b border-white/5">
+            <div className="glass-primary border border-gray-200/80 rounded-3xl p-5 space-y-3">
+              <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider flex items-center gap-2 pb-2 border-b border-gray-200/80">
                 <FileText size={14} className="text-primary" /> Identity & Verification
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white/5 rounded-xl">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase block">National ID (NID)</span>
-                  <span className="font-mono font-bold text-gray-200 mt-0.5 block">
+                <div className="p-3 glass-secondary rounded-xl">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase block">National ID (NID)</span>
+                  <span className="font-mono font-bold text-[#1F2937] mt-0.5 block">
                     {profileData?.deliveryProfile?.nidNumber || '19942691234567890'}
                   </span>
                 </div>
 
-                <div className="p-3 bg-white/5 rounded-xl flex items-center justify-between">
+                <div className="p-3 glass-secondary rounded-xl flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] text-gray-400 font-bold uppercase block">Background Check</span>
+                    <span className="text-[10px] text-gray-500 font-bold uppercase block">Background Check</span>
                     <span className="text-emerald-400 font-bold mt-0.5 block flex items-center gap-1">
                       <CheckCircle2 size={13} /> Verified by Operations Team
                     </span>
@@ -1370,7 +1370,7 @@ export default function DeliveryPortalPage() {
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-gray-900/95 backdrop-blur-xl border-t border-white/10 px-4 py-2 flex items-center justify-around">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-50 glass-primary backdrop-blur-xl border-t border-gray-200/80 px-4 py-2 flex items-center justify-around">
         {[
           { id: 'active', label: 'Active Task', icon: Navigation },
           { id: 'orders', label: 'Queue', icon: Package },
@@ -1388,7 +1388,7 @@ export default function DeliveryPortalPage() {
                 setErrorMsg('');
               }}
               className={`flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all cursor-pointer ${
-                isActive ? 'text-primary font-black' : 'text-gray-400 hover:text-white'
+                isActive ? 'text-primary font-black' : 'text-gray-500 hover:text-[#1F2937]'
               }`}
             >
               <Icon size={18} className={isActive ? 'text-primary' : ''} />
@@ -1403,21 +1403,21 @@ export default function DeliveryPortalPage() {
       {/* ======================================================== */}
       {isOtpModalOpen && selectedTaskForAction && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-white">Complete Delivery</h3>
-              <button onClick={() => setIsOtpModalOpen(false)} className="text-gray-400 hover:text-white">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
+              <h3 className="text-base font-black text-[#1F2937]">Complete Delivery</h3>
+              <button onClick={() => setIsOtpModalOpen(false)} className="text-gray-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs text-gray-300">
-              Ask customer <b className="text-white">{selectedTaskForAction.customerName}</b> for the 4-digit verification code sent to their phone.
+            <p className="text-xs text-gray-700">
+              Ask customer <b className="text-[#1F2937]">{selectedTaskForAction.customerName}</b> for the 4-digit verification code sent to their phone.
             </p>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Customer Delivery OTP *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Customer Delivery OTP *</label>
                 <input
                   type="text"
                   maxLength={6}
@@ -1425,7 +1425,7 @@ export default function DeliveryPortalPage() {
                   placeholder="e.g. 4829"
                   value={otpInput}
                   onChange={(e) => setOtpInput(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-4 py-3 text-center text-xl font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-4 py-3 text-center text-xl font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
 
@@ -1435,7 +1435,7 @@ export default function DeliveryPortalPage() {
                     type="checkbox"
                     checked={codCollectedChecked}
                     onChange={(e) => setCodCollectedChecked(e.target.checked)}
-                    className="w-4 h-4 rounded border-white/20 bg-white/5 text-primary focus:ring-primary"
+                    className="w-4 h-4 rounded border-gray-200/80 glass-secondary text-primary focus:ring-primary"
                   />
                   <span>
                     Collected <b className="text-amber-400 font-mono">৳{selectedTaskForAction.codAmount.toLocaleString()}</b> COD Cash from customer
@@ -1444,13 +1444,13 @@ export default function DeliveryPortalPage() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Delivery Notes / Handover Details</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Delivery Notes / Handover Details</label>
                 <input
                   type="text"
                   placeholder="e.g. Handed over to recipient directly"
                   value={proofNotes}
                   onChange={(e) => setProofNotes(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2 text-xs focus:outline-none"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2 text-xs focus:outline-none"
                 />
               </div>
             </div>
@@ -1459,7 +1459,7 @@ export default function DeliveryPortalPage() {
               <button
                 type="button"
                 onClick={() => setIsOtpModalOpen(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
@@ -1485,21 +1485,21 @@ export default function DeliveryPortalPage() {
       {/* ======================================================== */}
       {isFailedModalOpen && selectedTaskForAction && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
               <h3 className="text-base font-black text-rose-400">Report Delivery Issue</h3>
-              <button onClick={() => setIsFailedModalOpen(false)} className="text-gray-400 hover:text-white">
+              <button onClick={() => setIsFailedModalOpen(false)} className="text-gray-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Reason for Failure *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Reason for Failure *</label>
                 <select
                   value={failedReasonInput}
                   onChange={(e) => setFailedReasonInput(e.target.value)}
-                  className="w-full bg-gray-950 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none"
                 >
                   <option value="Customer unavailable / phone unreachable">Customer unavailable / phone unreachable</option>
                   <option value="Customer refused package / canceled order">Customer refused package / canceled order</option>
@@ -1514,7 +1514,7 @@ export default function DeliveryPortalPage() {
               <button
                 type="button"
                 onClick={() => setIsFailedModalOpen(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
               >
                 Cancel
               </button>
@@ -1538,22 +1538,22 @@ export default function DeliveryPortalPage() {
       {/* ======================================================== */}
       {isWithdrawModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-base font-black text-white">Withdraw Delivery Earnings</h3>
-              <button onClick={() => setIsWithdrawModalOpen(false)} className="text-gray-400 hover:text-white">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-200/80">
+              <h3 className="text-base font-black text-[#1F2937]">Withdraw Delivery Earnings</h3>
+              <button onClick={() => setIsWithdrawModalOpen(false)} className="text-gray-500 hover:text-[#1F2937]">
                 <X size={18} />
               </button>
             </div>
 
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs flex justify-between">
-              <span className="text-gray-300">Available Balance:</span>
+              <span className="text-gray-700">Available Balance:</span>
               <span className="font-black text-amber-400">৳{(earningsData?.earnings?.availableBalance || 0).toLocaleString()}</span>
             </div>
 
             <form onSubmit={handleWithdrawSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Amount (৳) *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Amount (৳) *</label>
                 <input
                   type="number"
                   min="100"
@@ -1562,16 +1562,16 @@ export default function DeliveryPortalPage() {
                   placeholder="Min ৳100"
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs font-bold focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Payout Method *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Payout Method *</label>
                 <select
                   value={withdrawMethod}
                   onChange={(e) => setWithdrawMethod(e.target.value)}
-                  className="w-full bg-gray-950 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none"
+                  className="w-full zb-dashboard-bg border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none"
                 >
                   <option value="bKash">bKash</option>
                   <option value="Nagad">Nagad</option>
@@ -1581,14 +1581,14 @@ export default function DeliveryPortalPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">Account Number *</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Account Number *</label>
                 <input
                   type="text"
                   required
                   placeholder="01XXXXXXXXX"
                   value={withdrawAccount}
                   onChange={(e) => setWithdrawAccount(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-xs focus:outline-none"
+                  className="w-full glass-secondary border border-gray-200/80 text-[#1F2937] rounded-xl px-3 py-2.5 text-xs focus:outline-none"
                 />
               </div>
 
@@ -1596,7 +1596,7 @@ export default function DeliveryPortalPage() {
                 <button
                   type="button"
                   onClick={() => setIsWithdrawModalOpen(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold py-3 rounded-xl cursor-pointer"
+                  className="flex-1 glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold py-3 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1618,12 +1618,12 @@ export default function DeliveryPortalPage() {
       {/* ======================================================== */}
       {isTaskDetailModalOpen && selectedTaskDetail && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gray-900 border border-white/15 rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl my-8">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl my-8">
             {/* Modal Header */}
-            <div className="flex items-start justify-between pb-3 border-b border-white/10">
+            <div className="flex items-start justify-between pb-3 border-b border-gray-200/80">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-black text-white">
+                  <span className="font-mono text-sm font-black text-[#1F2937]">
                     #{selectedTaskDetail.orderId.slice(0, 8).toUpperCase()}
                   </span>
                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border uppercase ${
@@ -1642,7 +1642,7 @@ export default function DeliveryPortalPage() {
                     {selectedTaskDetail.status}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-400 mt-0.5">
+                <p className="text-[11px] text-gray-500 mt-0.5">
                   Assigned on: {new Date(selectedTaskDetail.assignedAt).toLocaleString()}
                 </p>
               </div>
@@ -1650,21 +1650,21 @@ export default function DeliveryPortalPage() {
               <button
                 type="button"
                 onClick={() => setIsTaskDetailModalOpen(false)}
-                className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5 cursor-pointer"
+                className="text-gray-500 hover:text-[#1F2937] p-1 rounded-lg hover:glass-secondary cursor-pointer"
               >
                 <X size={20} />
               </button>
             </div>
 
             {/* Recipient Details */}
-            <div className="p-3.5 bg-white/5 rounded-2xl space-y-2.5 text-xs">
+            <div className="p-3.5 glass-secondary rounded-2xl space-y-2.5 text-xs">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] text-gray-400 uppercase font-bold block">Delivery Recipient</span>
-                  <h4 className="font-black text-white text-sm mt-0.5">{selectedTaskDetail.customerName}</h4>
-                  <p className="text-gray-300 font-mono text-xs mt-0.5">{selectedTaskDetail.customerPhone}</p>
+                  <span className="text-[10px] text-gray-500 uppercase font-bold block">Delivery Recipient</span>
+                  <h4 className="font-black text-[#1F2937] text-sm mt-0.5">{selectedTaskDetail.customerName}</h4>
+                  <p className="text-gray-700 font-mono text-xs mt-0.5">{selectedTaskDetail.customerPhone}</p>
                   {selectedTaskDetail.altPhone && (
-                    <p className="text-gray-400 font-mono text-[11px]">Alt: {selectedTaskDetail.altPhone}</p>
+                    <p className="text-gray-500 font-mono text-[11px]">Alt: {selectedTaskDetail.altPhone}</p>
                   )}
                 </div>
 
@@ -1677,11 +1677,11 @@ export default function DeliveryPortalPage() {
               </div>
 
               {/* Delivery Address */}
-              <div className="pt-2 border-t border-white/5 flex items-start justify-between gap-2">
+              <div className="pt-2 border-t border-gray-200/80 flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2">
                   <MapPin size={15} className="text-rose-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-gray-200 font-medium leading-snug">{selectedTaskDetail.address}</p>
+                    <p className="text-[#1F2937] font-medium leading-snug">{selectedTaskDetail.address}</p>
                     <p className="text-[10px] text-gray-500 mt-0.5">
                       {selectedTaskDetail.upazila ? `${selectedTaskDetail.upazila}, ` : ''}{selectedTaskDetail.district || 'Dhaka'}
                     </p>
@@ -1701,12 +1701,12 @@ export default function DeliveryPortalPage() {
 
             {/* Merchant / Store Origin */}
             {selectedTaskDetail.storeName && (
-              <div className="p-3 bg-white/5 rounded-2xl flex items-center justify-between text-xs">
+              <div className="p-3 glass-secondary rounded-2xl flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <Store size={15} className="text-primary" />
                   <div>
-                    <span className="text-[10px] text-gray-400 uppercase font-bold block">Pickup Merchant</span>
-                    <span className="font-bold text-gray-200">{selectedTaskDetail.storeName}</span>
+                    <span className="text-[10px] text-gray-500 uppercase font-bold block">Pickup Merchant</span>
+                    <span className="font-bold text-[#1F2937]">{selectedTaskDetail.storeName}</span>
                   </div>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary font-mono text-[10px]">
@@ -1717,19 +1717,19 @@ export default function DeliveryPortalPage() {
 
             {/* Package Items Breakdown */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold text-gray-300 uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-gray-700 uppercase tracking-wider block">
                 Package Contents ({selectedTaskDetail.items?.length || 0} items)
               </span>
-              <div className="bg-gray-950/60 border border-white/5 rounded-2xl p-3 max-h-36 overflow-y-auto space-y-2 text-xs">
+              <div className="zb-dashboard-bg border border-gray-200/80 rounded-2xl p-3 max-h-36 overflow-y-auto space-y-2 text-xs">
                 {selectedTaskDetail.items?.map((it: any) => (
-                  <div key={it.id} className="flex items-center justify-between py-1 border-b border-white/5 last:border-0">
+                  <div key={it.id} className="flex items-center justify-between py-1 border-b border-gray-200/80 last:border-0">
                     <div>
-                      <p className="font-bold text-gray-200">{it.name}</p>
+                      <p className="font-bold text-[#1F2937]">{it.name}</p>
                       <span className="font-mono text-[10px] text-gray-500">SKU: {it.sku}</span>
                     </div>
                     <div className="text-right font-mono">
-                      <span className="font-bold text-white">{it.quantity}x</span>
-                      <span className="text-gray-400 text-[10px] block">৳{it.price.toLocaleString()}</span>
+                      <span className="font-bold text-[#1F2937]">{it.quantity}x</span>
+                      <span className="text-gray-500 text-[10px] block">৳{it.price.toLocaleString()}</span>
                     </div>
                   </div>
                 ))}
@@ -1740,7 +1740,7 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* Financial Summary */}
-            <div className="grid grid-cols-2 gap-3 p-3 bg-white/5 rounded-2xl text-xs font-mono">
+            <div className="grid grid-cols-2 gap-3 p-3 glass-secondary rounded-2xl text-xs font-mono">
               <div>
                 <span className="text-[10px] text-amber-400 uppercase font-bold block">Cash to Collect (COD)</span>
                 <span className="text-base font-black text-amber-400">
@@ -1756,8 +1756,8 @@ export default function DeliveryPortalPage() {
             </div>
 
             {/* Live Status Transition Action Buttons */}
-            <div className="pt-2 border-t border-white/10 space-y-2">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block text-center">
+            <div className="pt-2 border-t border-gray-200/80 space-y-2">
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block text-center">
                 Update Delivery Status
               </span>
 
@@ -1808,7 +1808,7 @@ export default function DeliveryPortalPage() {
                       setIsTaskDetailModalOpen(false);
                       setActiveTab('active');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold"
+                    className="w-full py-2.5 rounded-xl glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold"
                   >
                     Focus as Active Task in Dashboard
                   </button>
@@ -1835,7 +1835,7 @@ export default function DeliveryPortalPage() {
                       setIsTaskDetailModalOpen(false);
                       setActiveTab('active');
                     }}
-                    className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-bold"
+                    className="w-full py-2.5 rounded-xl glass-secondary hover:glass-secondary text-gray-700 text-xs font-bold"
                   >
                     Focus as Active Task in Dashboard
                   </button>
@@ -1898,21 +1898,21 @@ export default function DeliveryPortalPage() {
       {/* ======================================================== */}
       {isEditProfileModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-gray-900 border border-white/10 rounded-3xl max-w-lg w-full p-6 text-white shadow-2xl space-y-5 my-8">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="glass-primary border border-gray-200/80 rounded-3xl max-w-lg w-full p-6 text-[#1F2937] shadow-2xl space-y-5 my-8">
+            <div className="flex items-center justify-between border-b border-gray-200/80 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-primary/10 text-primary border border-primary/20">
                   <Edit3 size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white">Edit Courier Fleet Profile</h3>
-                  <p className="text-[11px] text-gray-400">Update your identity, vehicle, license, and operating territory.</p>
+                  <h3 className="text-sm font-black text-[#1F2937]">Edit Courier Fleet Profile</h3>
+                  <p className="text-[11px] text-gray-500">Update your identity, vehicle, license, and operating territory.</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditProfileModalOpen(false)}
-                className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+                className="text-gray-500 hover:text-[#1F2937] p-1 rounded-lg hover:glass-secondary"
               >
                 <X size={18} />
               </button>
@@ -1920,62 +1920,62 @@ export default function DeliveryPortalPage() {
 
             <form onSubmit={handleProfileUpdate} className="space-y-4 text-xs">
               {/* Section 1: Personal Info */}
-              <div className="space-y-3 p-4 bg-white/5 rounded-2xl border border-white/5">
+              <div className="space-y-3 p-4 glass-secondary rounded-2xl border border-gray-200/80">
                 <h4 className="text-[11px] font-black text-primary uppercase tracking-wider flex items-center gap-1.5">
                   <User size={13} /> 1. Personal & Contact Information
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Full Legal Name *</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Full Legal Name *</label>
                     <input
                       type="text"
                       value={profileFullName}
                       onChange={(e) => setProfileFullName(e.target.value)}
                       required
                       placeholder="e.g. Sabbir Ahmed"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Primary Mobile Phone *</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Primary Mobile Phone *</label>
                     <input
                       type="tel"
                       value={profilePhone}
                       onChange={(e) => setProfilePhone(e.target.value)}
                       required
                       placeholder="e.g. 01777777777"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary font-mono text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary font-mono text-xs"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-gray-400 font-bold block mb-1">Emergency Contact Number</label>
+                  <label className="text-[10px] text-gray-500 font-bold block mb-1">Emergency Contact Number</label>
                   <input
                     type="tel"
                     value={profileEmergencyContact}
                     onChange={(e) => setProfileEmergencyContact(e.target.value)}
                     placeholder="e.g. 01888888888 (Parent / Spouse)"
-                    className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary font-mono text-xs"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary font-mono text-xs"
                   />
                 </div>
               </div>
 
               {/* Section 2: Vehicle & Logistics Fleet */}
-              <div className="space-y-3 p-4 bg-white/5 rounded-2xl border border-white/5">
+              <div className="space-y-3 p-4 glass-secondary rounded-2xl border border-gray-200/80">
                 <h4 className="text-[11px] font-black text-primary uppercase tracking-wider flex items-center gap-1.5">
                   <Bike size={13} /> 2. Vehicle & Driving Credentials
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Vehicle Type *</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Vehicle Type *</label>
                     <select
                       value={profileVehicleType}
                       onChange={(e) => setProfileVehicleType(e.target.value)}
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     >
                       <option value="BIKE">Motorcycle / Bike</option>
                       <option value="BICYCLE">Bicycle</option>
@@ -1986,53 +1986,53 @@ export default function DeliveryPortalPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Vehicle Plate / Reg. No.</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Vehicle Plate / Reg. No.</label>
                     <input
                       type="text"
                       value={profileVehicleNumber}
                       onChange={(e) => setProfileVehicleNumber(e.target.value)}
                       placeholder="e.g. DHAKA METRO-HA-12-3456"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary font-mono text-xs uppercase"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary font-mono text-xs uppercase"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] text-gray-400 font-bold block mb-1">Driving License Number</label>
+                  <label className="text-[10px] text-gray-500 font-bold block mb-1">Driving License Number</label>
                   <input
                     type="text"
                     value={profileDrivingLicense}
                     onChange={(e) => setProfileDrivingLicense(e.target.value)}
                     placeholder="e.g. DL-8802938192"
-                    className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary font-mono text-xs"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary font-mono text-xs"
                   />
                 </div>
               </div>
 
               {/* Section 3: Identity & Operating Zone */}
-              <div className="space-y-3 p-4 bg-white/5 rounded-2xl border border-white/5">
+              <div className="space-y-3 p-4 glass-secondary rounded-2xl border border-gray-200/80">
                 <h4 className="text-[11px] font-black text-primary uppercase tracking-wider flex items-center gap-1.5">
                   <Compass size={13} /> 3. Identity & Operating Territory
                 </h4>
 
                 <div>
-                  <label className="text-[10px] text-gray-400 font-bold block mb-1">National ID (NID) Number</label>
+                  <label className="text-[10px] text-gray-500 font-bold block mb-1">National ID (NID) Number</label>
                   <input
                     type="text"
                     value={profileNidNumber}
                     onChange={(e) => setProfileNidNumber(e.target.value)}
                     placeholder="e.g. 19942691234567890"
-                    className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary font-mono text-xs"
+                    className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary font-mono text-xs"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Division</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Division</label>
                     <select
                       value={profileDivision}
                       onChange={(e) => setProfileDivision(e.target.value)}
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     >
                       <option value="Dhaka">Dhaka</option>
                       <option value="Chattogram">Chattogram</option>
@@ -2046,37 +2046,37 @@ export default function DeliveryPortalPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">District</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">District</label>
                     <input
                       type="text"
                       value={profileDistrict}
                       onChange={(e) => setProfileDistrict(e.target.value)}
                       placeholder="e.g. Dhaka"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Upazila / Thana</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Upazila / Thana</label>
                     <input
                       type="text"
                       value={profileUpazila}
                       onChange={(e) => setProfileUpazila(e.target.value)}
                       placeholder="e.g. Gulshan / Banani"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-gray-400 font-bold block mb-1">Preferred Dispatch Zone</label>
+                    <label className="text-[10px] text-gray-500 font-bold block mb-1">Preferred Dispatch Zone</label>
                     <input
                       type="text"
                       value={profilePreferredZone}
                       onChange={(e) => setProfilePreferredZone(e.target.value)}
                       placeholder="e.g. Dhaka Central (Zone A)"
-                      className="w-full bg-gray-950 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-primary text-xs"
+                      className="w-full zb-dashboard-bg border border-gray-200/80 rounded-xl px-3 py-2 text-[#1F2937] outline-none focus:border-primary text-xs"
                     />
                   </div>
                 </div>
@@ -2087,7 +2087,7 @@ export default function DeliveryPortalPage() {
                 <button
                   type="button"
                   onClick={() => setIsEditProfileModalOpen(false)}
-                  className="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-bold transition-all text-xs"
+                  className="flex-1 py-3 rounded-xl glass-secondary hover:glass-secondary text-gray-700 font-bold transition-all text-xs"
                 >
                   Cancel
                 </button>
