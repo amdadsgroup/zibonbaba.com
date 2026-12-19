@@ -73,6 +73,13 @@ model User {
   loyaltyPoints       Int       @default(0)
   referralCode        String?   @unique
   passwordResetTokens PasswordResetToken[]
+
+  // Enterprise Upgrade Relations (strictly additive)
+  hierarchyMembership HierarchyMember?
+  identityDocuments   IdentityDocument[]
+  ocrRecords          OcrExtractionRecord[]
+  identityAccessLogs  IdentityAccessLog[] @relation("IdentityAccessor")
+  deliveryAreaManager DeliveryArea[]      @relation("AreaManager")
 }
 
 model Session {
@@ -361,6 +368,8 @@ model Store {
   orders         Order[]
   suppliers      Supplier[]
   expenses       Expense[]
+  commissionHistory VendorCommissionHistory[]
+  pickupTasks       DeliveryPickupTask[]
   createdAt      DateTime    @default(now())
 }
 
@@ -460,6 +469,10 @@ model Order {
   hubId              String?
   hub                DeliveryHub?        @relation("HubOrders", fields: [hubId], references: [id])
   statusHistory      OrderStatusHistory[]
+  pickupTasks        DeliveryPickupTask[]
+  ledgerEntries      FinancialLedgerEntry[]
+  commissionRecords  HierarchyCommissionRecord[]
+  referralAttribution ReferralAttribution?
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @default(now()) @updatedAt
 
@@ -847,6 +860,389 @@ model OutboxEvent {
 
   @@index([processed])
   @@index([aggregateId])
+  @@index([createdAt])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: PERSISTENT PLATFORM SETTINGS
+// =============================================================================
+
+model PlatformSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String   // JSON-encoded value
+  group       String   @default("GENERAL") // GENERAL | FINANCE | REFERRAL | DELIVERY | OCR | SECURITY
+  description String?
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([group])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: MULTI-LEVEL HIERARCHY & GLOBAL COMMISSION SYSTEM
+// =============================================================================
+
+model HierarchyPosition {
+  id                    String   @id @default(uuid())
+  code                  String   @unique // e.g. MP | SUPERVISOR | HIGHER_SUPERVISOR | TOP_SUPERVISOR
+  name                  String
+  levelOrder            Int      // 1 = lowest (e.g. MP), ascending upward
+  globalCommissionRate  Decimal  @default(0.0000) @db.Decimal(8, 4) // e.g. 0.5000 = 0.50%
+  isEligibleForCommission Boolean @default(true)
+  isActive              Boolean  @default(true)
+  description           String?
+  scheduledRate         Decimal? @db.Decimal(8, 4)
+  scheduledEffectiveAt  DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  members               HierarchyMember[]
+  rateHistory           HierarchyCommissionHistory[]
+  commissionRecords     HierarchyCommissionRecord[]
+
+  @@index([levelOrder])
+  @@index([isActive])
+}
+
+model HierarchyCommissionHistory {
+  id            String            @id @default(uuid())
+  positionId    String
+  position      HierarchyPosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  previousRate  Decimal           @db.Decimal(8, 4)
+  newRate       Decimal           @db.Decimal(8, 4)
+  effectiveAt   DateTime          @default(now())
+  reason        String?
+  changedById   String?
+  createdAt     DateTime          @default(now())
+
+  @@index([positionId])
+  @@index([effectiveAt])
+}
+
+model HierarchyMember {
+  id              String            @id @default(uuid())
+  memberCode      String            @unique // e.g. ZB-HM-10001
+  userId          String            @unique
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  positionId      String
+  position        HierarchyPosition @relation(fields: [positionId], references: [id])
+  parentId        String?
+  parent          HierarchyMember?  @relation("HierarchyTree", fields: [parentId], references: [id])
+  children        HierarchyMember[] @relation("HierarchyTree")
+  status          String            @default("ACTIVE") // ACTIVE | SUSPENDED | INACTIVE
+  joinedAt        DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  transfersOut    HierarchyTransferLog[] @relation("TransferMember")
+  commissionRecords HierarchyCommissionRecord[]
+
+  @@index([positionId])
+  @@index([parentId])
+  @@index([status])
+}
+
+model HierarchyTransferLog {
+  id                String          @id @default(uuid())
+  memberId          String
+  member            HierarchyMember @relation("TransferMember", fields: [memberId], references: [id], onDelete: Cascade)
+  previousParentId  String?
+  newParentId       String?
+  previousPositionId String?
+  newPositionId     String?
+  reason            String
+  authorizedById    String
+  createdAt         DateTime        @default(now())
+
+  @@index([memberId])
+  @@index([createdAt])
+}
+
+model CommissionPolicy {
+  id                        String   @id @default(uuid())
+  policyKey                 String   @unique @default("DEFAULT")
+  calculationBasis          String   @default("ITEM_SUBTOTAL") // ITEM_SUBTOTAL | ORDER_TOTAL_EX_SHIPPING | NET_AFTER_VENDOR_COMMISSION
+  calculationOrder          String   @default("VENDOR_THEN_HIERARCHY") // VENDOR_THEN_HIERARCHY | INDEPENDENT
+  hierarchyDeductedFrom     String   @default("PLATFORM_MARGIN") // PLATFORM_MARGIN | VENDOR_SHARE | PENDING_APPROVAL
+  referralCodeRequired      Boolean  @default(false)
+  maxUplineLevels           Int      @default(10)
+  liveSettlementEnabled     Boolean  @default(false) // Disabled until Super Admin approves policy
+  approvedById              String?
+  approvedAt                DateTime?
+  notes                     String?
+  updatedAt                 DateTime @updatedAt
+}
+
+model HierarchyCommissionRecord {
+  id               String            @id @default(uuid())
+  idempotencyKey   String            @unique
+  orderId          String
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItemId      String?
+  memberId         String
+  member           HierarchyMember   @relation(fields: [memberId], references: [id])
+  positionId       String
+  position         HierarchyPosition @relation(fields: [positionId], references: [id])
+  levelDistance    Int               @default(1) // 1 = direct upline, 2 = next level up, etc.
+  calculationBasis String            // e.g. ITEM_SUBTOTAL
+  baseAmount       Decimal           @db.Decimal(14, 2)
+  appliedRate      Decimal           @db.Decimal(8, 4) // Snapshot of global position rate at calculation time
+  commissionAmount Decimal           @db.Decimal(14, 2)
+  currency         String            @default("BDT")
+  status           String            @default("PENDING") // PENDING | APPROVED | PAYABLE | PAID | REVERSED | CANCELLED
+  reversalOfId     String?
+  reversalReason   String?
+  settlementBatchId String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([orderId])
+  @@index([memberId])
+  @@index([positionId])
+  @@index([status])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: VENDOR COMMISSION HISTORY & REFERRAL ATTRIBUTION
+// =============================================================================
+
+model VendorCommissionHistory {
+  id           String   @id @default(uuid())
+  storeId      String
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  previousRate Decimal  @db.Decimal(8, 4)
+  newRate      Decimal  @db.Decimal(8, 4)
+  effectiveAt  DateTime @default(now())
+  reason       String?
+  changedById  String?
+  createdAt    DateTime @default(now())
+
+  @@index([storeId])
+  @@index([effectiveAt])
+}
+
+model ReferralAttribution {
+  id               String   @id @default(uuid())
+  orderId          String   @unique
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  referralCode     String
+  referrerUserId   String
+  referredUserId   String?
+  source           String   @default("REGISTRATION_LINK") // REGISTRATION_LINK | ORDER_CODE | RESELLER_LINK
+  isFlaggedFraud   Boolean  @default(false)
+  fraudReason      String?
+  createdAt        DateTime @default(now())
+
+  @@index([referrerUserId])
+  @@index([referralCode])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: 8-CATEGORY IMMUTABLE FINANCIAL LEDGER & SETTLEMENTS
+// =============================================================================
+
+model FinancialLedgerEntry {
+  id                 String   @id @default(uuid())
+  transactionId      String   @unique
+  idempotencyKey     String   @unique
+  ledgerCategory     String
+  // PLATFORM_REVENUE | VENDOR_COMMISSION | VENDOR_EARNINGS | HIERARCHY_COMMISSION |
+  // RESELLER_EARNINGS | DELIVERY_EARNINGS | REFUND_ADJUSTMENT | PAYOUT_SETTLEMENT
+  orderId            String?
+  order              Order?   @relation(fields: [orderId], references: [id])
+  orderItemId        String?
+  userId             String?
+  storeId            String?
+  entryType          String   // CREDIT | DEBIT
+  calculationBasis   String?
+  appliedRate        Decimal? @db.Decimal(8, 4)
+  fixedAmount        Decimal? @db.Decimal(14, 2)
+  amount             Decimal  @db.Decimal(14, 2)
+  currency           String   @default("BDT")
+  status             String   @default("PENDING") // PENDING | APPROVED | SETTLED | REVERSED | CANCELLED
+  reversalOfId       String?
+  adjustmentReason   String?
+  settlementBatchId  String?
+  createdById        String?
+  settledAt          DateTime?
+  createdAt          DateTime @default(now())
+
+  @@index([ledgerCategory])
+  @@index([orderId])
+  @@index([userId])
+  @@index([storeId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SettlementBatch {
+  id             String    @id @default(uuid())
+  batchCode      String    @unique
+  category       String    // VENDOR | HIERARCHY | RESELLER | DELIVERY
+  totalAmount    Decimal   @db.Decimal(14, 2)
+  entryCount     Int       @default(0)
+  currency       String    @default("BDT")
+  status         String    @default("DRAFT") // DRAFT | PENDING_APPROVAL | APPROVED | PAID | REJECTED
+  notes          String?
+  createdById    String
+  approvedById   String?
+  approvedAt     DateTime?
+  paidAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: PATHAO-STYLE MULTI-VENDOR DELIVERY NETWORK
+// =============================================================================
+
+model DeliveryArea {
+  id              String   @id @default(uuid())
+  name            String
+  code            String   @unique
+  division        String
+  district        String
+  upazila         String?
+  zone            String?
+  deliveryCharge  Decimal  @default(60.00) @db.Decimal(10, 2)
+  codChargeRate   Decimal  @default(1.0000) @db.Decimal(8, 4)
+  areaManagerId   String?
+  areaManager     User?    @relation("AreaManager", fields: [areaManagerId], references: [id])
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([division, district])
+  @@index([isActive])
+}
+
+model DeliveryCompensationPolicy {
+  id                  String   @id @default(uuid())
+  name                String   @unique
+  targetRole          String   // DELIVERY_AGENT | DELIVERY_MANAGER | AREA_MANAGER
+  compensationType    String   @default("PER_DELIVERY") // PER_DELIVERY | PERCENTAGE | HYBRID
+  fixedAmount         Decimal  @default(0.00) @db.Decimal(10, 2)
+  percentageRate      Decimal  @default(0.0000) @db.Decimal(8, 4)
+  areaId              String?
+  isActive            Boolean  @default(false) // Disabled until admin approves rates
+  notes               String?
+  updatedById         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([targetRole])
+  @@index([isActive])
+}
+
+model DeliveryPickupTask {
+  id              String    @id @default(uuid())
+  orderId         String
+  order           Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  storeId         String
+  store           Store     @relation(fields: [storeId], references: [id])
+  deliveryManId   String?
+  pickupAddress   String?
+  status          String    @default("PENDING") // PENDING | READY_FOR_PICKUP | ASSIGNED | PICKED_UP | PICKUP_FAILED | CANCELLED
+  verificationCode String?
+  notes           String?
+  pickedUpAt      DateTime?
+  failedReason    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([orderId, storeId])
+  @@index([storeId])
+  @@index([deliveryManId])
+  @@index([status])
+}
+
+model CodReconciliation {
+  id              String    @id @default(uuid())
+  orderId         String
+  deliveryManId   String
+  expectedAmount  Decimal   @db.Decimal(14, 2)
+  collectedAmount Decimal   @db.Decimal(14, 2)
+  status          String    @default("PENDING") // PENDING | HANDED_OVER | DISCREPANCY | RECONCILED
+  receivedById    String?
+  reconciledAt    DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([deliveryManId])
+  @@index([status])
+}
+
+// =============================================================================
+// ENTERPRISE UPGRADE: NID / ID CARD OCR & IDENTITY PROTECTION
+// =============================================================================
+
+model IdentityDocument {
+  id                 String    @id @default(uuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentType       String    @default("NID") // NID | PASSPORT | DRIVING_LICENSE | TRADE_LICENSE
+  storageKey         String    // Private storage object key (never public URL)
+  encryptedNumber    String?   // AES-256-GCM encrypted ID number
+  maskedNumber       String?   // e.g. "****-****-1234"
+  consentGiven       Boolean   @default(false)
+  consentTimestamp   DateTime?
+  verificationStatus String    @default("UNVERIFIED_OCR") // UNVERIFIED_OCR | PENDING_REVIEW | MANUAL_VERIFIED | REJECTED
+  // NOTE: OCR extraction is NEVER official government NID verification.
+  retentionExpiresAt DateTime?
+  reviewedById       String?
+  reviewedAt         DateTime?
+  reviewNote         String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  ocrRecords         OcrExtractionRecord[]
+  accessLogs         IdentityAccessLog[]
+
+  @@index([userId])
+  @@index([verificationStatus])
+}
+
+model OcrExtractionRecord {
+  id                 String           @id @default(uuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  identityDocumentId String
+  identityDocument   IdentityDocument @relation(fields: [identityDocumentId], references: [id], onDelete: Cascade)
+  provider           String           @default("MANUAL_REVIEW_ASSIST")
+  extractedFullName  String?
+  extractedDob       String?
+  extractedAddress   String?
+  maskedIdNumber     String?
+  confidenceScore    Decimal?         @db.Decimal(5, 2)
+  userReviewed       Boolean          @default(false)
+  userConfirmed      Boolean          @default(false)
+  confirmedAt        DateTime?
+  createdAt          DateTime         @default(now())
+
+  @@index([userId])
+  @@index([identityDocumentId])
+}
+
+model IdentityAccessLog {
+  id                 String           @id @default(uuid())
+  identityDocumentId String
+  identityDocument   IdentityDocument @relation(fields: [identityDocumentId], references: [id], onDelete: Cascade)
+  accessorId         String
+  accessor           User             @relation("IdentityAccessor", fields: [accessorId], references: [id])
+  action             String           // VIEW_MASKED | VIEW_METADATA | REVIEW_APPROVE | REVIEW_REJECT | DELETE
+  ipAddress          String?
+  userAgent          String?
+  reason             String?
+  createdAt          DateTime         @default(now())
+
+  @@index([identityDocumentId])
+  @@index([accessorId])
   @@index([createdAt])
 }
 

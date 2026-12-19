@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
 import { requireAdminRole, logAdminAction } from '@/lib/auth';
 
-// In-memory persistent default platform config (can also be saved to DB or env)
-let platformSettings = {
+const DEFAULT_PLATFORM_SETTINGS = {
   platformName: 'Zibonbaba Multi-Vendor Enterprise',
   currency: 'BDT',
   currencySymbol: '৳',
@@ -13,12 +13,14 @@ let platformSettings = {
   minWithdrawalAmount: 1000,
   autoApproveSellers: false,
   maintenanceMode: false,
+  referralCodeRequired: false,
   gateways: {
     SSLCommerz: true,
     bKash: true,
     Nagad: true,
     Rocket: true,
     Stripe: true,
+    PayPal: false,
     CashOnDelivery: true
   }
 };
@@ -30,9 +32,25 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
 
+    const dbRow = await prisma.platformSetting.findUnique({
+      where: { key: 'GLOBAL_PLATFORM_CONFIG' }
+    });
+
+    const mergedSettings = dbRow
+      ? {
+          ...DEFAULT_PLATFORM_SETTINGS,
+          ...JSON.parse(dbRow.value),
+          gateways: {
+            ...DEFAULT_PLATFORM_SETTINGS.gateways,
+            ...(JSON.parse(dbRow.value).gateways || {})
+          }
+        }
+      : DEFAULT_PLATFORM_SETTINGS;
+
     return NextResponse.json({
       success: true,
-      settings: platformSettings
+      persisted: Boolean(dbRow),
+      settings: mergedSettings
     });
   } catch (err: any) {
     console.error('Admin Settings GET Error:', err);
@@ -49,24 +67,48 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    platformSettings = {
-      ...platformSettings,
+    const existing = await prisma.platformSetting.findUnique({
+      where: { key: 'GLOBAL_PLATFORM_CONFIG' }
+    });
+
+    const current = existing
+      ? { ...DEFAULT_PLATFORM_SETTINGS, ...JSON.parse(existing.value) }
+      : DEFAULT_PLATFORM_SETTINGS;
+
+    const updated = {
+      ...current,
       ...body,
       gateways: {
-        ...platformSettings.gateways,
+        ...current.gateways,
         ...(body.gateways || {})
       }
     };
 
+    await prisma.platformSetting.upsert({
+      where: { key: 'GLOBAL_PLATFORM_CONFIG' },
+      create: {
+        key: 'GLOBAL_PLATFORM_CONFIG',
+        value: JSON.stringify(updated),
+        group: 'GENERAL',
+        description: 'Global platform configuration for Zibonbaba.com',
+        updatedById: auth.user?.id || null
+      },
+      update: {
+        value: JSON.stringify(updated),
+        updatedById: auth.user?.id || null
+      }
+    });
+
     await logAdminAction(
       auth.user?.id || null,
-      `Updated platform global configuration settings`
+      'Updated persistent platform global configuration settings'
     );
 
     return NextResponse.json({
       success: true,
-      message: 'Platform settings updated successfully.',
-      settings: platformSettings
+      persisted: true,
+      message: 'Platform settings saved to database successfully.',
+      settings: updated
     });
   } catch (err: any) {
     console.error('Admin Settings POST Error:', err);

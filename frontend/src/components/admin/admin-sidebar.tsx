@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   LayoutDashboard,
   Store,
@@ -31,6 +32,10 @@ import {
   Building2,
   Box,
   Brain,
+  GitBranch,
+  BookOpen,
+  Truck,
+  ShieldCheck,
   LucideIcon
 } from 'lucide-react';
 import { AdminModule } from './types';
@@ -51,6 +56,7 @@ interface NavItem {
   badge?: number | string;
   badgeColor?: string;
   isFuture?: boolean;
+  href?: string;
 }
 
 interface NavGroup {
@@ -104,6 +110,15 @@ export default function AdminSidebar({
         { id: 'payments', label: 'Payments', icon: CreditCard },
         { id: 'commissions', label: 'Commissions', icon: Percent },
         { id: 'refunds', label: 'Refunds & Returns', icon: RotateCcw }
+      ]
+    },
+    {
+      group: 'Enterprise Consoles',
+      items: [
+        { id: 'commissions', label: 'Hierarchy & Global Rates', icon: GitBranch, href: '/admin/hierarchy' },
+        { id: 'payments', label: '8-Category Ledger', icon: BookOpen, href: '/admin/finance' },
+        { id: 'orders', label: 'Delivery Network', icon: Truck, href: '/admin/delivery-network' },
+        { id: 'security', label: 'Identity & OCR Review', icon: ShieldCheck, href: '/admin/identity' }
       ]
     },
     {
@@ -217,6 +232,24 @@ export default function AdminSidebar({
                       </div>
                     )}
                   </div>
+                );
+              }
+
+              if (item.href) {
+                return (
+                  <Link
+                    key={iIdx}
+                    href={item.href}
+                    title={isCollapsed ? item.label : undefined}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all text-neutral-700 hover:text-neutral-900 hover:bg-[#FFC107]/10 border border-transparent hover:border-[#FFC107]/30 ${
+                      isCollapsed ? 'justify-center px-0' : ''
+                    }`}
+                  >
+                    <Icon size={18} className="shrink-0 text-amber-600" />
+                    {!isCollapsed && (
+                      <span className="truncate flex-1 text-left">{item.label}</span>
+                    )}
+                  </Link>
                 );
               }
 

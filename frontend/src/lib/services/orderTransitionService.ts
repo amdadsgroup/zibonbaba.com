@@ -9,6 +9,10 @@ import { canUserPerformTransition } from '@/lib/services/orderStateMachine';
 import { realtimeEngine } from '@/lib/services/realtimeEngine';
 import { PlatformEventType } from '@/lib/constants/events';
 import { logAdminAction } from '@/lib/auth';
+import {
+  recordOrderFinancialLedgers,
+  reverseOrderFinancialLedgers
+} from '@/lib/services/commissionEngine';
 
 export interface OrderTransitionInput {
   orderId: string;
@@ -370,6 +374,25 @@ export async function executeOrderStatusTransition(input: OrderTransitionInput):
     user.id,
     `ORDER_TRANSITION: Order #${shortOrderCode} [${currentStatus} -> ${normalizedTarget}] v${nextVersion}`
   );
+
+  // 7. Record separate immutable financial ledger entries / reversals (additive & idempotent)
+  try {
+    if (normalizedTarget === 'DELIVERED') {
+      await recordOrderFinancialLedgers(order.id, user.id);
+    } else if (
+      normalizedTarget === 'REFUNDED' ||
+      normalizedTarget === 'RETURNED' ||
+      normalizedTarget === 'CANCELLED'
+    ) {
+      await reverseOrderFinancialLedgers(
+        order.id,
+        reason || failedReason || `Order transitioned to ${normalizedTarget}`,
+        user.id
+      );
+    }
+  } catch (ledgerErr) {
+    console.warn('Financial ledger sync notice (ensure enterprise migration is applied):', ledgerErr);
+  }
 
   return {
     success: true,

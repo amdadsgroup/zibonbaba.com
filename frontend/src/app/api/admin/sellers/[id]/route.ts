@@ -102,6 +102,23 @@ export async function PATCH(
       }
     });
 
+    // Record isolated vendor commission rate history when rate changes
+    if (
+      commissionRate !== undefined &&
+      Number(commissionRate) !== Number(existingStore.commissionRate)
+    ) {
+      await prisma.vendorCommissionHistory.create({
+        data: {
+          storeId: id,
+          previousRate: existingStore.commissionRate,
+          newRate: Number(commissionRate),
+          effectiveAt: body.effectiveAt ? new Date(body.effectiveAt) : new Date(),
+          reason: body.commissionReason || 'Updated by administrator',
+          changedById: auth.user?.id || null
+        }
+      });
+    }
+
     // Update owner details if provided
     if (existingStore.ownerId && (ownerName || ownerPhone !== undefined || ownerStatus)) {
       await prisma.user.update({
