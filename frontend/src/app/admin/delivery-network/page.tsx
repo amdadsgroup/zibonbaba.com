@@ -39,7 +39,7 @@ export default function AdminDeliveryNetworkPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] p-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -74,25 +74,25 @@ export default function AdminDeliveryNetworkPage() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div className="glass-secondary rounded-2xl p-4">
             <p className="text-xs text-gray-500 font-semibold">DELIVERY AREAS</p>
             <p className="text-2xl font-bold mt-1">{areas.length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div className="glass-secondary rounded-2xl p-4">
             <p className="text-xs text-gray-500 font-semibold">COMPENSATION POLICIES</p>
             <p className="text-2xl font-bold mt-1">{policies.length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div className="glass-secondary rounded-2xl p-4">
             <p className="text-xs text-gray-500 font-semibold">MULTI-VENDOR PICKUPS</p>
             <p className="text-2xl font-bold mt-1">{pickups.length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+          <div className="glass-secondary rounded-2xl p-4">
             <p className="text-xs text-gray-500 font-semibold">COD RECONCILIATIONS</p>
             <p className="text-2xl font-bold mt-1">{codRows.length}</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
             <MapPin className="w-5 h-5 text-[#FFB800]" /> Configured Delivery Areas
           </h2>
@@ -132,7 +132,7 @@ export default function AdminDeliveryNetworkPage() {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
             <PackageCheck className="w-5 h-5 text-[#FFB800]" /> Multi-Vendor Pickup Tasks
           </h2>

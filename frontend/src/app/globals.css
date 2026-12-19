@@ -2,10 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Zibonbaba Brand Tokens */
+  --zb-primary: #FFC107;
+  --zb-primary-accent: #FFB800;
+  --zb-primary-dark: #E0A800;
+  --zb-ink: #1F2937;
+  --zb-muted: #6B7280;
+  --zb-bg: #F8F9FA;
+  --zb-success: #22C55E;
+  --zb-warning: #F59E0B;
+  --zb-error: #EF4444;
+
+  /* Glassmorphism Surface Tokens */
+  --zb-glass-primary-bg: rgba(255, 255, 255, 0.78);
+  --zb-glass-secondary-bg: rgba(255, 255, 255, 0.68);
+  --zb-glass-elevated-bg: rgba(255, 255, 255, 0.90);
+  --zb-glass-subtle-bg: rgba(255, 255, 255, 0.56);
+  --zb-glass-nav-bg: rgba(255, 255, 255, 0.84);
+  --zb-glass-modal-bg: rgba(255, 255, 255, 0.94);
+
+  --zb-glass-border: rgba(255, 255, 255, 0.68);
+  --zb-glass-border-subtle: rgba(31, 41, 55, 0.08);
+  --zb-glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+  --zb-glass-shadow: 0 8px 30px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --zb-glass-shadow-elevated: 0 18px 45px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
 @layer base {
   body {
-    background-color: #ffffff;
-    color: #1F2937;
+    background-color: var(--zb-bg);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255, 193, 7, 0.11), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(255, 184, 0, 0.08), transparent 34%),
+      radial-gradient(circle at 50% 92%, rgba(31, 41, 55, 0.04), transparent 44%);
+    background-attachment: scroll;
+    color: var(--zb-ink);
     font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -66,12 +98,133 @@ html, body {
   background-color: #E0A800;
 }
 
-/* Glassmorphism Styles */
-.glassmorphism {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+/* ==========================================================================
+   ZIBONBABA CENTRALIZED GLASSMORPHISM SURFACE SYSTEM
+   6 distinct surface variants + ambient backdrops + mobile/print/a11y guards
+   ========================================================================== */
+
+.zb-ambient-bg {
+  background-color: var(--zb-bg);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(255, 193, 7, 0.16), transparent 40%),
+    radial-gradient(circle at 85% 18%, rgba(255, 184, 0, 0.11), transparent 36%),
+    radial-gradient(circle at 50% 90%, rgba(15, 23, 42, 0.05), transparent 46%);
+}
+
+.zb-dashboard-bg {
+  background-color: #F4F6F9;
+  background-image:
+    radial-gradient(circle at 8% 4%, rgba(255, 193, 7, 0.12), transparent 34%),
+    radial-gradient(circle at 92% 8%, rgba(255, 184, 0, 0.08), transparent 32%);
+}
+
+.glassmorphism,
+.glass-primary {
+  background: var(--zb-glass-primary-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--zb-glass-border);
+  box-shadow: var(--zb-glass-highlight), var(--zb-glass-shadow);
+}
+
+.glass-secondary {
+  background: var(--zb-glass-secondary-bg);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid var(--zb-glass-border-subtle);
+  box-shadow: var(--zb-glass-highlight), 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.glass-elevated {
+  background: var(--zb-glass-elevated-bg);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--zb-glass-highlight), var(--zb-glass-shadow-elevated);
+}
+
+.glass-subtle {
+  background: var(--zb-glass-subtle-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--zb-glass-border-subtle);
+}
+
+.glass-nav {
+  background: var(--zb-glass-nav-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: rgba(31, 41, 55, 0.08);
+  box-shadow: 0 2px 16px rgba(15, 23, 42, 0.04);
+}
+
+.glass-modal {
+  background: var(--zb-glass-modal-bg);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: var(--zb-glass-highlight), 0 24px 60px rgba(15, 23, 42, 0.18);
+}
+
+.glass-input {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(31, 41, 55, 0.14);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.glass-input:focus {
+  background: #ffffff;
+  border-color: var(--zb-primary);
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.28);
+  outline: none;
+}
+
+/* Mobile Performance Optimization: lower blur radius for smooth scrolling */
+@media (max-width: 768px) {
+  .glass-primary,
+  .glass-nav {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .glass-secondary,
+  .glass-subtle {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .glass-elevated,
+  .glass-modal {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printer-Friendly Invoices & POS Receipts (zero blur / solid contrast) */
+@media print {
+  body,
+  .zb-ambient-bg,
+  .zb-dashboard-bg,
+  .glass-primary,
+  .glass-secondary,
+  .glass-elevated,
+  .glass-subtle,
+  .glass-nav,
+  .glass-modal {
+    background: #ffffff !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
 }
 
 /* Slide-up entrance animation */

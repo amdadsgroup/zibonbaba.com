@@ -155,7 +155,7 @@ export default function AdminHierarchyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] p-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -209,7 +209,7 @@ export default function AdminHierarchyPage() {
         )}
 
         {/* Global Positions Table */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold flex items-center gap-2">
               <Sliders className="w-5 h-5 text-[#FFB800]" /> Global Hierarchy Positions
@@ -330,7 +330,7 @@ export default function AdminHierarchyPage() {
         </div>
 
         {/* Policy Preview Calculator */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           <h2 className="text-lg font-semibold flex items-center gap-2 mb-3">
             <Calculator className="w-5 h-5 text-[#FFB800]" /> Commission Calculation Preview
           </h2>
@@ -387,7 +387,7 @@ export default function AdminHierarchyPage() {
         </div>
 
         {/* Members List */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
             <Users className="w-5 h-5 text-[#FFB800]" /> Enrolled Hierarchy Members ({members.length})
           </h2>

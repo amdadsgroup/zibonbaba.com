@@ -174,7 +174,7 @@ export default function AdminSidebar({
 
   return (
     <aside
-      className={`relative flex flex-col bg-white border-r border-neutral-200 transition-all duration-300 z-30 select-none ${
+      className={`relative flex flex-col glass-nav border-r transition-all duration-300 z-30 select-none ${
         isCollapsed ? 'w-20' : 'w-64'
       } shrink-0`}
     >

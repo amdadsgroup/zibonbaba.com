@@ -45,7 +45,7 @@ export default function AdminFinanceLedgerPage() {
   }, [category]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] p-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -87,8 +87,8 @@ export default function AdminFinanceLedgerPage() {
               <div
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`cursor-pointer rounded-xl border p-4 bg-white shadow-sm transition ${
-                  category === cat ? 'border-[#FFC107] ring-2 ring-[#FFC107]/30' : 'border-gray-200'
+                className={`cursor-pointer rounded-2xl p-4 glass-secondary transition-all duration-200 hover:-translate-y-0.5 ${
+                  category === cat ? 'ring-2 ring-[#FFC107] border-[#FFC107]' : ''
                 }`}
               >
                 <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
@@ -119,7 +119,7 @@ export default function AdminFinanceLedgerPage() {
         </div>
 
         {/* Entries Table */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           {loading ? (
             <p className="text-sm text-gray-500 py-6">Loading ledger entries...</p>
           ) : entries.length === 0 ? (

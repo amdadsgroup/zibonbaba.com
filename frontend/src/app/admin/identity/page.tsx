@@ -52,7 +52,7 @@ export default function AdminIdentityReviewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] p-6">
+    <div className="min-h-screen zb-dashboard-bg text-[#1F2937] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ export default function AdminIdentityReviewPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div className="glass-primary rounded-2xl p-5">
           {loading ? (
             <p className="text-sm text-gray-500 py-6">Loading identity documents...</p>
           ) : documents.length === 0 ? (

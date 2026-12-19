@@ -84,7 +84,7 @@ export default function MobileHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white border-b border-neutral-light/70 shadow-sm h-14 flex items-center justify-between px-3 md:hidden">
+      <header className="sticky top-0 z-40 glass-nav border-b h-14 flex items-center justify-between px-3 md:hidden">
         {/* Left: Hamburger & Logo */}
         <div className="flex items-center gap-2 shrink-0">
           <button

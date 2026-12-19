@@ -49,13 +49,13 @@ export default function MobileBottomNavigation() {
       return mobileTab === tabId;
     }
     if (tabId === 'cart' && pathname === '/cart') return true;
-    if (tabId === 'account' && (pathname === '/customer' || pathname === '/login' || pathname === '/register' || pathname === '/account')) return true;
+    if (tabId === 'account' && (pathname === '/customer' || pathname === '/customer/auth' || pathname === '/login' || pathname === '/register' || pathname === '/account')) return true;
     if (tabId === 'orders' && pathname === '/tracking') return true;
     return false;
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-light/70 h-16 flex items-center justify-around px-2 shadow-megamenu pb-safe md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 glass-nav border-t h-16 flex items-center justify-around px-2 pb-safe md:hidden">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = getIsActive(tab.id);

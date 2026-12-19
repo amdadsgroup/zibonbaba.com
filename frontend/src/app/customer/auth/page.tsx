@@ -279,7 +279,7 @@ function UnifiedCustomerAuthContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] flex flex-col justify-center py-10 px-4 sm:px-6">
+    <div className="min-h-screen zb-ambient-bg text-[#1F2937] flex flex-col justify-center py-10 px-4 sm:px-6">
       <div className="max-w-md w-full mx-auto">
         {/* Top Bar */}
         <div className="mb-5 flex items-center justify-between">
@@ -312,10 +312,10 @@ function UnifiedCustomerAuthContent() {
           </p>
         </div>
 
-        {/* Unified Auth Card */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        {/* Unified Glass Auth Card */}
+        <div className="glass-primary rounded-2xl overflow-hidden animate-slide-up">
           {/* Segmented Mode Switcher: LOGIN | CREATE ACCOUNT */}
-          <div className="p-2 bg-[#F8F9FA] border-b border-gray-200 grid grid-cols-2 gap-1.5" role="tablist">
+          <div className="p-2 glass-subtle border-b border-gray-200/70 grid grid-cols-2 gap-1.5" role="tablist">
             <button
               type="button"
               role="tab"

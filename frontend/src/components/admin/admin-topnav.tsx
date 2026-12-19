@@ -93,7 +93,7 @@ export default function AdminTopNav({
   ];
 
   return (
-    <header className="h-16 bg-white border-b border-neutral-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-20 select-none">
+    <header className="h-16 glass-nav border-b px-4 md:px-6 flex items-center justify-between sticky top-0 z-20 select-none">
       {/* Left: Sidebar Toggle + Global Search */}
       <div className="flex items-center gap-3 md:gap-4 flex-1 max-w-xl">
         <button

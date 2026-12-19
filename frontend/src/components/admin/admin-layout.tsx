@@ -62,7 +62,7 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-neutral-800 flex overflow-hidden font-sans">
+    <div className="min-h-screen zb-dashboard-bg text-neutral-800 flex overflow-hidden font-sans">
       {/* Desktop Sidebar */}
       <div className="hidden lg:block shrink-0">
         <AdminSidebar
