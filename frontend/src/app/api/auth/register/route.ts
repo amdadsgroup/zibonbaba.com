@@ -79,6 +79,35 @@ export async function POST(request: Request) {
       );
     }
 
+    // 1b. Enforce server-side referral code policy if configured by Super Admin
+    try {
+      const policy = await prisma.commissionPolicy.findUnique({
+        where: { policyKey: 'DEFAULT' },
+        select: { referralCodeRequired: true }
+      });
+      if (policy?.referralCodeRequired) {
+        const cleanRefInput = typeof referralCode === 'string' ? referralCode.trim().toUpperCase() : '';
+        if (!cleanRefInput) {
+          return NextResponse.json(
+            { error: 'A valid referral code is required for registration.' },
+            { status: 400 }
+          );
+        }
+        const validReferrer = await prisma.user.findUnique({
+          where: { referralCode: cleanRefInput },
+          select: { id: true, status: true }
+        });
+        if (!validReferrer || validReferrer.status === 'SUSPENDED' || validReferrer.status === 'BLOCKED') {
+          return NextResponse.json(
+            { error: 'Invalid or inactive referral code.' },
+            { status: 400 }
+          );
+        }
+      }
+    } catch (policyErr) {
+      console.warn('CommissionPolicy check notice:', policyErr);
+    }
+
     // 2. Hash Password
     const passwordHash = await bcrypt.hash(password, 10);
 

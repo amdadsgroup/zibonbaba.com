@@ -171,7 +171,7 @@ function CustomerDashboardContent() {
             </button>
           ) : (
             <Link
-              href="/customer/login"
+              href="/login"
               className="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black px-4 py-2 rounded-xl transition-colors shadow-sm"
             >
               Sign In

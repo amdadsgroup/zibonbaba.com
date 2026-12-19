@@ -1,77 +1,108 @@
 'use client';
 
-import { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  User, Mail, Phone, Lock, Eye, EyeOff,
-  Loader2, AlertCircle, CheckCircle2, Tag, ArrowRight, ArrowLeft
+  User,
+  Mail,
+  Phone,
+  Lock,
+  Eye,
+  EyeOff,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Tag,
+  ArrowRight,
+  ArrowLeft,
+  ShieldCheck
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
-interface FieldProps {
-  id: string;
-  label: string;
-  type?: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  icon: React.ReactNode;
-  required?: boolean;
-}
-
-function Field({ id, label, type = 'text', value, onChange, placeholder, icon, required = true }: FieldProps) {
-  const [show, setShow] = useState(false);
-  const isPassword = type === 'password';
-  return (
-    <div>
-      <label htmlFor={id} className="block text-xs font-semibold text-gray-300 mb-1.5">
-        {label}{!required && <span className="text-gray-500 text-xs ml-1">(optional)</span>}
-      </label>
-      <div className="relative">
-        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500">{icon}</span>
-        <input
-          id={id}
-          type={isPassword ? (show ? 'text' : 'password') : type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          required={required}
-          className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-600 rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
-        />
-        {isPassword && (
-          <button
-            type="button"
-            onClick={() => setShow(!show)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors p-1"
-            tabIndex={-1}
-            aria-label={show ? 'Hide password' : 'Show password'}
-          >
-            {show ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export default function RegisterPage() {
+function UnifiedRegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get('redirect');
+  const refParam = searchParams.get('ref') || searchParams.get('referralCode') || '';
 
-  // Form States
+  const safeRedirect =
+    redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+      ? redirectParam
+      : null;
+
+  const loginHref = safeRedirect
+    ? `/login?redirect=${encodeURIComponent(safeRedirect)}`
+    : '/login';
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [referralCode, setReferralCode] = useState('');
+  const [referralCode, setReferralCode] = useState(refParam.toUpperCase());
+  const [referralStatus, setReferralStatus] = useState<{
+    checked: boolean;
+    valid: boolean;
+    required: boolean;
+    message?: string;
+    referrerName?: string;
+  }>({ checked: false, valid: false, required: false });
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
+  // Check referral policy & validate initial referral code if provided
+  useEffect(() => {
+    let active = true;
+    const checkPolicy = async () => {
+      try {
+        const qs = referralCode.trim()
+          ? `?code=${encodeURIComponent(referralCode.trim())}`
+          : '';
+        const res = await fetch(`/api/referrals/validate${qs}`);
+        const data = await res.json();
+        if (!active || !res.ok) return;
+        setReferralStatus({
+          checked: Boolean(referralCode.trim()),
+          valid: Boolean(data.valid),
+          required: Boolean(data.required),
+          message: data.message,
+          referrerName: data.referrer?.displayName
+        });
+      } catch (_) {}
+    };
+    checkPolicy();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const validateReferralCode = async (code: string) => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) {
+      setReferralStatus((prev) => ({ ...prev, checked: false, valid: false, message: undefined, referrerName: undefined }));
+      return;
+    }
+    try {
+      const res = await fetch(`/api/referrals/validate?code=${encodeURIComponent(clean)}`);
+      const data = await res.json();
+      setReferralStatus({
+        checked: true,
+        valid: Boolean(data.valid),
+        required: Boolean(data.required),
+        message: data.message,
+        referrerName: data.referrer?.displayName
+      });
+    } catch (_) {}
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
 
     if (!fullName.trim()) {
@@ -82,12 +113,16 @@ export default function RegisterPage() {
       setError('Please enter a valid email address.');
       return;
     }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long.');
+      return;
+    }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (referralStatus.required && !referralCode.trim()) {
+      setError('A valid referral code is required to register.');
       return;
     }
     if (!termsAccepted) {
@@ -96,9 +131,7 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-
     try {
-      // Clear old session credentials first to guarantee clean account isolation
       if (typeof window !== 'undefined') {
         localStorage.removeItem('zibonbaba_token');
         localStorage.removeItem('zibonbaba_user');
@@ -106,272 +139,303 @@ export default function RegisterPage() {
         sessionStorage.clear();
       }
 
-      const body: Record<string, any> = {
-        fullName: fullName.trim(),
-        email: email.trim().toLowerCase(),
-        phone: phone.trim() || undefined,
-        password,
-        role: 'CUSTOMER',
-      };
-
-      if (referralCode.trim()) {
-        body.referralCode = referralCode.trim();
-      }
-
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          phone: phone.trim() || undefined,
+          password,
+          role: 'CUSTOMER',
+          referralCode: referralCode.trim() ? referralCode.trim().toUpperCase() : undefined
+        })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || data.message || 'Registration failed. Please try again.');
+        setError(data.error || 'Registration failed. Please check your details and try again.');
         return;
       }
 
-      // Establish fresh isolated session
-      if (data.accessToken && typeof window !== 'undefined') {
+      if (data.accessToken && data.user && typeof window !== 'undefined') {
         localStorage.setItem('zibonbaba_token', data.accessToken);
         localStorage.setItem('zibonbaba_user', JSON.stringify(data.user));
-        localStorage.setItem('zibonbaba_role', data.user.role);
-        document.cookie = `zibonbaba_token=${data.accessToken}; path=/; max-age=604800; SameSite=Lax`;
-        document.cookie = `zibonbaba_role=${data.user.role}; path=/; max-age=604800; SameSite=Lax`;
-        document.cookie = `zibonbaba_user=${encodeURIComponent(JSON.stringify(data.user))}; path=/; max-age=604800; SameSite=Lax`;
-
+        localStorage.setItem('zibonbaba_role', data.user.role || 'CUSTOMER');
         useStore.setState({
           isLoggedIn: true,
           token: data.accessToken,
-          role: 'customer',
-          username: data.user?.fullName || data.user?.email || 'User',
-          userEmail: data.user?.email || '',
-          cart: [],
-          orders: []
+          role: data.user.role || 'CUSTOMER',
+          username: data.user.fullName || data.user.email
         });
       }
 
       setSuccess(true);
+      setTimeout(() => {
+        router.push(safeRedirect || '/account');
+      }, 800);
     } catch {
-      setError('Could not connect to the server. Please try again later.');
+      setError('Unable to create your account right now. Please try again shortly.');
     } finally {
       setLoading(false);
     }
   };
 
-  if (success) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-950 text-white relative overflow-hidden px-4">
-        <Link
-          href="/"
-          className="absolute top-4 left-4 z-50 p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors border border-white/10 backdrop-blur-sm"
-        >
-          <ArrowLeft size={20} />
-        </Link>
-
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
-
-        <div className="relative z-10 w-full max-w-md text-center backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl p-8 sm:p-10 shadow-2xl">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-500/20 border border-green-500/30 rounded-2xl flex items-center justify-center mx-auto mb-5 text-green-400 shadow-glow">
-            <CheckCircle2 size={36} />
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white mb-2">
-            Welcome to Zibonbaba! 🎉
-          </h2>
-          <p className="text-gray-400 text-xs sm:text-sm mb-6 leading-relaxed">
-            Your customer account has been created with 100 welcome bonus loyalty points. Start shopping today!
-          </p>
-
-          <div className="flex flex-col gap-3">
-            <Link
-              href="/"
-              className="w-full inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-accent text-gray-950 font-black px-6 py-3.5 rounded-xl transition-all shadow-glow text-sm"
-            >
-              Start Shopping <ArrowRight size={16} />
-            </Link>
-            <Link
-              href="/login"
-              className="w-full inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-bold px-6 py-3 rounded-xl transition-all text-sm"
-            >
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gray-950 text-white py-10 px-4 sm:px-6">
-      {/* Back Button */}
-      <Link
-        href="/"
-        className="absolute top-4 left-4 z-50 p-2.5 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors border border-white/10 backdrop-blur-sm"
-        aria-label="Back to Home"
-      >
-        <ArrowLeft size={20} />
-      </Link>
-
-      {/* Background Gradients */}
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-950 to-gray-900" />
-        <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] rounded-full bg-primary/10 blur-[130px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-lg">
-        {/* Branding & Header */}
-        <div className="text-center mb-6">
-          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary shadow-glow mb-3">
-            <span className="text-2xl font-black text-gray-950">Z</span>
+    <div className="min-h-screen bg-[#F8F9FA] text-[#1F2937] flex flex-col justify-center py-10 px-4 sm:px-6">
+      <div className="max-w-md w-full mx-auto">
+        <div className="mb-6 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-[#1F2937] transition-colors"
+          >
+            <ArrowLeft size={16} /> Back to Marketplace
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-black text-primary tracking-tight">Create Customer Account</h1>
-          <p className="text-gray-400 text-xs sm:text-sm mt-1">
-            Join Zibonbaba to discover thousands of exclusive products and deals
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500">
+            <ShieldCheck size={14} className="text-[#22C55E]" /> Free Account
+          </span>
+        </div>
+
+        {/* Unified Brand Header */}
+        <div className="text-center mb-6">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FFC107] shadow-sm mb-3 hover:bg-[#FFB800] transition-colors"
+          >
+            <span className="text-2xl font-black text-[#1F2937]">Z</span>
+          </Link>
+          <h1 className="text-2xl font-bold text-[#1F2937] tracking-tight">
+            Create your Zibonbaba account
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Shop across verified vendors, track orders &amp; earn rewards
           </p>
         </div>
 
-        {/* Card Container */}
-        <div className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 space-y-6">
-          {/* Error Message */}
+        {/* Main Card */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8">
           {error && (
-            <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-3 text-xs sm:text-sm">
-              <AlertCircle size={16} className="shrink-0" />
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] rounded-xl px-4 py-3 mb-5 text-sm"
+            >
+              <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
+          {success && (
+            <div className="flex items-center gap-2.5 bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#1F2937] rounded-xl px-4 py-3 mb-5 text-sm font-medium">
+              <CheckCircle2 size={18} className="text-[#22C55E] shrink-0" />
+              <span>Account created! Redirecting to your account...</span>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field
-              id="reg-fullname"
-              label="Full Name"
-              value={fullName}
-              onChange={setFullName}
-              placeholder="e.g. John Doe"
-              icon={<User size={16} />}
-            />
-
-            <Field
-              id="reg-email"
-              label="Email Address"
-              type="email"
-              value={email}
-              onChange={setEmail}
-              placeholder="you@example.com"
-              icon={<Mail size={16} />}
-            />
-
-            <Field
-              id="reg-phone"
-              label="Phone Number"
-              type="tel"
-              value={phone}
-              onChange={setPhone}
-              placeholder="+880 1XXX-XXXXXX"
-              icon={<Phone size={16} />}
-              required={false}
-            />
-
-            {/* Customer Referral Code Field */}
-            <Field
-              id="reg-referral"
-              label="Referral Code"
-              value={referralCode}
-              onChange={setReferralCode}
-              placeholder="e.g. ZB8X9K2"
-              icon={<Tag size={16} />}
-              required={false}
-            />
-
-            <Field
-              id="reg-password"
-              label="Password"
-              type="password"
-              value={password}
-              onChange={setPassword}
-              placeholder="Min. 6 characters"
-              icon={<Lock size={16} />}
-            />
-
-            <Field
-              id="reg-confirm-password"
-              label="Confirm Password"
-              type="password"
-              value={confirmPassword}
-              onChange={setConfirmPassword}
-              placeholder="Re-enter your password"
-              icon={<Lock size={16} />}
-            />
-
-            {/* Terms Checkbox */}
-            <div className="pt-1">
-              <label htmlFor="terms-checkbox" className="flex items-start gap-2.5 cursor-pointer group">
-                <div className="relative mt-0.5 shrink-0">
-                  <input
-                    id="terms-checkbox"
-                    type="checkbox"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-4 h-4 border border-white/20 rounded bg-white/5 peer-checked:bg-primary peer-checked:border-primary transition-all flex items-center justify-center">
-                    {termsAccepted && <CheckCircle2 size={11} className="text-gray-950" />}
-                  </div>
-                </div>
-                <span className="text-xs text-gray-400 leading-relaxed select-none">
-                  I agree to the{' '}
-                  <span className="text-primary font-bold hover:underline cursor-pointer">Terms of Service</span>
-                  {' '}and{' '}
-                  <span className="text-primary font-bold hover:underline cursor-pointer">Privacy Policy</span>
-                </span>
+            <div>
+              <label htmlFor="reg-fullname" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                Full Name
               </label>
+              <div className="relative">
+                <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="reg-fullname"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                />
+              </div>
             </div>
 
-            {/* Submit Button */}
+            <div>
+              <label htmlFor="reg-email" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="reg-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-phone" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                Phone Number <span className="text-gray-400 font-normal">(optional)</span>
+              </label>
+              <div className="relative">
+                <Phone size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+880 1XXX-XXXXXX"
+                  className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="reg-password" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="reg-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Min 6 chars"
+                    autoComplete="new-password"
+                    className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="reg-confirm" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="reg-confirm"
+                    type={showConfirm ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter"
+                    autoComplete="new-password"
+                    className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((p) => !p)}
+                    aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1"
+                  >
+                    {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="reg-referral" className="block text-sm font-semibold text-[#1F2937] mb-1.5">
+                Referral Code{' '}
+                {!referralStatus.required && (
+                  <span className="text-gray-400 font-normal">(optional)</span>
+                )}
+              </label>
+              <div className="relative">
+                <Tag size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  id="reg-referral"
+                  type="text"
+                  required={referralStatus.required}
+                  value={referralCode}
+                  onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                  onBlur={() => validateReferralCode(referralCode)}
+                  placeholder="e.g. ZB10001"
+                  className="w-full bg-white border border-gray-300 text-[#1F2937] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 focus:border-[#FFC107]"
+                />
+              </div>
+              {referralStatus.checked && (
+                <p
+                  className={`mt-1 text-xs font-medium ${
+                    referralStatus.valid ? 'text-[#22C55E]' : 'text-[#EF4444]'
+                  }`}
+                >
+                  {referralStatus.valid
+                    ? `Valid referral code (Referred by ${referralStatus.referrerName || 'Member'})`
+                    : referralStatus.message || 'Invalid referral code.'}
+                </p>
+              )}
+            </div>
+
+            <label className="flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer pt-1">
+              <input
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                className="mt-0.5 rounded border-gray-300 text-[#FFC107] focus:ring-[#FFC107]"
+              />
+              <span>
+                I agree to the{' '}
+                <Link href="/terms" className="font-semibold text-amber-600 hover:underline">
+                  Terms of Service
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy-policy" className="font-semibold text-amber-600 hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
             <button
-              id="register-submit-btn"
               type="submit"
-              disabled={loading}
-              className="w-full bg-primary hover:bg-primary-accent text-gray-950 font-black py-3.5 rounded-xl transition-all shadow-glow hover:shadow-[0_0_25px_rgba(255,193,7,0.4)] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base mt-2"
+              disabled={loading || success}
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-bold py-3 px-4 rounded-xl text-sm shadow-sm transition-colors disabled:opacity-60"
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" />
-                  <span>Creating Account...</span>
+                  <Loader2 size={16} className="animate-spin" /> Creating account...
                 </>
               ) : (
                 <>
-                  <span>Create Customer Account</span>
-                  <ArrowRight size={16} />
+                  Create Account <ArrowRight size={16} />
                 </>
               )}
             </button>
           </form>
 
-          {/* Login Link */}
-          <div className="pt-2 border-t border-white/10 space-y-2">
-            <p className="text-center text-xs sm:text-sm text-gray-400">
+          <div className="mt-6 pt-5 border-t border-gray-100 text-center">
+            <p className="text-sm text-gray-600">
               Already have an account?{' '}
-              <Link
-                href="/customer/login"
-                className="text-primary hover:text-yellow-300 font-bold transition-colors"
-              >
+              <Link href={loginHref} className="font-bold text-amber-600 hover:text-amber-700">
                 Sign In
-              </Link>
-            </p>
-            <p className="text-center text-xs text-gray-500">
-              Want to sell products?{' '}
-              <Link
-                href="/seller/register"
-                className="text-gray-400 hover:text-primary transition-colors"
-              >
-                Open a Seller Store
               </Link>
             </p>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F8F9FA] flex items-center justify-center text-sm text-gray-500">
+          Loading registration...
+        </div>
+      }
+    >
+      <UnifiedRegisterForm />
+    </Suspense>
   );
 }

@@ -258,13 +258,13 @@ export default function MobileDashboard() {
         </p>
         <div className="flex flex-col w-full max-w-[240px] gap-2.5">
           <Link
-            href="/customer/login"
+            href="/login"
             className="w-full bg-primary hover:bg-primary-dark text-neutral-dark font-black text-xs py-3 rounded-lg shadow-sm text-center transition-colors"
           >
             Sign In
           </Link>
           <Link
-            href="/customer/register"
+            href="/register"
             className="w-full border border-neutral-light/30 hover:bg-white/10 text-white font-bold text-xs py-3 rounded-lg text-center transition-colors"
           >
             Register

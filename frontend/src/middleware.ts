@@ -129,7 +129,9 @@ export function middleware(request: NextRequest) {
   // 5. CUSTOMER ACCOUNT AREA PROTECTION
   if (pathname.startsWith('/account')) {
     if (!token) {
-      return NextResponse.redirect(new URL('/customer/login', request.url));
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
     }
   }
 
