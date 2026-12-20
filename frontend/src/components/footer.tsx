@@ -273,7 +273,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Copyright */}
-      <div className="bg-slate-950 py-5 border-t border-slate-800/80 text-center text-xs text-slate-400">
+      <div className="bg-slate-950 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-5 border-t border-slate-800/80 text-center text-xs text-slate-400">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-8 flex flex-col gap-3">
           <div className="flex flex-col md:flex-row items-center justify-between gap-3">
             <p className="flex items-center gap-1.5 whitespace-nowrap">
