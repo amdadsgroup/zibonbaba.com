@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { useStore, Product } from '@/store/useStore';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import MobileHomepage from '@/components/mobile-homepage';
 import MobileCategoryPage from '@/components/mobile-category-page';
 import MobileCart from '@/components/mobile-cart';
 import MobileDashboard from '@/components/mobile-dashboard';
@@ -130,12 +129,12 @@ export default function HomePage() {
     [categories]
   );
 
-  // Mobile PWA Tab View (preserved 100%)
+  // Mobile bottom-navigation tab views (Categories / Cart / Account).
+  // The Home tab intentionally renders the SAME unified homepage below on every device.
   if (isMounted && isMobile) {
     if (mobileTab === 'categories') return <MobileCategoryPage />;
     if (mobileTab === 'cart') return <MobileCart />;
     if (mobileTab === 'account') return <MobileDashboard />;
-    return <MobileHomepage />;
   }
 
   const activeBanner =
@@ -172,13 +171,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen zb-ambient-bg text-[#1F2937] pb-16">
-      <div className="max-w-[1440px] mx-auto px-4 lg:px-8 pt-6 space-y-10">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-8 pt-4 sm:pt-6 space-y-7 sm:space-y-10 overflow-x-clip">
         {/* =====================================================================
             1. PREMIUM ASYMMETRIC CAMPAIGN HERO GRID
            ===================================================================== */}
         <section aria-label="Featured Campaigns" className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Primary Featured Hero Card */}
-          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[340px] sm:min-h-[400px] flex items-end group">
+          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[280px] sm:min-h-[400px] flex items-end group">
             <img
               src={activeBanner.image}
               alt={activeBanner.title}
@@ -237,7 +236,7 @@ export default function HomePage() {
           </div>
 
           {/* Right Secondary Promotional Cards */}
-          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-4 flex sm:grid sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
             {secondaryCampaigns.map((card) => (
               <button
                 key={card.title}
@@ -246,7 +245,7 @@ export default function HomePage() {
                   setSelectedCategory(card.category);
                   document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="relative rounded-2xl overflow-hidden glass-primary min-h-[120px] flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="relative rounded-2xl overflow-hidden glass-primary min-h-[120px] min-w-[240px] sm:min-w-0 snap-start shrink-0 sm:shrink flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <img
                   src={card.image}
@@ -291,7 +290,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            <div className="flex sm:grid sm:grid-cols-4 lg:grid-cols-8 gap-3 overflow-x-auto sm:overflow-visible snap-x pb-1 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
               {activeCategories.map((cat) => {
                 const isActive = selectedCategory === cat;
                 return (
@@ -302,7 +301,7 @@ export default function HomePage() {
                       setSelectedCategory(isActive ? 'All' : cat);
                       document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className={`p-3.5 rounded-2xl text-left transition-all flex flex-col justify-between gap-2 ${
+                    className={`p-3.5 rounded-2xl text-left transition-all flex flex-col justify-between gap-2 min-w-[120px] sm:min-w-0 snap-start shrink-0 sm:shrink ${
                       isActive
                         ? 'bg-[#FFC107] text-[#1F2937] shadow-sm border border-[#FFB800]'
                         : 'glass-secondary hover:-translate-y-0.5 hover:bg-white/90 text-[#1F2937]'
@@ -350,7 +349,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {flashDeals.map((prod: Product) => (
                 <GlassProductCard
                   key={prod.id}
@@ -371,7 +370,7 @@ export default function HomePage() {
         <section id="marketplace-catalog" aria-label="Product Catalog" className="space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="p-1 glass-subtle rounded-xl inline-flex items-center gap-1">
+              <div className="p-1 glass-subtle rounded-xl inline-flex items-center gap-1 max-w-full overflow-x-auto">
                 {(
                   [
                     { id: 'trending', label: 'Trending Products' },
@@ -383,7 +382,7 @@ export default function HomePage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                       activeTab === tab.id
                         ? 'bg-[#FFC107] text-[#1F2937] shadow-xs'
                         : 'text-gray-600 hover:text-[#1F2937] hover:bg-white/70'
@@ -483,7 +482,7 @@ export default function HomePage() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {tabProducts.map((prod: Product) => (
                 <GlassProductCard
                   key={prod.id}

@@ -353,6 +353,27 @@ export default function MobileHeader() {
                     <span>{language === 'en' ? 'All Categories Catalog' : 'সব ক্যাটালগ ক্যাটাগরি'}</span>
                     <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                   </button>
+                  {[
+                    { href: '/brands', en: 'All Brands', bn: 'সব ব্র্যান্ড' },
+                    { href: '/offers', en: 'Offers', bn: 'অফার' },
+                    { href: '/shops', en: 'All Shops', bn: 'সব শপ' },
+                    { href: '/category/apparel-fashion', en: 'Men Clothing & Fashion', bn: 'পুরুষের পোশাক' },
+                    { href: '/category/electronics', en: 'Computer & Accessories', bn: 'কম্পিউটার ও এক্সেসরিজ' },
+                    { href: '/', en: 'Compare List', bn: 'তুলনা তালিকা' }
+                  ].map((item) => (
+                    <Link
+                      key={item.en}
+                      href={item.href}
+                      onClick={() => {
+                        setMobileTab('home');
+                        setShowDrawerMenu(false);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      <span>{language === 'en' ? item.en : item.bn}</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    </Link>
+                  ))}
                   <Link
                     href="/wishlist"
                     onClick={() => setShowDrawerMenu(false)}
