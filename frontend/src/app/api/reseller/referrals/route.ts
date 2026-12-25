@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       }),
       prisma.financialLedgerEntry.findMany({
         where: {
-          beneficiaryUserId: userId,
+          userId,
           ledgerCategory: { in: ['RESELLER_EARNINGS', 'PAYOUT_SETTLEMENT', 'REFUND_ADJUSTMENT'] }
         },
         orderBy: { createdAt: 'desc' },

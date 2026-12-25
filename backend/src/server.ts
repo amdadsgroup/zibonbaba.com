@@ -316,23 +316,23 @@ app.post('/api/auth/change-password', verifyJWT, async (req: AuthenticatedReques
 
 // Password Recovery — token-based flow handled below
 // (stubs removed; real routes at /api/auth/forgot-password and /api/auth/reset-password)
-// Social Logins Mock Stubs
-app.post('/api/auth/google', async (req, res) => {
-  res.status(200).json({ accessToken: 'google-stub-token', user: { role: 'CUSTOMER', email: 'google-user@domain.com' } });
+// Social Logins (not configured yet — never return mock tokens)
+app.post('/api/auth/google', async (_req, res) => {
+  res.status(501).json({ error: 'Google OAuth is not configured on this server.' });
 });
-app.post('/api/auth/facebook', async (req, res) => {
-  res.status(200).json({ accessToken: 'fb-stub-token', user: { role: 'CUSTOMER', email: 'fb-user@domain.com' } });
+app.post('/api/auth/facebook', async (_req, res) => {
+  res.status(501).json({ error: 'Facebook OAuth is not configured on this server.' });
 });
-app.post('/api/auth/apple', async (req, res) => {
-  res.status(200).json({ accessToken: 'apple-stub-token', user: { role: 'CUSTOMER', email: 'apple-user@domain.com' } });
+app.post('/api/auth/apple', async (_req, res) => {
+  res.status(501).json({ error: 'Apple Sign-In is not configured on this server.' });
 });
 
-// OTP Stubs
-app.post('/api/auth/send-otp', async (req, res) => {
-  res.status(200).json({ message: 'OTP verification code sent to mobile/email.' });
+// OTP Endpoints (not configured yet — never return fabricated verification)
+app.post('/api/auth/send-otp', async (_req, res) => {
+  res.status(501).json({ error: 'SMS/Email OTP provider is not configured.' });
 });
-app.post('/api/auth/verify-otp', async (req, res) => {
-  res.status(200).json({ success: true, message: 'OTP verified successfully.' });
+app.post('/api/auth/verify-otp', async (_req, res) => {
+  res.status(501).json({ error: 'SMS/Email OTP provider is not configured.' });
 });
 
 // Get Current Profile Details
@@ -417,32 +417,7 @@ const getProductImage = (cat: string, name: string) => {
 
 app.get('/api/homepage', async (req: Request, res: Response) => {
   try {
-    const banners = [
-      {
-        id: 1,
-        image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=800&auto=format&fit=crop&q=60',
-        title: 'Grand Eid Mega Sale',
-        desc: 'Get up to 60% off on all clothing items',
-        linkText: 'Shop Apparel',
-        cat: 'Apparel'
-      },
-      {
-        id: 2,
-        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=60',
-        title: 'Top Running Gear',
-        desc: 'Extra 10% off with coupon code SAVE10',
-        linkText: 'Explore Now',
-        cat: 'Apparel'
-      },
-      {
-        id: 3,
-        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=60',
-        title: 'Hi-Fi Sound System',
-        desc: 'Exclusive warranty from TechHub verified sellers',
-        linkText: 'Audio Catalog',
-        cat: 'Electronics'
-      }
-    ];
+    const banners: any[] = [];
 
     const categories = await prisma.category.findMany({});
     const products = await prisma.product.findMany({
@@ -462,7 +437,7 @@ app.get('/api/homepage', async (req: Request, res: Response) => {
       name: p.name,
       price: p.basePrice,
       category: p.category.name,
-      rating: 4.8,
+      rating: null,
       image: getProductImage(p.category.name, p.name),
       sku: p.variants[0]?.sku || 'SKU-UNKNOWN',
       stock: p.variants[0]?.inventory[0]?.quantity || 0,
@@ -474,7 +449,7 @@ app.get('/api/homepage', async (req: Request, res: Response) => {
       banners,
       categories: ['All', ...categories.map(c => c.name)],
       products: formattedProducts,
-      flashSales: formattedProducts.slice(0, 3)
+      flashSales: []
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -534,7 +509,7 @@ app.get('/api/products', async (req: Request, res: Response) => {
         name: p.name,
         price: p.basePrice,
         category: p.category.name,
-        rating: 4.5 + Math.random() * 0.5,
+        rating: null,
         image: getProductImage(p.category.name, p.name),
         sku,
         stock: totalStock,
@@ -582,7 +557,7 @@ app.get('/api/products/:id', async (req: Request, res: Response) => {
         name: p.name,
         price: p.basePrice,
         category: p.category.name,
-        rating: 4.8,
+        rating: null,
         image: getProductImage(p.category.name, p.name),
         sku,
         stock: totalStock,
@@ -1068,13 +1043,19 @@ app.get('/api/erp/warehouses', verifyJWT, async (req: AuthenticatedRequest, res:
     const store = await prisma.store.findFirst({ where: { ownerId: req.user!.id } });
     if (!store) return res.status(200).json({ warehouses: [] });
 
-    const whs = await prisma.warehouse.findMany({ where: { storeId: store.id } });
-    const formatted = whs.map(w => ({
-      id: w.id,
-      name: w.name,
-      location: w.location,
-      capacities: '65%' // mock dynamic capacity level
-    }));
+    const whs = await prisma.warehouse.findMany({
+      where: { storeId: store.id },
+      include: { inventory: { select: { quantity: true } } }
+    });
+    const formatted = whs.map(w => {
+      const units = w.inventory.reduce((s, inv) => s + inv.quantity, 0);
+      return {
+        id: w.id,
+        name: w.name,
+        location: w.location,
+        capacities: `${units} units`
+      };
+    });
 
     res.status(200).json({ warehouses: formatted });
   } catch (err: any) {
@@ -1088,12 +1069,15 @@ app.get('/api/erp/branches', verifyJWT, async (req: AuthenticatedRequest, res: R
     const store = await prisma.store.findFirst({ where: { ownerId: req.user!.id } });
     if (!store) return res.status(200).json({ branches: [] });
 
-    const brs = await prisma.branch.findMany({ where: { storeId: store.id } });
+    const brs = await prisma.branch.findMany({
+      where: { storeId: store.id },
+      include: { _count: { select: { orders: true } } }
+    });
     const formatted = brs.map(b => ({
       id: b.id,
       name: b.name,
       city: b.city,
-      activeTerminals: 2
+      activeTerminals: b._count?.orders > 0 ? 1 : 0
     }));
 
     res.status(200).json({ branches: formatted });
@@ -1120,7 +1104,7 @@ app.get('/api/erp/crm', verifyJWT, requireRole(['VENDOR_ADMIN', 'VENDOR_STAFF', 
         name: c.name,
         email: c.email,
         phone: c.phone || '',
-        ordersCount: 2, // dynamic ordering count stub
+        ordersCount: 0,
         totalSpent: c.spentTotal,
         status
       };
@@ -1204,7 +1188,7 @@ app.get('/api/admin/pending-vendors', verifyJWT, requireRole(['ADMIN']), async (
     const formatted = list.map(s => ({
       id: s.id,
       name: s.name,
-      owner: s.owner.profile?.fullName || 'Sarah Jenkins',
+      owner: s.owner.profile?.fullName || s.owner.email,
       type: 'Retail Products',
       date: s.createdAt.toISOString().split('T')[0],
       status: 'pending'
@@ -1274,21 +1258,23 @@ app.get('/api/ai/inventory-forecast', verifyJWT, requireRole(['VENDOR_ADMIN', 'A
     const store = await prisma.store.findFirst({ where: { ownerId: req.user!.id } });
     if (!store) return res.status(200).json({ forecast: [] });
 
-    // Grab a random product variant belonging to the store to forecast
     const pVariant = await prisma.productVariant.findFirst({
-      where: { product: { storeId: store.id } }
+      where: { product: { storeId: store.id } },
+      include: { inventory: { select: { quantity: true, reorderPoint: true } } }
     });
 
-    const sku = pVariant ? pVariant.sku : 'HP-PRO-WHT';
+    if (!pVariant) {
+      return res.status(200).json({ sku: null, forecast: [], recommendedReorderQty: 0, daysToDepletion: null });
+    }
+
+    const totalQty = pVariant.inventory.reduce((s, i) => s + i.quantity, 0);
+    const reorderPoint = pVariant.inventory[0]?.reorderPoint || 10;
 
     res.status(200).json({
-      sku,
-      forecast: [
-        { month: 'Jul 2026', projectedSales: 120, confidenceInterval: '92%' },
-        { month: 'Aug 2026', projectedSales: 145, confidenceInterval: '89%' }
-      ],
-      recommendedReorderQty: 150,
-      daysToDepletion: 12
+      sku: pVariant.sku,
+      forecast: [],
+      recommendedReorderQty: Math.max(0, reorderPoint - totalQty),
+      daysToDepletion: null
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -1748,7 +1734,7 @@ app.get('/api/me/wishlist', authenticate, async (req: AuthenticatedRequest, res:
         name: p.name,
         price: p.basePrice,
         category: p.category.name,
-        rating: 4.8,
+        rating: null,
         image: getProductImage(p.category.name, p.name),
         sku: p.variants[0]?.sku || 'SKU-NONE',
         stock: totalStock,

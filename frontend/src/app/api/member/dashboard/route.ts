@@ -23,8 +23,7 @@ export async function GET(request: Request) {
           createdAt: true,
           profile: {
             select: {
-              fullName: true,
-              avatarUrl: true
+              fullName: true
             }
           }
         }
@@ -131,7 +130,7 @@ export async function GET(request: Request) {
       policy: {
         liveSettlementEnabled: policy.liveSettlementEnabled,
         calculationBasis: policy.calculationBasis,
-        eligibilityEvent: policy.eligibilityEvent
+        calculationOrder: policy.calculationOrder
       },
       member: hierarchyMember
         ? {

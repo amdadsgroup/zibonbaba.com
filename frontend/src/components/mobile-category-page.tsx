@@ -52,20 +52,6 @@ export default function MobileCategoryPage() {
           </span>
         </div>
 
-        {/* Promo banner inside category */}
-        <div className="relative rounded-lg overflow-hidden h-20 bg-neutral-dark mb-4 shadow-sm border border-black/5">
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 z-10"></div>
-          <img 
-            src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=500&auto=format&fit=crop&q=60" 
-            alt="promo" 
-            className="w-full h-full object-cover" 
-          />
-          <div className="absolute inset-y-0 left-3.5 z-20 flex flex-col justify-center text-white">
-            <span className="text-[7px] font-black uppercase text-primary tracking-widest">Flash Promotion</span>
-            <p className="text-[10px] font-black leading-tight">Up to 25% Off SKU Direct</p>
-          </div>
-        </div>
-
         {/* Products list inside active category */}
         {filteredProducts.length === 0 ? (
           <div className="text-center py-10 bg-neutral-light/50 border border-neutral-light rounded-md">

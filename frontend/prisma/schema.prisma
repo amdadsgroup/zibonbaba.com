@@ -19,7 +19,7 @@ model User {
   phone               String?
   passwordHash        String
   role                String    @default("CUSTOMER")
-  // ADMIN | FINANCE_ADMIN | OPERATIONS_MANAGER | MANAGER | ACCOUNTANT | CUSTOMER_SUPPORT |
+  // SUPER_ADMIN | ADMIN | MANAGER | ACCOUNTANT | CUSTOMER_SUPPORT |
   // MARKETING | WAREHOUSE_MANAGER | INVENTORY_MANAGER | DELIVERY_MANAGER |
   // VENDOR_ADMIN | VENDOR_STAFF | CUSTOMER | RESELLER | DELIVERY_MAN
   status              String    @default("PENDING")
@@ -971,7 +971,7 @@ model CommissionPolicy {
   hierarchyDeductedFrom     String   @default("PLATFORM_MARGIN") // PLATFORM_MARGIN | VENDOR_SHARE | PENDING_APPROVAL
   referralCodeRequired      Boolean  @default(false)
   maxUplineLevels           Int      @default(10)
-  liveSettlementEnabled     Boolean  @default(false) // Disabled until Platform Administrator approves policy
+  liveSettlementEnabled     Boolean  @default(false) // Disabled until Super Admin approves policy
   approvedById              String?
   approvedAt                DateTime?
   notes                     String?

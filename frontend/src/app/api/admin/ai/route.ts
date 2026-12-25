@@ -29,21 +29,23 @@ export async function POST(request: Request) {
 
     const totalRevenue = orderAggregates._sum.total || 0;
     const totalOrders = orderAggregates._count.id || 0;
+    const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
     const lowerPrompt = prompt.toLowerCase();
     let reply = '';
 
     if (lowerPrompt.includes('sales') || lowerPrompt.includes('revenue') || lowerPrompt.includes('forecast')) {
-      const forecastRevenue = (totalRevenue * 1.32).toFixed(2);
-      reply = `📈 **Revenue & Growth Forecast**: Current total platform GMV stands at ৳${totalRevenue.toLocaleString()} BDT across ${totalOrders} lifetime orders. Based on recent checkout acceleration, next month's forecast is projected at ৳${forecastRevenue} BDT (+32% MoM growth).`;
+      reply = totalOrders > 0
+        ? `📈 **Live Revenue Summary**: Current verified platform GMV is ৳${totalRevenue.toLocaleString()} BDT across ${totalOrders} order(s) (average order value: ৳${avgOrderValue.toFixed(2)} BDT).`
+        : `📈 **Live Revenue Summary**: No completed orders have been recorded yet (৳0 BDT across 0 orders). Revenue summaries will update automatically as real orders are placed.`;
     } else if (lowerPrompt.includes('stock') || lowerPrompt.includes('inventory') || lowerPrompt.includes('reorder')) {
-      reply = `📦 **Inventory Optimization Report**: Currently cataloging ${productCount} active products. There are **${lowStockCount} inventory items** operating at or below the minimum reorder threshold (≤ 5 units). Recommend generating automated purchase requisitions for warehouse restocking.`;
+      reply = `📦 **Inventory Summary**: Currently tracking ${productCount} product(s) in the database, with **${lowStockCount} inventory record(s)** at or below the low-stock threshold (≤ 5 units).`;
     } else if (lowerPrompt.includes('fraud') || lowerPrompt.includes('anomaly') || lowerPrompt.includes('security')) {
-      reply = `🛡️ **Security & Anomaly Defense**: Anomaly Shield is operational. Real-time rate limiters and session locks are actively monitoring auth handshakes. No unauthorized privilege escalations detected in the last 24 hours.`;
+      reply = `🛡️ **Security Status**: RBAC authorization, session revocation, and audit logging are active. Review the Security & Audit Logs modules for live login history and session records.`;
     } else if (lowerPrompt.includes('vendor') || lowerPrompt.includes('seller') || lowerPrompt.includes('kyc')) {
-      reply = `🏪 **Merchant Ecosystem Status**: There are currently **${pendingSellers} pending seller KYC applications** awaiting administrative review in the verification queue. Processing these will expand active catalog capacity.`;
+      reply = `🏪 **Merchant Ecosystem Status**: There are currently **${pendingSellers} pending seller KYC application(s)** awaiting review in the verification queue.`;
     } else {
-      reply = `🤖 **Zibonbaba Core AI Analysis**: Platform metrics are stable. Total GMV: ৳${totalRevenue.toLocaleString()} BDT, Total Products: ${productCount}, Active Orders: ${totalOrders}. What specific department (Sales, Inventory, Security, Logistics) would you like me to inspect?`;
+      reply = `🤖 **Zibonbaba Live Platform Summary**: Total GMV: ৳${totalRevenue.toLocaleString()} BDT | Products: ${productCount} | Orders: ${totalOrders} | Pending Seller Approvals: ${pendingSellers} | Low-Stock Alerts: ${lowStockCount}.`;
     }
 
     return NextResponse.json({

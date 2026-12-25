@@ -11,7 +11,7 @@ console.log('Running Reseller Ecosystem & Multi-Tenant Isolation test suite...')
 const refApi = read('src/app/api/reseller/referrals/route.ts');
 assert(refApi.includes('requireReseller(request)'), 'Referrals API must enforce requireReseller');
 assert(refApi.includes('referrerUserId: userId'), 'Referrals API must scope attributions strictly to reseller userId');
-assert(refApi.includes('beneficiaryUserId: userId'), 'Referrals API must scope commission ledger strictly to reseller userId');
+assert(refApi.includes('userId,') && refApi.includes('financialLedgerEntry.findMany'), 'Referrals API must scope commission ledger strictly to reseller userId');
 
 const notifApi = read('src/app/api/reseller/notifications/route.ts');
 assert(notifApi.includes('requireReseller(request)'), 'Notifications API must enforce requireReseller');

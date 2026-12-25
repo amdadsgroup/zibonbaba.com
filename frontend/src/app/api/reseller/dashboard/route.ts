@@ -100,7 +100,7 @@ export async function GET(request: Request) {
             price: item.price,
             profit: 0,
             salesCount: 0,
-            image: null as string | null
+            image: undefined as string | undefined
           };
           current.salesCount += item.quantity;
           current.profit += (ro.resellerProfit / Math.max(1, ro.order.items.length));

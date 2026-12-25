@@ -18,13 +18,19 @@ export default function PosRegisterPage() {
     posCheckout,
     clearPosCart,
     crmCustomers,
+    branches,
+    categories,
+    username,
   } = useStore();
 
   const [barcodeInput, setBarcodeInput] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
-  const [activeBranch, setActiveBranch] = useState('Dhanmondi Branch');
+  const [activeBranch, setActiveBranch] = useState('');
   const [receiptOrder, setReceiptOrder] = useState<any>(null);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
+
+  const selectedBranchName = activeBranch || branches[0]?.name || 'Primary Store Terminal';
+  const posCategories = categories && categories.length > 0 ? categories : ['All'];
 
   // Filter state
   const [selectedCat, setSelectedCat] = useState('All');
@@ -53,7 +59,7 @@ export default function PosRegisterPage() {
       alert('Cart is empty.');
       return;
     }
-    const order = posCheckout(activeBranch, selectedCustomerId || undefined);
+    const order = posCheckout(selectedBranchName, selectedCustomerId || undefined);
     if (order) {
       setReceiptOrder(order);
       setShowReceiptModal(true);
@@ -73,19 +79,25 @@ export default function PosRegisterPage() {
         <div>
           <h1 className="text-3xl font-extrabold text-neutral-dark">POS Cashier Terminal</h1>
           <p className="text-xs text-neutral-muted mt-1">
-            Active Terminal: Dhanmondi Terminal #1 | Connected to Main Warehouse Sync
+            Active Terminal: {selectedBranchName} | Connected to Live Inventory Sync
           </p>
         </div>
         <div className="flex gap-3">
-          <select
-            value={activeBranch}
-            onChange={(e) => setActiveBranch(e.target.value)}
-            className="bg-white border border-neutral-light rounded p-2 text-xs font-bold text-neutral-dark outline-none focus:border-primary"
-          >
-            <option value="Dhanmondi Branch">Dhanmondi Branch</option>
-            <option value="Agrabad Outlet">Agrabad Outlet</option>
-            <option value="Sylhet Branch">Sylhet Branch</option>
-          </select>
+          {branches.length > 0 ? (
+            <select
+              value={selectedBranchName}
+              onChange={(e) => setActiveBranch(e.target.value)}
+              className="bg-white border border-neutral-light rounded p-2 text-xs font-bold text-neutral-dark outline-none focus:border-primary"
+            >
+              {branches.map((b) => (
+                <option key={b.id} value={b.name}>{b.name}</option>
+              ))}
+            </select>
+          ) : (
+            <span className="bg-white border border-neutral-light rounded px-3 py-2 text-xs font-semibold text-neutral-muted">
+              No store branches configured yet
+            </span>
+          )}
         </div>
       </div>
 
@@ -132,7 +144,7 @@ export default function PosRegisterPage() {
 
           {/* Quick Categories Bar */}
           <div className="flex gap-2 overflow-x-auto pb-2">
-            {['All', 'Electronics', 'Home & Kitchen', 'Apparel'].map((cat) => (
+            {posCategories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCat(cat)}
@@ -146,6 +158,11 @@ export default function PosRegisterPage() {
           </div>
 
           {/* Catalog Grid */}
+          {catalogProducts.length === 0 ? (
+            <div className="bg-white p-10 rounded-lg border border-neutral-light text-center text-xs text-neutral-muted">
+              No products available in catalog yet.
+            </div>
+          ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {catalogProducts.map((p) => (
               <button
@@ -168,6 +185,7 @@ export default function PosRegisterPage() {
               </button>
             ))}
           </div>
+          )}
         </div>
 
         {/* Right Column: POS Cart Checkout */}
@@ -305,7 +323,7 @@ export default function PosRegisterPage() {
               <div className="text-center border-b border-neutral-muted/30 pb-2">
                 <p className="font-bold uppercase">Zibonbaba.com Marketplace</p>
                 <p>Branch: {receiptOrder.branchName}</p>
-                <p>Terminal #1 | Cashier ID: Sarah</p>
+                <p>Cashier: {username || 'Authorized Staff'}</p>
                 <p>Date: {receiptOrder.date}</p>
               </div>
 
@@ -326,7 +344,7 @@ export default function PosRegisterPage() {
 
               <div className="border-t border-neutral-muted/30 pt-2 space-y-1 text-right">
                 <p>Subtotal: ৳{subtotal.toFixed(2)}</p>
-                {discount > 0 && <p className="text-success">Discount ({posDiscountPercent}%): -${discount.toFixed(2)}</p>}
+                {discount > 0 && <p className="text-success">Discount ({posDiscountPercent}%): -৳{discount.toFixed(2)}</p>}
                 <p>Tax (8%): ৳{tax.toFixed(2)}</p>
                 <p className="font-bold border-t border-neutral-muted/20 pt-1 text-sm">
                   Grand Total: ৳{receiptOrder.total.toFixed(2)}

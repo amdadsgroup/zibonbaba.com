@@ -38,6 +38,7 @@ export default function MobileDashboard() {
     role, 
     setRole, 
     mobileTab,
+    notifications,
     logout 
   } = useStore();
 
@@ -284,7 +285,7 @@ export default function MobileDashboard() {
           </div>
           <div>
             <h2 className="text-xs font-black text-neutral-dark leading-tight">{profileName || username || 'My Account'}</h2>
-            <p className="text-[9px] text-neutral-muted mt-0.5 leading-none">Customer Account Tier: VIP Member</p>
+            <p className="text-[9px] text-neutral-muted mt-0.5 leading-none uppercase">Account Role: {role || 'Customer'}</p>
           </div>
         </div>
         
@@ -584,10 +585,10 @@ export default function MobileDashboard() {
             </span>
           </div>
 
-          {/* Add Funds Simulator */}
+          {/* Wallet Recharge */}
           <div className="bg-white p-4 rounded-lg border border-neutral-light shadow-sm space-y-3">
             <h3 className="text-[10px] font-black text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-1.5">
-              Add Funds Simulator
+              Wallet Balance Top-Up
             </h3>
             {walletSuccess && (
               <div className="bg-success/15 border border-success text-success text-[9px] p-2 rounded font-semibold flex items-center gap-1">
@@ -608,7 +609,7 @@ export default function MobileDashboard() {
                 />
               </div>
               <button type="submit" className="w-full zb-dashboard-bg hover:zb-dashboard-bg text-[#1F2937] text-[10px] font-black py-2 rounded-md active:scale-95 transition-transform">
-                Simulate Gateway Recharge
+                Request Wallet Deposit
               </button>
             </form>
           </div>
@@ -646,13 +647,23 @@ export default function MobileDashboard() {
       {activeTab === 'notifications' && (
         <div className="space-y-4">
           <h3 className="text-xs font-black text-neutral-dark uppercase mb-3">Notifications Log</h3>
-          <div className="space-y-2">
-            <div className="bg-white p-3 rounded-lg border border-neutral-light shadow-sm">
-              <span className="text-[8px] text-neutral-muted font-bold block mb-1">System, Account Creation</span>
-              <h4 className="text-[10px] font-black text-neutral-dark">Welcome to Zibonbaba!</h4>
-              <p className="text-[9px] text-neutral-body mt-0.5 leading-snug">Explore the best deals in the marketplace.</p>
+          {(!notifications || notifications.length === 0) ? (
+            <p className="text-center text-[10px] text-neutral-muted py-10 bg-white rounded border border-neutral-light shadow-sm">
+              No notifications yet.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {notifications.map((n: any) => (
+                <div key={n.id} className="bg-white p-3 rounded-lg border border-neutral-light shadow-sm">
+                  <span className="text-[8px] text-neutral-muted font-bold block mb-1">
+                    {n.type || 'INFO'} · {n.createdAt ? new Date(n.createdAt).toLocaleDateString() : ''}
+                  </span>
+                  <h4 className="text-[10px] font-black text-neutral-dark">{n.title}</h4>
+                  <p className="text-[9px] text-neutral-body mt-0.5 leading-snug">{n.body}</p>
+                </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       )}
     </div>

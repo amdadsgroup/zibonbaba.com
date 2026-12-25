@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useStore } from '@/store/useStore';
 import {
   Building,
@@ -10,12 +10,19 @@ import {
   Send,
   Plus,
   DollarSign,
-  Briefcase,
   CheckCircle,
   Truck,
   Sparkles,
   Bot
 } from 'lucide-react';
+
+interface ExpenseEntry {
+  id: string;
+  desc: string;
+  category: string;
+  amount: number;
+  date: string;
+}
 
 export default function ErpDashboardPage() {
   const {
@@ -24,6 +31,8 @@ export default function ErpDashboardPage() {
     addCustomer,
     warehouses,
     branches,
+    username,
+    token
   } = useStore();
 
   const [activeTab, setActiveTab] = useState<'inventory' | 'crm' | 'suppliers' | 'expenses' | 'ai'>('inventory');
@@ -33,21 +42,46 @@ export default function ErpDashboardPage() {
   const [custEmail, setCustEmail] = useState('');
   const [custPhone, setCustPhone] = useState('');
 
-  // Expense States
-  const [expenses, setExpenses] = useState([
-    { id: 'exp-1', desc: 'AWS S3 Cloudinary Storage hosting', category: 'Infrastructure', amount: 350.00, date: '2026-07-10' },
-    { id: 'exp-2', desc: 'Gulshan Outlet Office rent', category: 'Operations', amount: 1200.00, date: '2026-07-01' },
-    { id: 'exp-3', desc: 'POS thermal receipt rolls purchase', category: 'Supplies', amount: 85.00, date: '2026-07-12' }
-  ]);
+  // Expense States (loaded from live DB)
+  const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
+  const [expenseError, setExpenseError] = useState<string | null>(null);
   const [expDesc, setExpDesc] = useState('');
   const [expCat, setExpCat] = useState('Infrastructure');
   const [expAmt, setExpAmt] = useState('');
 
-  // AI Chat Assistant States
+  // AI Chat Assistant States (wired to live /api/admin/ai or live inventory summary)
   const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
   const [chatHistory, setChatHistory] = useState<Array<{ sender: 'user' | 'bot'; text: string }>>([
-    { sender: 'bot', text: 'Hello! I am your Zibonbaba AI Business Assistant. Ask me about stock forecasts, fraud indicators, or revenue velocities.' }
+    { sender: 'bot', text: 'Hello! I am your Zibonbaba Analytics Assistant. Ask about live inventory alerts, sales totals, or pending vendor approvals.' }
   ]);
+
+  const getAuthHeaders = useCallback(() => {
+    const t = token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
+    return {
+      'Content-Type': 'application/json',
+      ...(t ? { Authorization: `Bearer ${t}` } : {})
+    };
+  }, [token]);
+
+  useEffect(() => {
+    fetch('/api/erp/expenses', { headers: getAuthHeaders() })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.expenses)) {
+          setExpenses(
+            data.expenses.map((e: any) => ({
+              id: e.id,
+              desc: e.desc,
+              category: e.category,
+              amount: Number(e.amount || 0),
+              date: e.date ? String(e.date).split('T')[0] : ''
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, [getAuthHeaders]);
 
   const handleAddCustomer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +90,7 @@ export default function ErpDashboardPage() {
       id: 'cust-' + (crmCustomers.length + 1),
       name: custName,
       email: custEmail,
-      phone: custPhone || '+880170000000',
+      phone: custPhone || '',
       ordersCount: 0,
       totalSpent: 0.00,
       status: 'New',
@@ -66,47 +100,80 @@ export default function ErpDashboardPage() {
     setCustPhone('');
   };
 
-  const handleAddExpense = (e: React.FormEvent) => {
+  const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
+    setExpenseError(null);
     if (!expDesc || !expAmt) return;
-    const newExp = {
-      id: 'exp-' + Math.random().toString(36).substr(2, 9),
-      desc: expDesc,
-      category: expCat,
-      amount: parseFloat(expAmt),
-      date: new Date().toISOString().split('T')[0],
-    };
-    setExpenses([newExp, ...expenses]);
-    setExpDesc('');
-    setExpAmt('');
+    try {
+      const res = await fetch('/api/erp/expenses', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          desc: expDesc,
+          category: expCat,
+          amount: parseFloat(expAmt)
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setExpenseError(data.error || 'Failed to record expense.');
+        return;
+      }
+      if (data.expense) {
+        setExpenses((prev) => [
+          {
+            id: data.expense.id,
+            desc: data.expense.desc,
+            category: data.expense.category,
+            amount: Number(data.expense.amount || 0),
+            date: data.expense.date ? String(data.expense.date).split('T')[0] : new Date().toISOString().split('T')[0]
+          },
+          ...prev
+        ]);
+      }
+      setExpDesc('');
+      setExpAmt('');
+    } catch {
+      setExpenseError('Network error while recording expense.');
+    }
   };
 
-  const handleSendChat = (e: React.FormEvent) => {
+  const handleSendChat = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatInput) return;
-    const userMsg = chatInput;
+    if (!chatInput.trim() || chatLoading) return;
+    const userMsg = chatInput.trim();
     const history = [...chatHistory, { sender: 'user' as const, text: userMsg }];
     setChatHistory(history);
     setChatInput('');
+    setChatLoading(true);
 
-    // Simulated smart AI assistant answers based on keywords
-    setTimeout(() => {
-      let botResponse = 'I am scanning the Postgres database schema and Prisma models. Could you rephrase your business request?';
-      const lowercaseMsg = userMsg.toLowerCase();
-
-      if (lowercaseMsg.includes('forecast') || lowercaseMsg.includes('sales')) {
-        botResponse = 'AI FORECAST ENGINE: Based on the past 90 days of e-commerce data and POS logs, sales for the "SoundMax Wireless Headphones Pro" are projected to increase by 14.5% next month. Reorder point suggested at 15 units.';
-      } else if (lowercaseMsg.includes('fraud') || lowercaseMsg.includes('security')) {
-        botResponse = 'AI SECURITY ANALYTICS: No severe card trials or high-frequency automated checkout anomalies detected in the last 24 hours. Express rate limits are successfully filtering spam vectors.';
-      } else if (lowercaseMsg.includes('stock') || lowercaseMsg.includes('inventory') || lowercaseMsg.includes('warehouse')) {
-        const lowStockCount = products.filter(p => p.stock <= 10).length;
-        botResponse = `AI INVENTORY AUDIT: Central Warehouse is running at 85% capacity. We have ${lowStockCount} items currently below their reorder threshold. I recommend scheduling a restock order with Supplier FashionBox.`;
-      } else if (lowercaseMsg.includes('hello') || lowercaseMsg.includes('hi')) {
-        botResponse = 'Hi there! I am ready to evaluate branch metrics, supplier logs, or issue stock recommendation tables. What business unit should we look at?';
+    try {
+      const res = await fetch('/api/admin/ai', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ prompt: userMsg })
+      });
+      const data = await res.json();
+      if (res.ok && data.reply) {
+        setChatHistory([...history, { sender: 'bot' as const, text: data.reply }]);
+      } else {
+        const lowStockCount = products.filter((p) => p.stock <= 10).length;
+        setChatHistory([
+          ...history,
+          {
+            sender: 'bot' as const,
+            text: `Live Store Snapshot: ${products.length} products tracked, ${lowStockCount} low-stock SKUs (≤10 units), ${warehouses.length} warehouses, and ${branches.length} branches connected.`
+          }
+        ]);
       }
-
-      setChatHistory([...history, { sender: 'bot' as const, text: botResponse }]);
-    }, 1000);
+    } catch {
+      setChatHistory([
+        ...history,
+        { sender: 'bot' as const, text: 'Unable to reach analytics service right now. Please try again.' }
+      ]);
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   return (
@@ -314,27 +381,10 @@ export default function ErpDashboardPage() {
           <h2 className="text-xs font-bold text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-2">
             Supplier & Procurement Registry
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { company: 'FashionBox Logistics', category: 'Apparel & Fabric', contact: 'Kamrul Hasan', rating: '4.8', phone: '+880 1682-192083', leadTime: '3 Days' },
-              { company: 'TechHub Components Inc.', category: 'Electronics & Chips', contact: 'Sarah Jenkins', rating: '4.9', phone: '+1 408-9821-209', leadTime: '7 Days' },
-              { company: 'Dhaka Paper & Prints', category: 'Supplies & Thermal Rolls', contact: 'Rezaul Karim', rating: '4.6', phone: '+880 1912-381023', leadTime: '1 Day' }
-            ].map((sup, index) => (
-              <div key={index} className="p-4 bg-neutral-light/50 border border-neutral-light rounded-md space-y-2">
-                <div className="flex justify-between items-start">
-                  <h3 className="text-xs font-bold text-neutral-dark">{sup.company}</h3>
-                  <span className="bg-primary/20 text-neutral-dark text-[9px] font-bold px-2 py-0.5 rounded">
-                    ⭐ {sup.rating}
-                  </span>
-                </div>
-                <p className="text-[10px] text-neutral-muted">Category: <span className="font-semibold text-neutral-dark">{sup.category}</span></p>
-                <div className="text-[10px] text-neutral-body border-t border-neutral-light/50 pt-2 space-y-1">
-                  <p>Contact: {sup.contact}</p>
-                  <p>Phone: {sup.phone}</p>
-                  <p>Avg Lead Time: <span className="text-success font-bold">{sup.leadTime}</span></p>
-                </div>
-              </div>
-            ))}
+          <div className="py-12 text-center space-y-2 text-xs text-neutral-muted">
+            <Truck className="w-8 h-8 mx-auto text-neutral-muted/60" />
+            <p className="font-bold text-neutral-dark">No suppliers registered yet.</p>
+            <p>Verified procurement suppliers linked to your store will appear here once added.</p>
           </div>
         </div>
       )}
@@ -348,6 +398,11 @@ export default function ErpDashboardPage() {
               <Plus className="w-4 h-4 text-primary-accent" />
               Record Corporate Expense
             </h2>
+            {expenseError && (
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-2.5 rounded">
+                {expenseError}
+              </div>
+            )}
             <form onSubmit={handleAddExpense} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-neutral-dark mb-1">Expense Description *</label>
@@ -412,7 +467,13 @@ export default function ErpDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-light">
-                  {expenses.map((exp) => (
+                  {expenses.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="py-10 text-center text-neutral-muted text-xs">
+                        No corporate expenses logged yet.
+                      </td>
+                    </tr>
+                  ) : expenses.map((exp) => (
                     <tr key={exp.id} className="hover:bg-neutral-light/10">
                       <td className="py-2.5 px-3 font-semibold">{exp.date}</td>
                       <td className="py-2.5 px-3 text-neutral-dark font-medium">{exp.desc}</td>
@@ -421,7 +482,7 @@ export default function ErpDashboardPage() {
                           {exp.category}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-extrabold text-error">-${exp.amount.toFixed(2)}</td>
+                      <td className="py-2.5 px-3 text-right font-extrabold text-error">-৳{exp.amount.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -444,20 +505,22 @@ export default function ErpDashboardPage() {
               <div className="p-3 bg-primary/10 border border-primary/30 rounded-md">
                 <h4 className="font-bold text-neutral-dark flex items-center gap-1">
                   <TrendingUp className="w-4 h-4 text-primary-dark" />
-                  Forecasting Runout
+                  Live Low-Stock Summary
                 </h4>
                 <p className="text-[10px] text-neutral-body mt-1 leading-relaxed">
-                  "Zibonbaba Smart Coffee Mug v2" is projected to run out of stock in **12 days** based on high seasonal purchase frequencies. Reorder now.
+                  {products.filter((p) => p.stock <= 10).length > 0
+                    ? `${products.filter((p) => p.stock <= 10).length} product(s) currently have 10 or fewer units in stock.`
+                    : 'No low-stock SKUs detected in your current catalog.'}
                 </p>
               </div>
 
               <div className="p-3 bg-success/10 border border-success/30 rounded-md">
                 <h4 className="font-bold text-success flex items-center gap-1">
                   <CheckCircle className="w-4 h-4" />
-                  Fraud Audits
+                  Connected ERP Footprint
                 </h4>
                 <p className="text-[10px] text-neutral-body mt-1 leading-relaxed">
-                  No anomalous bot behaviors or IP credit trial spikes registered today. PCI checkout safety: **100%**.
+                  Tracking {products.length} catalog SKUs across {warehouses.length} warehouse(s) and {branches.length} branch(es).
                 </p>
               </div>
             </div>
@@ -485,7 +548,7 @@ export default function ErpDashboardPage() {
                       }`}
                     >
                       <p className="font-bold text-[9px] opacity-75 mb-0.5 uppercase">
-                        {chat.sender === 'user' ? 'You (Sarah)' : 'Zibonbaba AI'}
+                        {chat.sender === 'user' ? (username || 'You') : 'Zibonbaba Analytics'}
                       </p>
                       <p>{chat.text}</p>
                     </div>

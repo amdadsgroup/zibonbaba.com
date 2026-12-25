@@ -12,17 +12,36 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !email || !message) return;
 
     setLoading(true);
-    // Simulate support ticket intake
-    setTimeout(() => {
-      setLoading(false);
+    setErrorMsg(null);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ name, email, subject, message })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Failed to submit inquiry. Please try again.');
+        return;
+      }
       setSubmitted(true);
-    }, 600);
+      setMessage('');
+    } catch {
+      setErrorMsg('Network error submitting inquiry. Please retry.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -137,6 +156,11 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <h2 className="text-base font-bold text-slate-900">Send an Inquiry</h2>
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    {errorMsg}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">

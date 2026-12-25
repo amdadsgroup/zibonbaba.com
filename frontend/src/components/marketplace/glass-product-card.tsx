@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Heart, ShoppingCart, Star, Store, Check } from 'lucide-react';
+import { Heart, ShoppingCart, Star, Store, Check, Package } from 'lucide-react';
 import { Product } from '@/store/useStore';
 
 interface GlassProductCardProps {
@@ -41,14 +41,21 @@ export default function GlassProductCard({
       {/* Crisp Product Image Container (no blur over product photography) */}
       <Link
         href={`/product/${product.id}`}
-        className="relative aspect-[4/3] w-full bg-white overflow-hidden block"
+        className="relative aspect-[4/3] w-full bg-slate-50 overflow-hidden flex items-center justify-center"
       >
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center text-slate-300 gap-1">
+            <Package className="w-8 h-8" />
+            <span className="text-[10px] font-semibold">No Image</span>
+          </div>
+        )}
 
         {badgeText && (
           <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-[#FFC107] text-[#1F2937] shadow-xs">

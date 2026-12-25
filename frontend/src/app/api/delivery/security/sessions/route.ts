@@ -29,38 +29,24 @@ export async function GET(request: Request) {
       })
     ]);
 
-    // Parse current request headers
-    const userAgent = request.headers.get('user-agent') || 'Modern Web Browser';
-    const isMobile = /mobile|iphone|android/i.test(userAgent);
-    const browser = /chrome/i.test(userAgent) ? 'Chrome' : /firefox/i.test(userAgent) ? 'Firefox' : /safari/i.test(userAgent) ? 'Safari' : 'Browser';
-    const os = /windows/i.test(userAgent) ? 'Windows' : /mac/i.test(userAgent) ? 'macOS' : /android/i.test(userAgent) ? 'Android' : /ios|iphone/i.test(userAgent) ? 'iOS' : 'Linux';
+    const authHeader = request.headers.get('authorization');
+    const currentToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
 
-    // Build session list: current active session + simulated / stored records
-    const sessionList = [
-      {
-        id: 'current_active_session',
-        device: isMobile ? 'Smartphone (Current)' : 'Workstation (Current)',
-        browser: `${browser} on ${os}`,
-        ipAddress: '127.0.0.1 (Local Verified)',
-        lastActive: 'Active Now',
-        isCurrent: true,
-        createdAt: user?.lastLoginAt ? user.lastLoginAt.toISOString() : new Date().toISOString()
-      },
-      ...sessions.map((s, idx) => ({
-        id: s.id,
-        device: s.userAgent?.includes('Mobile') ? 'Mobile Device' : 'Desktop Browser',
-        browser: s.userAgent ? s.userAgent.substring(0, 30) : 'Web Client',
-        ipAddress: s.ipAddress || '118.179.x.x',
-        lastActive: s.expiresAt > new Date() ? 'Recently Active' : 'Expired',
-        isCurrent: false,
-        createdAt: s.createdAt.toISOString()
-      }))
-    ];
+    // Return genuine database session records only (no synthetic fallback sessions)
+    const sessionList = sessions.map((s) => ({
+      id: s.id,
+      device: s.userAgent && /mobile|iphone|android/i.test(s.userAgent) ? 'Mobile Device' : 'Desktop Browser',
+      browser: s.userAgent ? s.userAgent.substring(0, 48) : 'Web Client',
+      ipAddress: s.ipAddress || 'Unknown',
+      lastActive: s.expiresAt > new Date() ? 'Active' : 'Expired',
+      isCurrent: Boolean(currentToken && s.token === currentToken),
+      createdAt: s.createdAt.toISOString()
+    }));
 
     return NextResponse.json({
       success: true,
       sessions: sessionList,
-      totalActiveSessions: sessionList.length
+      totalActiveSessions: sessionList.filter((s) => s.lastActive === 'Active').length
     });
   } catch (err: any) {
     console.error('Delivery Sessions GET Error:', err);

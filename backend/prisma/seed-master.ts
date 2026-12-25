@@ -6,6 +6,13 @@ declare const process: any;
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.ALLOW_DESTRUCTIVE_DEMO_SEED !== 'true') {
+    console.error(
+      '🛑 Refusing to run destructive demo seed without ALLOW_DESTRUCTIVE_DEMO_SEED=true. ' +
+      'This safeguard protects production data from accidental deletion or demo injection.'
+    );
+    process.exit(1);
+  }
   console.log('🚀 Starting Master Database Seeding for Zibonbaba.com Platform...');
 
   const passwordHash = await bcrypt.hash('Password123!', 10);
