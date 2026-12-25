@@ -6,6 +6,13 @@ import {
   uploadImageBufferToStorage
 } from '@/lib/services/productImageService';
 
+const ALLOWED_BANNER_ROLES = new Set([
+  'ADMIN',
+  'SUPER_ADMIN',
+  'MANAGER',
+  'MARKETING'
+]);
+
 const ALLOWED_ROLES = new Set([
   'ADMIN',
   'SUPER_ADMIN',
@@ -27,12 +34,22 @@ export async function POST(request: Request) {
 
     if (!ALLOWED_ROLES.has(authUser.role.toUpperCase())) {
       return NextResponse.json(
-        { error: 'Only authorized Administrators and Sellers can import product image URLs.' },
+        { error: 'Only authorized Administrators and Sellers can import image URLs.' },
         { status: 403 }
       );
     }
 
     const body = await request.json().catch(() => null);
+    const requestedBucket = typeof body?.bucket === 'string' ? body.bucket.trim().toLowerCase() : 'products';
+    const targetBucket = requestedBucket === 'banners' ? 'banners' : 'products';
+
+    if (targetBucket === 'banners' && !ALLOWED_BANNER_ROLES.has(authUser.role.toUpperCase())) {
+      return NextResponse.json(
+        { error: 'Only authorized Administrators can import homepage banner URLs.' },
+        { status: 403 }
+      );
+    }
+
     const rawList: string[] = [];
 
     if (typeof body?.url === 'string' && body.url.trim()) {
@@ -72,7 +89,7 @@ export async function POST(request: Request) {
             buffer: downloaded.buffer,
             mimeType: downloaded.mimeType,
             originalFilename: downloaded.originalFilename,
-            bucket: 'products',
+            bucket: targetBucket,
             folder: `imported/${authUser.id.slice(0, 8)}`
           });
 

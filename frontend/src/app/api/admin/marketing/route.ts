@@ -5,6 +5,21 @@ import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/
 const BANNERS_KEY = 'HOMEPAGE_BANNERS';
 const CAMPAIGNS_KEY = 'MARKETING_CAMPAIGNS';
 
+function isSafeBannerUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  return trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/');
+}
+
+function sanitizeTargetUrl(url: unknown): string {
+  const trimmed = String(url || '/product').trim();
+  if (!trimmed) return '/product';
+  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return trimmed;
+  }
+  return '/product';
+}
+
 async function readSettingArray<T>(key: string): Promise<T[]> {
   const row = await prisma.platformSetting.findUnique({ where: { key } });
   if (!row) return [];
@@ -70,23 +85,39 @@ export async function POST(request: Request) {
 
     if (type === 'BANNER') {
       const title = String(body.title || '').trim();
-      const image = String(body.image || '').trim();
-      if (!title || !image) {
-        return NextResponse.json({ error: 'Banner title and image URL are required.' }, { status: 400 });
+      const desktopImage = String(body.desktopImage || body.image || '').trim();
+      const mobileImage = String(body.mobileImage || '').trim();
+      if (!title || !isSafeBannerUrl(desktopImage)) {
+        return NextResponse.json(
+          { error: 'Banner title and a valid permanent image URL are required.' },
+          { status: 400 }
+        );
       }
+      if (mobileImage && !isSafeBannerUrl(mobileImage)) {
+        return NextResponse.json({ error: 'Mobile banner image URL is invalid.' }, { status: 400 });
+      }
+      const placement = body.placement === 'secondary' ? 'secondary' : 'hero';
+      const status = body.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE';
       const current = await readSettingArray<any>(BANNERS_KEY);
+      const parsedOrder = Number(body.sortOrder);
       const newBanner = {
         id: `ban_${Date.now()}`,
         title,
         desc: String(body.desc || '').trim(),
-        image,
+        badge: String(body.badge || '').trim(),
+        image: desktopImage,
+        desktopImage,
+        mobileImage: mobileImage || desktopImage,
         ctaText: String(body.ctaText || 'Explore').trim(),
-        targetUrl: String(body.targetUrl || '/product').trim(),
-        sortOrder: current.length + 1,
-        status: 'ACTIVE',
-        createdAt: new Date().toISOString()
+        targetUrl: sanitizeTargetUrl(body.targetUrl),
+        cat: String(body.cat || '').trim(),
+        placement,
+        sortOrder: Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : current.length + 1,
+        status,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
-      const next = [...current, newBanner];
+      const next = [...current, newBanner].sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
       await prisma.platformSetting.upsert({
         where: { key: BANNERS_KEY },
         create: {
@@ -101,7 +132,7 @@ export async function POST(request: Request) {
           updatedById: auth.user?.id || null
         }
       });
-      await logAdminAction(auth.user?.id || null, `HOMEPAGE_BANNER_CREATED: "${title}"`);
+      await logAdminAction(auth.user?.id || null, `HOMEPAGE_BANNER_CREATED: "${title}" (${placement})`);
       return NextResponse.json({ success: true, banner: newBanner }, { status: 201 });
     }
 
@@ -146,6 +177,96 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid marketing entity type.' }, { status: 400 });
   } catch (err: any) {
     console.error('Admin Marketing POST Error:', err);
+    return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const auth = await requireAdminPermission(request, 'manage:marketing', ['ADMIN', 'MARKETING']);
+    if (auth.error) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
+    const body = await request.json();
+    const { type, id } = body;
+
+    if (type !== 'BANNER' || !id) {
+      return NextResponse.json({ error: 'Valid banner id is required for update.' }, { status: 400 });
+    }
+
+    const current = await readSettingArray<any>(BANNERS_KEY);
+    const existingIndex = current.findIndex((item) => item.id === id);
+    if (existingIndex === -1) {
+      return NextResponse.json({ error: 'Banner not found.' }, { status: 404 });
+    }
+
+    const existing = current[existingIndex];
+    const nextDesktopImage =
+      body.desktopImage !== undefined || body.image !== undefined
+        ? String(body.desktopImage || body.image || '').trim()
+        : existing.desktopImage || existing.image;
+
+    if (!isSafeBannerUrl(nextDesktopImage)) {
+      return NextResponse.json({ error: 'A valid permanent desktop banner image URL is required.' }, { status: 400 });
+    }
+
+    const nextMobileImageRaw =
+      body.mobileImage !== undefined ? String(body.mobileImage || '').trim() : existing.mobileImage || '';
+    if (nextMobileImageRaw && !isSafeBannerUrl(nextMobileImageRaw)) {
+      return NextResponse.json({ error: 'Mobile banner image URL is invalid.' }, { status: 400 });
+    }
+
+    const nextTitle = body.title !== undefined ? String(body.title).trim() : existing.title;
+    if (!nextTitle) {
+      return NextResponse.json({ error: 'Banner title cannot be empty.' }, { status: 400 });
+    }
+
+    const parsedOrder = body.sortOrder !== undefined ? Number(body.sortOrder) : existing.sortOrder;
+
+    const updatedBanner = {
+      ...existing,
+      title: nextTitle,
+      desc: body.desc !== undefined ? String(body.desc).trim() : existing.desc || '',
+      badge: body.badge !== undefined ? String(body.badge).trim() : existing.badge || '',
+      image: nextDesktopImage,
+      desktopImage: nextDesktopImage,
+      mobileImage: nextMobileImageRaw || nextDesktopImage,
+      ctaText: body.ctaText !== undefined ? String(body.ctaText).trim() || 'Explore' : existing.ctaText || 'Explore',
+      targetUrl: body.targetUrl !== undefined ? sanitizeTargetUrl(body.targetUrl) : existing.targetUrl || '/product',
+      cat: body.cat !== undefined ? String(body.cat).trim() : existing.cat || '',
+      placement:
+        body.placement === 'secondary' || body.placement === 'hero'
+          ? body.placement
+          : existing.placement || 'hero',
+      sortOrder: Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : existing.sortOrder || existingIndex + 1,
+      status: body.status === 'INACTIVE' ? 'INACTIVE' : body.status === 'ACTIVE' ? 'ACTIVE' : existing.status || 'ACTIVE',
+      updatedAt: new Date().toISOString()
+    };
+
+    const next = [...current];
+    next[existingIndex] = updatedBanner;
+    next.sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+
+    await prisma.platformSetting.upsert({
+      where: { key: BANNERS_KEY },
+      create: {
+        key: BANNERS_KEY,
+        value: JSON.stringify(next),
+        group: 'GENERAL',
+        description: 'Managed Homepage Banners',
+        updatedById: auth.user?.id || null
+      },
+      update: {
+        value: JSON.stringify(next),
+        updatedById: auth.user?.id || null
+      }
+    });
+
+    await logAdminAction(auth.user?.id || null, `HOMEPAGE_BANNER_UPDATED: "${updatedBanner.title}" (${updatedBanner.id})`);
+    return NextResponse.json({ success: true, banner: updatedBanner });
+  } catch (err: any) {
+    console.error('Admin Marketing PUT Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
   }
 }

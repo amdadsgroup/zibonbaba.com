@@ -7,6 +7,13 @@ import {
   uploadImageBufferToStorage
 } from '@/lib/services/productImageService';
 
+const ALLOWED_BANNER_UPLOAD_ROLES = new Set([
+  'ADMIN',
+  'SUPER_ADMIN',
+  'MANAGER',
+  'MARKETING'
+]);
+
 const ALLOWED_UPLOAD_ROLES = new Set([
   'ADMIN',
   'SUPER_ADMIN',
@@ -30,6 +37,14 @@ export async function POST(request: Request) {
     const formData = await request.formData();
     const formBucket = (formData.get('bucket') as string) || bucket || 'products';
     const customFolder = (formData.get('folder') as string) || 'products';
+
+    // Banner uploads require Admin / Marketing privileges
+    if (formBucket === 'banners' && !ALLOWED_BANNER_UPLOAD_ROLES.has(authUser.role.toUpperCase())) {
+      return NextResponse.json(
+        { error: 'Permission denied. Only authorized Administrators can upload homepage banners.' },
+        { status: 403 }
+      );
+    }
 
     // Non-avatar uploads require Admin or Seller privileges
     if (formBucket !== 'avatars' && !ALLOWED_UPLOAD_ROLES.has(authUser.role.toUpperCase())) {

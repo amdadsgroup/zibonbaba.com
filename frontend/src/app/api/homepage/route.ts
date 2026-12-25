@@ -15,7 +15,24 @@ export async function GET() {
       try {
         const parsed = JSON.parse(bannerSetting.value);
         if (Array.isArray(parsed)) {
-          banners = parsed.filter((b: any) => b.status !== 'INACTIVE');
+          banners = parsed
+            .filter((b: any) => b && b.status !== 'INACTIVE' && (b.desktopImage || b.image))
+            .sort((a: any, b: any) => (Number(a.sortOrder) || 99) - (Number(b.sortOrder) || 99))
+            .map((b: any) => ({
+              id: b.id,
+              title: b.title || '',
+              desc: b.desc || '',
+              badge: b.badge || '',
+              image: b.desktopImage || b.image || '',
+              desktopImage: b.desktopImage || b.image || '',
+              mobileImage: b.mobileImage || b.desktopImage || b.image || '',
+              ctaText: b.ctaText || b.linkText || 'Explore',
+              linkText: b.ctaText || b.linkText || 'Explore',
+              targetUrl: b.targetUrl || '/product',
+              cat: b.cat || '',
+              placement: b.placement === 'secondary' ? 'secondary' : 'hero',
+              sortOrder: Number(b.sortOrder) || 99
+            }));
         }
       } catch (_) {}
     }

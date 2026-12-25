@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
+  ChevronLeft,
   ChevronRight,
   Flame,
   Headphones,
@@ -91,15 +92,25 @@ export default function HomePage() {
     }
   }, [isLoggedIn, role, router]);
 
-  // Subtle hero carousel rotation
+  const heroBanners = useMemo(
+    () => (banners || []).filter((b: any) => (b.placement || 'hero') === 'hero'),
+    [banners]
+  );
+
+  const secondaryBanners = useMemo(
+    () => (banners || []).filter((b: any) => b.placement === 'secondary'),
+    [banners]
+  );
+
+  // Subtle hero carousel rotation across hero slides
   useEffect(() => {
-    if (banners && banners.length > 1) {
+    if (heroBanners.length > 1) {
       const interval = setInterval(() => {
-        setActiveSlide((prev) => (prev + 1) % banners.length);
-      }, 5500);
+        setActiveSlide((prev) => (prev + 1) % heroBanners.length);
+      }, 6000);
       return () => clearInterval(interval);
     }
-  }, [banners]);
+  }, [heroBanners.length]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -137,21 +148,35 @@ export default function HomePage() {
   }
 
   const activeBanner =
-    banners && banners.length > 0
-      ? banners[activeSlide % banners.length]
+    heroBanners.length > 0
+      ? heroBanners[activeSlide % heroBanners.length]
       : {
           image: '',
+          desktopImage: '',
+          mobileImage: '',
+          badge: language === 'en' ? 'Featured Campaign' : 'বিশেষ ক্যাম্পেইন',
           title: 'Zibonbaba Multi-Vendor Marketplace',
           desc: 'Shop verified sellers across Bangladesh with live order tracking and secure checkout.',
           linkText: 'Explore Marketplace',
+          targetUrl: '/product',
           cat: 'All'
         };
 
-  const secondaryCampaigns = activeCategories.slice(0, 3).map((catName) => ({
-    title: catName,
-    subtitle: 'Browse active listings',
-    category: catName
-  }));
+  const secondaryCampaigns =
+    secondaryBanners.length > 0
+      ? secondaryBanners.slice(0, 3)
+      : activeCategories.slice(0, 3).map((catName) => ({
+          id: `cat-${catName}`,
+          title: catName,
+          desc: 'Browse active listings',
+          badge: 'Department',
+          image: '',
+          desktopImage: '',
+          mobileImage: '',
+          ctaText: 'Explore',
+          targetUrl: '',
+          cat: catName
+        }));
 
   return (
     <div className="min-h-screen zb-ambient-bg text-[#1F2937] pb-16">
@@ -161,58 +186,101 @@ export default function HomePage() {
            ===================================================================== */}
         <section aria-label="Featured Campaigns" className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Primary Featured Hero Card */}
-          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[280px] sm:min-h-[400px] flex items-end group bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950">
-            {activeBanner.image && (
-              <img
-                src={activeBanner.image}
-                alt={activeBanner.title}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[300px] sm:min-h-[400px] flex items-end group bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950">
+            {(activeBanner.desktopImage || activeBanner.image) && (
+              <picture className="absolute inset-0 w-full h-full">
+                {activeBanner.mobileImage && (
+                  <source media="(max-width: 639px)" srcSet={activeBanner.mobileImage} />
+                )}
+                <img
+                  key={activeBanner.id || activeSlide}
+                  src={activeBanner.desktopImage || activeBanner.image}
+                  alt={activeBanner.title}
+                  className="w-full h-full object-cover object-center sm:object-right transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              </picture>
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/10 sm:bg-gradient-to-r sm:from-slate-950/90 sm:via-slate-950/55 sm:to-transparent" />
 
-            <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl space-y-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FFC107] text-[#1F2937] shadow-sm">
+            {heroBanners.length > 1 && (
+              <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous banner"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1 + heroBanners.length) % heroBanners.length)
+                  }
+                  className="w-8 h-8 rounded-full bg-slate-950/55 hover:bg-slate-950/80 text-white backdrop-blur-sm border border-white/15 flex items-center justify-center transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next banner"
+                  onClick={() => setActiveSlide((prev) => (prev + 1) % heroBanners.length)}
+                  className="w-8 h-8 rounded-full bg-slate-950/55 hover:bg-slate-950/80 text-white backdrop-blur-sm border border-white/15 flex items-center justify-center transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            <div className="relative z-10 p-5 sm:p-8 lg:p-10 max-w-xl space-y-2.5 sm:space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-[#FFC107] text-[#1F2937] shadow-sm">
                 <Sparkles className="w-3.5 h-3.5" />
-                {language === 'en' ? 'Featured Campaign' : 'বিশেষ ক্যাম্পেইন'}
+                {activeBanner.badge || (language === 'en' ? 'Featured Campaign' : 'বিশেষ ক্যাম্পেইন')}
               </span>
-              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight drop-shadow-xs">
                 {activeBanner.title}
               </h1>
-              <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
+              <p className="text-xs sm:text-base text-white/90 max-w-md leading-relaxed">
                 {activeBanner.desc}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeBanner.cat) setSelectedCategory(activeBanner.cat);
-                    document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-extrabold text-sm shadow-sm transition-colors"
-                >
-                  {activeBanner.linkText || 'Shop Now'}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <Link
-                  href="/product"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/90 hover:bg-white text-[#1F2937] font-bold text-sm transition-colors"
-                >
-                  Browse All Products
-                </Link>
+              <div className="pt-1.5 sm:pt-2 flex flex-wrap items-center gap-2.5 sm:gap-3">
+                {activeBanner.targetUrl && activeBanner.targetUrl.startsWith('/') ? (
+                  <Link
+                    href={activeBanner.targetUrl}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-extrabold text-xs sm:text-sm shadow-sm transition-colors"
+                  >
+                    {activeBanner.ctaText || activeBanner.linkText || 'Start Shopping'}
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activeBanner.cat) setSelectedCategory(activeBanner.cat);
+                      document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-[#1F2937] font-extrabold text-xs sm:text-sm shadow-sm transition-colors"
+                  >
+                    {activeBanner.ctaText || activeBanner.linkText || 'Start Shopping'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+                {activeBanner.targetUrl !== '/product' && (
+                  <Link
+                    href="/product"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/90 hover:bg-white text-[#1F2937] font-bold text-xs sm:text-sm transition-colors"
+                  >
+                    Browse All Products
+                  </Link>
+                )}
               </div>
 
-              {banners && banners.length > 1 && (
-                <div className="pt-3 flex items-center gap-1.5">
-                  {banners.map((_: any, idx: number) => (
+              {heroBanners.length > 1 && (
+                <div className="pt-2 flex items-center gap-1.5">
+                  {heroBanners.map((b: any, idx: number) => (
                     <button
-                      key={idx}
+                      key={b.id || idx}
                       type="button"
-                      aria-label={`View campaign slide ${idx + 1}`}
+                      aria-label={`View campaign slide ${idx + 1}: ${b.title}`}
                       onClick={() => setActiveSlide(idx)}
                       className={`h-1.5 rounded-full transition-all ${
-                        idx === activeSlide ? 'w-7 bg-[#FFC107]' : 'w-2 bg-white/50 hover:bg-white/80'
+                        idx === activeSlide % heroBanners.length
+                          ? 'w-7 bg-[#FFC107]'
+                          : 'w-2 bg-white/50 hover:bg-white/80'
                       }`}
                     />
                   ))}
@@ -221,32 +289,92 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Secondary Category Cards (Real DB Categories) */}
+          {/* Right Secondary Category Promo Cards */}
           <div className="lg:col-span-4 flex sm:grid sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
-            {secondaryCampaigns.map((card) => (
-              <button
-                key={card.title}
-                type="button"
-                onClick={() => {
-                  setSelectedCategory(card.category);
-                  document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="relative rounded-2xl overflow-hidden glass-primary min-h-[120px] min-w-[240px] sm:min-w-0 snap-start shrink-0 sm:shrink flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md bg-gradient-to-br from-amber-50/90 via-white to-slate-50 border border-slate-200/80"
-              >
-                <div className="relative z-10 p-4 flex items-center justify-between w-full">
-                  <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-1">
-                      <Tag className="w-3 h-3" /> Department
+            {secondaryCampaigns.map((card: any) => {
+              const cardImg = card.desktopImage || card.image;
+              const innerContent = (
+                <>
+                  {cardImg && (
+                    <>
+                      <picture className="absolute inset-0 w-full h-full">
+                        {card.mobileImage && (
+                          <source media="(max-width: 1023px)" srcSet={card.mobileImage} />
+                        )}
+                        <img
+                          src={cardImg}
+                          alt={card.title}
+                          className="w-full h-full object-cover object-right transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      </picture>
+                      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/15" />
+                    </>
+                  )}
+                  <div className="relative z-10 p-4 flex items-center justify-between gap-2 w-full">
+                    <div className="min-w-0 max-w-[78%]">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider mb-1 ${
+                          cardImg ? 'text-[#FFC107]' : 'text-amber-700'
+                        }`}
+                      >
+                        <Tag className="w-3 h-3 shrink-0" /> {card.badge || 'Department'}
+                      </span>
+                      <p
+                        className={`text-sm font-extrabold leading-tight line-clamp-1 ${
+                          cardImg ? 'text-white' : 'text-slate-900'
+                        }`}
+                      >
+                        {card.title}
+                      </p>
+                      <p
+                        className={`text-[11px] mt-0.5 line-clamp-1 ${
+                          cardImg ? 'text-white/80' : 'text-slate-500'
+                        }`}
+                      >
+                        {card.desc || card.subtitle || 'Browse active listings'}
+                      </p>
+                    </div>
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        cardImg
+                          ? 'bg-[#FFC107] text-[#1F2937] group-hover:bg-[#FFB800]'
+                          : 'bg-amber-100 text-[#1F2937] group-hover:bg-[#FFC107]'
+                      }`}
+                    >
+                      <ChevronRight className="w-4 h-4" />
                     </span>
-                    <p className="text-sm font-extrabold text-slate-900 leading-tight">{card.title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{card.subtitle}</p>
                   </div>
-                  <span className="w-8 h-8 rounded-full bg-amber-100 text-[#1F2937] flex items-center justify-center shrink-0 group-hover:bg-[#FFC107] transition-colors">
-                    <ChevronRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </button>
-            ))}
+                </>
+              );
+
+              const cardClasses =
+                'relative rounded-2xl overflow-hidden glass-primary min-h-[120px] min-w-[260px] sm:min-w-0 snap-start shrink-0 sm:shrink flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md border ' +
+                (cardImg
+                  ? 'bg-slate-900 border-slate-800/40'
+                  : 'bg-gradient-to-br from-amber-50/90 via-white to-slate-50 border-slate-200/80');
+
+              if (card.targetUrl && card.targetUrl.startsWith('/')) {
+                return (
+                  <Link key={card.id || card.title} href={card.targetUrl} className={cardClasses}>
+                    {innerContent}
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={card.id || card.title}
+                  type="button"
+                  onClick={() => {
+                    if (card.cat) setSelectedCategory(card.cat);
+                    document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={cardClasses}
+                >
+                  {innerContent}
+                </button>
+              );
+            })}
           </div>
         </section>
 
