@@ -43,14 +43,14 @@ function ProfileDropdown({ onClose }: { onClose: () => void }) {
   }
 
   const roleLabel =
-    rawRole === 'SUPER_ADMIN' || rawRole === 'ADMIN' ? (language === 'en' ? 'Platform Administrator' : 'প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটর') :
+    rawRole === 'ADMIN' ? (language === 'en' ? 'Platform Administrator' : 'প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটর') :
     rawRole === 'VENDOR_ADMIN' || rawRole === 'VENDOR_STAFF' || role === 'vendor' ? (language === 'en' ? 'Vendor / Merchant' : 'বিক্রেতা / মার্চেন্ট') :
     rawRole === 'RESELLER' || role === 'reseller' ? (language === 'en' ? 'Verified Reseller' : 'ভেরিফাইড রিসেলার') :
     rawRole === 'DELIVERY_MAN' || role === 'deliveryman' ? (language === 'en' ? 'Delivery Agent' : 'ডেলিভারি এজেন্ট') :
     (language === 'en' ? 'Customer Account' : 'কাস্টমার অ্যাকাউন্ট');
 
   const roleColor =
-    rawRole === 'SUPER_ADMIN' || rawRole === 'ADMIN' ? 'text-red-700 bg-red-100 border-red-200' :
+    rawRole === 'ADMIN' ? 'text-red-700 bg-red-100 border-red-200' :
     rawRole === 'VENDOR_ADMIN' || rawRole === 'VENDOR_STAFF' || role === 'vendor' ? 'text-emerald-700 bg-emerald-100 border-emerald-200' :
     'text-amber-700 bg-amber-100 border-amber-200';
 
@@ -252,6 +252,7 @@ export default function Navbar() {
   const {
     cart,
     wishlist,
+    products,
     searchQuery,
     setSearchQuery,
     selectedCategory,
@@ -335,11 +336,11 @@ export default function Navbar() {
   ];
 
   const aiSuggestions = [
-    { text: 'Samsung Galaxy S25 Ultra', tag: 'Trending' },
-    { text: 'Nike Air Max Running Shoes', tag: 'New' },
-    { text: 'Induction Cooktop Stove', tag: 'Popular' },
-    { text: 'Wireless Noise Cancelling Earbuds', tag: 'Deal' },
-    { text: 'Pure Organic Honey (500g)', tag: 'Grocery' }
+    ...products.slice(0, 3).map((p) => ({ text: p.name, tag: p.category || 'Product' })),
+    ...dbCategories
+      .filter((c) => c.name && c.name !== 'All')
+      .slice(0, Math.max(0, 5 - Math.min(3, products.length)))
+      .map((c) => ({ text: c.name, tag: 'Category' }))
   ];
 
   return (
@@ -381,7 +382,7 @@ export default function Navbar() {
             {/* Seller Center Menu with Direct Access & Popover */}
             <div className="relative group flex items-center">
               <Link
-                href={isLoggedIn && (role === 'vendor' || role === 'admin' || role === 'superadmin') ? '/seller' : '/seller/login'}
+                href={isLoggedIn && (role === 'vendor' || role === 'admin') ? '/seller' : '/seller/login'}
                 className="hover:text-amber-400 transition-colors flex items-center gap-1.5 py-0.5 font-bold"
               >
                 <Store className="w-3.5 h-3.5 text-amber-500" />
@@ -489,12 +490,12 @@ export default function Navbar() {
               </button>
             </div>
 
-            {/* AI Live Search Suggestions dropdown */}
-            {searchFocused && (
+            {/* Live Search Suggestions dropdown */}
+            {searchFocused && aiSuggestions.length > 0 && (
               <div className="absolute top-full left-0 right-0 mt-1.5 glass-primary shadow-2xl border border-slate-100 rounded-2xl p-4 z-[100] animate-slide-up">
                 <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-                  <span>AI Live Smart Suggestions</span>
+                  <span>Live Catalog Suggestions</span>
                 </div>
                 <div className="space-y-1">
                   {aiSuggestions.map((item, idx) => (

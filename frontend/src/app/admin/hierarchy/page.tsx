@@ -191,7 +191,7 @@ export default function AdminHierarchyPage() {
               <p className="text-gray-600">
                 Hierarchy commission policy is currently set to{' '}
                 <code className="px-1 py-0.5 bg-white rounded border">{policy.hierarchyDeductedFrom}</code>.
-                Commission entries will be recorded as <strong>PENDING</strong> until Super Admin approves the policy.
+                Commission entries will be recorded as <strong>PENDING</strong> until Platform Administrator approves the policy.
               </p>
             </div>
           </div>

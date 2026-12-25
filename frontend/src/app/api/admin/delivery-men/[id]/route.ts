@@ -110,7 +110,7 @@ export async function GET(
           failedDeliveries: failedCount,
           activeDeliveries: activeCount,
           completionRate,
-          customerRating: 4.9,
+          customerRating: null,
           cashInHand: totalCashInHand,
           totalEarnings: dProfile?.totalEarnings || (completedCount * 120),
           walletBalance: rider.walletBalance || 0

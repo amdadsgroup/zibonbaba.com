@@ -48,7 +48,7 @@ export default function CommandPalette() {
   if (!isOpen) return null;
 
   const getDashboardPath = () => {
-    if (['admin', 'superadmin'].includes(role)) return '/admin';
+    if (role === 'admin') return '/admin';
     if (['vendor', 'seller'].includes(role)) return '/seller';
     if (role === 'reseller') return '/reseller';
     if (role === 'deliveryman') return '/delivery';

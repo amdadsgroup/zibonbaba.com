@@ -98,8 +98,8 @@ const requireRole = (allowedRoles: string[]) => {
     if (!req.user) {
       return res.status(403).json({ error: 'Permission denied. Insufficient credentials.' });
     }
-    const role = req.user.role;
-    if (role === 'SUPER_ADMIN' || allowedRoles.includes(role)) {
+    const role = req.user.role === 'SUPER_ADMIN' ? 'ADMIN' : req.user.role;
+    if (role === 'ADMIN' || allowedRoles.includes(role)) {
       return next();
     }
     return res.status(403).json({ error: 'Permission denied. Insufficient credentials.' });
@@ -605,8 +605,8 @@ app.get('/api/categories', async (req, res) => {
   }
 });
 
-// Create new category (Admin & Super Admin permission required)
-app.post('/api/categories', verifyJWT, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+// Create new category (Admin permission required)
+app.post('/api/categories', verifyJWT, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { name } = req.body;
   if (!name) return res.status(400).json({ error: 'Category name is required' });
   try {
@@ -794,7 +794,7 @@ app.get('/api/orders', verifyJWT, async (req: AuthenticatedRequest, res: Respons
     const role = req.user!.role;
     let dbOrders;
 
-    if (['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'ACCOUNTANT', 'CUSTOMER_SUPPORT', 'DELIVERY_MANAGER', 'DELIVERY_MAN'].includes(role)) {
+    if (['ADMIN', 'MANAGER', 'ACCOUNTANT', 'CUSTOMER_SUPPORT', 'DELIVERY_MANAGER', 'DELIVERY_MAN'].includes(role)) {
       dbOrders = await prisma.order.findMany({
         include: { items: { include: { variant: { include: { product: true } } } } },
         orderBy: { createdAt: 'desc' }
@@ -1314,8 +1314,8 @@ app.get('/api/ai/recommendations', async (req, res) => {
 // ACCOUNT MANAGEMENT SYSTEM — FULL MULTI-ROLE API
 // =============================================================================
 
-// --- ACCOUNTS LIST (Super Admin / Admin) ----------------------------------------
-app.get('/api/accounts', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+// --- ACCOUNTS LIST (Unified Admin) ----------------------------------------------
+app.get('/api/accounts', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { role, status, search, page = '1', limit = '20' } = req.query as Record<string, string>;
     const skip = (parseInt(page) - 1) * parseInt(limit);
@@ -1364,7 +1364,7 @@ app.get('/api/accounts', authenticate, async (req: AuthenticatedRequest, res: Re
 });
 
 // --- ACCOUNT DETAIL -----------------------------------------------------------
-app.get('/api/accounts/:id', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.get('/api/accounts/:id', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.params.id },
@@ -1386,8 +1386,8 @@ app.get('/api/accounts/:id', authenticate, async (req: AuthenticatedRequest, res
   }
 });
 
-// --- CREATE ACCOUNT (Super Admin) -----------------------------------------------
-app.post('/api/accounts/create', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+// --- CREATE ACCOUNT (Unified Admin) ---------------------------------------------
+app.post('/api/accounts/create', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { email, password, fullName, phone, role, status = 'ACTIVE' } = req.body;
     if (!email || !password || !fullName || !role) {
@@ -1434,7 +1434,7 @@ app.post('/api/accounts/create', authenticate, async (req: AuthenticatedRequest,
 });
 
 // --- UPDATE ACCOUNT STATUS (activate/suspend/block/reject/delete) ----------------
-app.patch('/api/accounts/:id/status', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.patch('/api/accounts/:id/status', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { status, reason } = req.body;
     const allowed = ['ACTIVE', 'PENDING', 'VERIFIED', 'SUSPENDED', 'BLOCKED', 'REJECTED', 'DELETED'];
@@ -1469,7 +1469,7 @@ app.patch('/api/accounts/:id/status', authenticate, async (req: AuthenticatedReq
 });
 
 // --- VERIFY ACCOUNT -----------------------------------------------------------
-app.patch('/api/accounts/:id/verify', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.patch('/api/accounts/:id/verify', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     await prisma.user.update({
       where: { id: req.params.id },
@@ -1485,7 +1485,7 @@ app.patch('/api/accounts/:id/verify', authenticate, async (req: AuthenticatedReq
 });
 
 // --- ACCOUNT ACTIVITY LOGS ----------------------------------------------------
-app.get('/api/accounts/:id/activity', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.get('/api/accounts/:id/activity', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const [auditLogs, loginHistory, sessions] = await Promise.all([
       prisma.auditLog.findMany({ where: { userId: req.params.id }, orderBy: { createdAt: 'desc' }, take: 20 }),
@@ -1503,7 +1503,7 @@ app.get('/api/accounts/:id/activity', authenticate, async (req: AuthenticatedReq
 // =============================================================================
 
 // List all roles with permissions
-app.get('/api/roles', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.get('/api/roles', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const roles = await prisma.role.findMany({
       include: {
@@ -1529,7 +1529,7 @@ app.get('/api/permissions', authenticate, async (req: AuthenticatedRequest, res:
 });
 
 // Create new role
-app.post('/api/roles', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/roles', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { name, description, permissionKeys } = req.body;
     if (!name) return res.status(400).json({ error: 'name required' });
@@ -1551,13 +1551,13 @@ app.post('/api/roles', authenticate, async (req: AuthenticatedRequest, res: Resp
 });
 
 // Update role permissions
-app.put('/api/roles/:id', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.put('/api/roles/:id', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { description, permissionKeys } = req.body;
     const role = await prisma.role.findUnique({ where: { id: req.params.id } });
     if (!role) return res.status(404).json({ error: 'Role not found' });
-    if (role.isSystem && req.user?.role !== 'SUPER_ADMIN') {
-      return res.status(403).json({ error: 'System roles can only be modified by Super Admin' });
+    if (role.isSystem && req.user?.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'System roles can only be modified by Platform Administrators' });
     }
 
     if (description !== undefined) await prisma.role.update({ where: { id: role.id }, data: { description } });
@@ -1578,7 +1578,7 @@ app.put('/api/roles/:id', authenticate, async (req: AuthenticatedRequest, res: R
 });
 
 // Delete role (non-system only)
-app.delete('/api/roles/:id', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.delete('/api/roles/:id', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const role = await prisma.role.findUnique({ where: { id: req.params.id } });
     if (!role) return res.status(404).json({ error: 'Role not found' });
@@ -1592,7 +1592,7 @@ app.delete('/api/roles/:id', authenticate, async (req: AuthenticatedRequest, res
 });
 
 // Assign role to user
-app.post('/api/roles/assign', authenticate, async (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/roles/assign', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { userId, roleId } = req.body;
     await prisma.userRole.upsert({
@@ -1828,7 +1828,7 @@ app.post('/api/me/tickets/:id/messages', authenticate, async (req: Authenticated
     const { body } = req.body;
     const ticket = await prisma.supportTicket.findUnique({ where: { id: req.params.id } });
     if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
-    const isStaff = ['CUSTOMER_SUPPORT', 'ADMIN', 'SUPER_ADMIN', 'MANAGER'].includes(req.user!.role);
+    const isStaff = ['CUSTOMER_SUPPORT', 'ADMIN', 'MANAGER'].includes(req.user!.role);
     const msg = await prisma.ticketMessage.create({
       data: { ticketId: req.params.id, senderId: req.user!.id, body, isStaff }
     });
@@ -2346,7 +2346,7 @@ app.patch('/api/verification/:id/review', authenticate, async (req: Authenticate
 });
 
 // =============================================================================
-// PLATFORM STATS (Super Admin / Admin)
+// PLATFORM STATS (Unified Admin)
 // =============================================================================
 app.get('/api/admin/platform-stats', authenticate, async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -2560,7 +2560,7 @@ async function triggerNotificationEvent(
           type: 'WARNING', priority: 'MEDIUM', module: 'WALLET', link: '/seller'
         });
       }
-      const financeAndAdmins = await prisma.user.findMany({ where: { role: { in: ['ACCOUNTANT', 'ADMIN', 'SUPER_ADMIN'] } } });
+      const financeAndAdmins = await prisma.user.findMany({ where: { role: { in: ['ACCOUNTANT', 'ADMIN'] } } });
       for (const user of financeAndAdmins) {
         await dispatchNotification(user.id, 'New Payout Request', `Seller requested a payout of ৳${metadata.amount || 0}. Approval required.`, {
           type: 'WARNING', priority: 'HIGH', module: 'FINANCE', link: '/admin'
@@ -2683,8 +2683,8 @@ app.put('/api/me/notifications/preferences', authenticate, async (req: Authentic
   }
 });
 
-// 7. Get automation rules (Admin / Super Admin only)
-app.get('/api/admin/notifications/rules', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN']), async (req: Request, res: Response) => {
+// 7. Get automation rules (Admin only)
+app.get('/api/admin/notifications/rules', authenticate, requireRole(['ADMIN']), async (req: Request, res: Response) => {
   try {
     const rules = await prisma.notificationRule.findMany({ orderBy: { triggerEvent: 'asc' } });
     res.json({ rules });
@@ -2693,8 +2693,8 @@ app.get('/api/admin/notifications/rules', authenticate, requireRole(['ADMIN', 'S
   }
 });
 
-// 8. Create or toggle automation rules (Admin / Super Admin only)
-app.post('/api/admin/notifications/rules', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN']), async (req: Request, res: Response) => {
+// 8. Create or toggle automation rules (Admin only)
+app.post('/api/admin/notifications/rules', authenticate, requireRole(['ADMIN']), async (req: Request, res: Response) => {
   try {
     const { triggerEvent, actionPayload, isActive } = req.body;
     if (!triggerEvent) return res.status(400).json({ error: 'triggerEvent required' });
@@ -2735,7 +2735,7 @@ app.post('/api/admin/notifications/trigger-ai', authenticate, async (req: Authen
 // =============================================================================
 
 // List all coupons
-app.get('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: Request, res: Response) => {
+app.get('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: Request, res: Response) => {
   try {
     const coupons = await (prisma as any).coupon.findMany({ orderBy: { createdAt: 'desc' } });
     res.json({ coupons });
@@ -2745,7 +2745,7 @@ app.get('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN',
 });
 
 // Create new coupon
-app.post('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { code, discount, expiry } = req.body;
   if (!code || discount === undefined || !expiry) {
     return res.status(400).json({ error: 'code, discount, and expiry are required.' });
@@ -2762,7 +2762,7 @@ app.post('/api/admin/coupons', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN'
 });
 
 // Toggle coupon active status
-app.patch('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.patch('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { active } = req.body;
   try {
     const coupon = await (prisma as any).coupon.update({
@@ -2776,7 +2776,7 @@ app.patch('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN', 'SUPER_A
 });
 
 // Delete coupon
-app.delete('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
+app.delete('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     await (prisma as any).coupon.delete({ where: { id: req.params.id } });
     res.json({ message: 'Coupon deleted.' });
@@ -2790,7 +2790,7 @@ app.delete('/api/admin/coupons/:id', authenticate, requireRole(['ADMIN', 'SUPER_
 // =============================================================================
 
 // List employees
-app.get('/api/admin/employees', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'HR_MANAGER']), async (req: Request, res: Response) => {
+app.get('/api/admin/employees', authenticate, requireRole(['ADMIN', 'MANAGER', 'HR_MANAGER']), async (req: Request, res: Response) => {
   try {
     const employees = await (prisma as any).employee.findMany({ orderBy: { createdAt: 'asc' } });
     res.json({ employees });
@@ -2800,7 +2800,7 @@ app.get('/api/admin/employees', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN
 });
 
 // Create employee
-app.post('/api/admin/employees', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/admin/employees', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { name, role, dept, salary, attendance, status } = req.body;
   if (!name || !role) return res.status(400).json({ error: 'name and role are required.' });
   try {
@@ -2815,7 +2815,7 @@ app.post('/api/admin/employees', authenticate, requireRole(['ADMIN', 'SUPER_ADMI
 });
 
 // Update employee
-app.patch('/api/admin/employees/:id', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.patch('/api/admin/employees/:id', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { name, role, dept, salary, attendance, status } = req.body;
   try {
     const employee = await (prisma as any).employee.update({
@@ -2829,7 +2829,7 @@ app.patch('/api/admin/employees/:id', authenticate, requireRole(['ADMIN', 'SUPER
 });
 
 // Delete employee
-app.delete('/api/admin/employees/:id', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
+app.delete('/api/admin/employees/:id', authenticate, requireRole(['ADMIN']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     await (prisma as any).employee.delete({ where: { id: req.params.id } });
     res.json({ message: 'Employee record removed.' });
@@ -2843,7 +2843,7 @@ app.delete('/api/admin/employees/:id', authenticate, requireRole(['ADMIN', 'SUPE
 // =============================================================================
 
 // List all CRM notes
-app.get('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'CRM_MANAGER']), async (req: Request, res: Response) => {
+app.get('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'MANAGER', 'CRM_MANAGER']), async (req: Request, res: Response) => {
   try {
     const notes = await (prisma as any).cRMNote.findMany({ orderBy: { createdAt: 'desc' } });
     res.json({ notes });
@@ -2853,7 +2853,7 @@ app.get('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN
 });
 
 // Create CRM note
-app.post('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'CRM_MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'MANAGER', 'CRM_MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   const { name, note } = req.body;
   if (!name || !note) return res.status(400).json({ error: 'name and note are required.' });
   try {
@@ -2865,7 +2865,7 @@ app.post('/api/admin/crm-notes', authenticate, requireRole(['ADMIN', 'SUPER_ADMI
 });
 
 // Delete CRM note
-app.delete('/api/admin/crm-notes/:id', authenticate, requireRole(['ADMIN', 'SUPER_ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
+app.delete('/api/admin/crm-notes/:id', authenticate, requireRole(['ADMIN', 'MANAGER']), async (req: AuthenticatedRequest, res: Response) => {
   try {
     await (prisma as any).cRMNote.delete({ where: { id: req.params.id } });
     res.json({ message: 'CRM note removed.' });

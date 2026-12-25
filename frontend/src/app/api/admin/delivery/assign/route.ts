@@ -155,7 +155,6 @@ export async function POST(request: Request) {
           `order:${orderId}`,
           `user:${deliveryManId}`,
           `role:ADMIN`,
-          `role:SUPER_ADMIN`,
           ...(order.customerId ? [`user:${order.customerId}`] : []),
           ...(order.resellerOrder ? [`user:${order.resellerOrder.resellerId}`] : [])
         ],

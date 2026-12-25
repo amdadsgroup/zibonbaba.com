@@ -24,13 +24,20 @@ export async function GET(req: Request) {
     const store = await prisma.store.findFirst({ where: { ownerId: user.id } });
     if (!store) return NextResponse.json({ warehouses: [] });
 
-    const whs = await prisma.warehouse.findMany({ where: { storeId: store.id } });
-    const formatted = whs.map((w: any) => ({
-      id: w.id,
-      name: w.name,
-      location: w.location,
-      capacities: '65%'
-    }));
+    const whs = await prisma.warehouse.findMany({
+      where: { storeId: store.id },
+      include: { inventory: { select: { quantity: true } } }
+    });
+    const formatted = whs.map((w) => {
+      const totalUnits = w.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
+      return {
+        id: w.id,
+        name: w.name,
+        location: w.location,
+        totalUnits,
+        capacities: `${totalUnits} units`
+      };
+    });
 
     return NextResponse.json({ warehouses: formatted });
   } catch (err: any) {

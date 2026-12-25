@@ -192,7 +192,7 @@ export async function GET(request: Request) {
         completionRate,
         successRate,
         averageDeliveryTime: averageDeliveryTimeMinutes,
-        customerRating: 4.9,
+        customerRating: null,
         totalEarnings,
         thisMonthEarnings: monthEarnings,
         todayEarnings,

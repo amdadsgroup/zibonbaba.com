@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuthUser } from '@/lib/auth';
+import { getAuthUser, getEffectivePermissions } from '@/lib/auth';
+import { normalizeRole } from '@/lib/constants/roles';
 
 export async function GET(request: Request) {
   try {
@@ -34,19 +35,23 @@ export async function GET(request: Request) {
 
     const primaryStore = dbUser.stores && dbUser.stores.length > 0 ? dbUser.stores[0] : null;
 
+    const effectiveRole = normalizeRole(dbUser.role);
+    const permissions = await getEffectivePermissions(dbUser.id, effectiveRole);
+
     return NextResponse.json({
       authenticated: true,
       user: {
         id: dbUser.id,
         email: dbUser.email,
         phone: dbUser.phone,
-        role: dbUser.role,
+        role: effectiveRole,
         status: dbUser.status,
         fullName: dbUser.profile?.fullName || dbUser.email,
         avatar: dbUser.avatar,
         loyaltyPoints: dbUser.loyaltyPoints,
         walletBalance: dbUser.walletBalance,
-        referralCode: dbUser.referralCode
+        referralCode: dbUser.referralCode,
+        permissions
       },
       store: primaryStore
     });

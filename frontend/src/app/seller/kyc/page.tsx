@@ -24,16 +24,16 @@ const steps = [
 const businessTypes = ['Sole Proprietorship', 'Partnership', 'Private Limited', 'Public Limited', 'NGO'];
 
 export default function SellerKYCPage() {
-  const [currentStep, setCurrentStep] = useState(2);
-  const [completedSteps] = useState([1]);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [completedSteps] = useState<number[]>([]);
 
-  // Step 1 data (pre-filled / completed)
-  const step1Data = {
-    tradeLicense: 'TL-BD-2024-098374',
-    businessType: 'Private Limited',
-    registrationNumber: 'RJSC-2021-CLT-00882',
-    tin: 'TIN-1234567890',
-  };
+  // Step 1 data (entered by verified seller)
+  const [step1Data] = useState({
+    tradeLicense: '',
+    businessType: '',
+    registrationNumber: '',
+    tin: '',
+  });
 
   // Step 3 form state
   const [bankForm, setBankForm] = useState({
@@ -54,7 +54,7 @@ export default function SellerKYCPage() {
     if (file) setter(file);
   };
 
-  const overallStatus = 'Under Review';
+  const overallStatus = 'Not Submitted';
 
   return (
     <div className="min-h-screen zb-dashboard-bg p-6 font-sans">

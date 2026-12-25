@@ -30,7 +30,7 @@
                                                           │
           ┌───────────────────────┬───────────────────────┼───────────────────────┬───────────────────────┐
           ▼                       ▼                       ▼                       ▼                       ▼
-  🛒 Shopper Portal       🏪 Vendor ERP & POS    📦 Reseller Dropship     🚴 Courier Logistics    🛡️ Admin & Superadmin
+  🛒 Shopper Portal       🏪 Vendor ERP & POS    📦 Reseller Dropship     🚴 Courier Logistics    🛡️ Unified Admin Panel
   • Responsive Storefront • POS Cashier Grid      • Custom Margins        • Rider Availability    • 22 Unified Modules
   • Native Mobile PWA     • Barcode Scanning      • Order Forwarding      • OTP Handover Verify   • Vendor KYC Approval
   • 64-District Checkout  • Multi-Warehouse Sync  • Commission Wallet     • Parcel Hub Dispatch   • Commission Engine
@@ -57,7 +57,7 @@
 * **OTP Handover Verification**: Secure customer-received SMS OTP required to transition orders to `DELIVERED` status and release escrow.
 * **Hub Routing**: District hub receiving and bulk rider parcel assignments (`/api/hubs`).
 
-### 5. Unified Admin Console (`frontend/src/app/admin`, `/superadmin`)
+### 5. Unified Admin Panel (`frontend/src/app/admin`)
 * **22 Enterprise Modules**: Products, Orders, KYC Approvals, Resellers, Logistics, Inventory, Finance, HRM, Audit Logs, and AI Forecasting.
 * **Role-Based Access Control (RBAC)**: Fine-grained permissions across 14 platform roles.
 
@@ -83,7 +83,6 @@ Zibonbaba.com/
 │   │   │   ├── erp/              # Vendor SaaS ERP & POS register
 │   │   │   ├── reseller/         # Reseller dropshipping dashboard
 │   │   │   ├── seller/           # Merchant store management portal
-│   │   │   └── superadmin/       # Platform superadmin governance
 │   │   ├── components/           # Reusable UI & mobile-first components
 │   │   ├── hooks/                # Custom React hooks (usePlatformSync, useIsMobile)
 │   │   ├── lib/                  # Core services, auth, state machine, rate limits
@@ -127,7 +126,7 @@ All demo accounts use password: `Password123!`
 
 | Role Type | Email / Username | Direct Portal URL |
 | :--- | :--- | :--- |
-| **Super Admin** | `superadmin@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
+| **Platform Admin** | `admin@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
 | **Platform Admin** | `admin@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
 | **Operations Manager** | `manager@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
 | **Senior Accountant** | `accountant@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |

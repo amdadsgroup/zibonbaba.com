@@ -335,7 +335,6 @@ export async function executeOrderStatusTransition(input: OrderTransitionInput):
   const channels: string[] = [
     `order:${order.id}`,
     'role:ADMIN',
-    'role:SUPER_ADMIN',
     'role:MANAGER',
     'role:DELIVERY_MANAGER'
   ];

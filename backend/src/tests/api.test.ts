@@ -174,7 +174,7 @@ async function runTests() {
     assert(invRes.status === 200, 'ERP Inventory stocks lookup responds with 200');
     assert(invData.stock.length > 0, 'SKU stocks are fetched successfully');
 
-    // 9. Superadmin Governance
+    // 9. Unified Admin Governance
     const adminLoginRes = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -190,7 +190,7 @@ async function runTests() {
       headers: { 'Authorization': `Bearer ${adminToken}` }
     });
     const auditData = await auditRes.json() as any;
-    assert(auditRes.status === 200, 'Superadmin audit logs responds with 200');
+    assert(auditRes.status === 200, 'Admin audit logs responds with 200');
     assert(auditData.auditLogs.length > 0, 'Platform security audit logs entries retrieved');
 
     console.log('\n=======================================');

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
 import bcrypt from 'bcryptjs';
 
 export async function GET(
@@ -43,7 +43,7 @@ export async function GET(
         id: user.id,
         email: user.email,
         phone: user.phone,
-        role: user.role,
+        role: user.role === 'SUPER_ADMIN' ? 'ADMIN' : user.role,
         status: user.status,
         name: user.profile?.fullName,
         walletBalance: user.walletBalance,
@@ -66,14 +66,23 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminPermission(request, 'edit:users', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
 
     const { id } = await params;
     const body = await request.json();
-    const { role, status, fullName, phone, password, suspendedReason, walletBalance, loyaltyPoints } = body;
+    const {
+      role,
+      status,
+      fullName,
+      phone,
+      password,
+      suspendedReason,
+      walletBalance,
+      loyaltyPoints
+    } = body;
 
     const existingUser = await prisma.user.findUnique({
       where: { id },
@@ -84,16 +93,64 @@ export async function PATCH(
       return NextResponse.json({ error: 'User not found.' }, { status: 404 });
     }
 
-    // Protect Super Admin account from demotion by non-superadmin
-    if (existingUser.role === 'SUPER_ADMIN' && auth.user?.role !== 'SUPER_ADMIN') {
-      return NextResponse.json({ error: 'Only Super Administrators can modify Super Admin accounts.' }, { status: 403 });
+    const existingNormalizedRole =
+      existingUser.role === 'SUPER_ADMIN' ? 'ADMIN' : existingUser.role.toUpperCase();
+
+    // Reject retired role assignment
+    const requestedRole = role ? String(role).trim().toUpperCase() : undefined;
+    if (requestedRole === 'SUPER_ADMIN' || requestedRole === 'SUPERADMIN') {
+      return NextResponse.json(
+        { error: 'SUPER_ADMIN role has been retired. Assign ADMIN or an appropriate scoped role.' },
+        { status: 400 }
+      );
     }
 
-    let updateData: any = {};
-    if (role) updateData.role = role.toUpperCase();
+    // Privilege escalation guard: only ADMIN can modify ADMIN accounts or promote to ADMIN
+    if (
+      (existingNormalizedRole === 'ADMIN' || requestedRole === 'ADMIN') &&
+      auth.user?.role !== 'ADMIN'
+    ) {
+      return NextResponse.json(
+        { error: 'Only Platform Administrators (ADMIN) can modify or assign ADMIN accounts.' },
+        { status: 403 }
+      );
+    }
+
+    // Prevent locking out the last active Platform Administrator
+    const isDemotingAdmin =
+      existingNormalizedRole === 'ADMIN' && requestedRole && requestedRole !== 'ADMIN';
+    const isDisablingAdmin =
+      existingNormalizedRole === 'ADMIN' &&
+      status &&
+      ['SUSPENDED', 'BLOCKED', 'DISABLED', 'DEACTIVATED'].includes(status.toUpperCase());
+
+    if (isDemotingAdmin || isDisablingAdmin) {
+      if (existingUser.id === auth.user?.id) {
+        return NextResponse.json(
+          { error: 'You cannot demote or suspend your own active administrator account.' },
+          { status: 400 }
+        );
+      }
+      const activeAdminCount = await prisma.user.count({
+        where: {
+          role: { in: ['ADMIN', 'SUPER_ADMIN'] },
+          status: 'ACTIVE'
+        }
+      });
+      if (activeAdminCount <= 1) {
+        return NextResponse.json(
+          { error: 'Cannot suspend or demote the last remaining active Platform Administrator.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    const updateData: any = {};
+    if (requestedRole) updateData.role = requestedRole;
     if (status) {
-      updateData.status = status.toUpperCase();
-      if (status.toUpperCase() === 'SUSPENDED') {
+      const normalizedStatus = status.toUpperCase() === 'DISABLED' ? 'SUSPENDED' : status.toUpperCase();
+      updateData.status = normalizedStatus;
+      if (normalizedStatus === 'SUSPENDED' || normalizedStatus === 'BLOCKED') {
         updateData.suspendedAt = new Date();
         updateData.suspendedReason = suspendedReason || 'Administrative suspension';
       } else {
@@ -109,6 +166,12 @@ export async function PATCH(
       updateData.loyaltyPoints = parseInt(loyaltyPoints, 10);
     }
     if (password) {
+      if (String(password).length < 8) {
+        return NextResponse.json(
+          { error: 'Password must be at least 8 characters long.' },
+          { status: 400 }
+        );
+      }
       updateData.passwordHash = await bcrypt.hash(password, 10);
     }
 
@@ -128,12 +191,17 @@ export async function PATCH(
       include: { profile: true }
     });
 
+    // If suspended/blocked, revoke active sessions immediately
+    if (updatedUser.status === 'SUSPENDED' || updatedUser.status === 'BLOCKED') {
+      await prisma.session.deleteMany({ where: { userId: id } }).catch(() => {});
+    }
+
     await logAdminAction(
       auth.user?.id || null,
-      `Updated user ${existingUser.email}: status=[${updatedUser.status}], role=[${updatedUser.role}]`
+      `USER_UPDATED: ${existingUser.email} status=[${updatedUser.status}], role=[${updatedUser.role}]`
     );
 
-    // Broadcast Real-Time User Status Update (instant session revocation if SUSPENDED)
+    // Broadcast Real-Time User Status Update
     try {
       const { realtimeEngine } = await import('@/lib/services/realtimeEngine');
       const { PlatformEventType } = await import('@/lib/constants/events');
@@ -143,7 +211,7 @@ export async function PATCH(
         aggregateType: 'USER',
         aggregateId: updatedUser.id,
         timestamp: new Date().toISOString(),
-        channels: [`user:${updatedUser.id}`, 'role:ADMIN', 'role:SUPER_ADMIN'],
+        channels: [`user:${updatedUser.id}`, 'role:ADMIN'],
         data: {
           userId: updatedUser.id,
           email: updatedUser.email,
@@ -177,25 +245,43 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN']);
+    const auth = await requireAdminPermission(request, 'delete:users', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
 
     const { id } = await params;
 
+    if (id === auth.user?.id) {
+      return NextResponse.json(
+        { error: 'You cannot delete your own currently authenticated administrator account.' },
+        { status: 400 }
+      );
+    }
+
     const existingUser = await prisma.user.findUnique({ where: { id } });
     if (!existingUser) {
       return NextResponse.json({ error: 'User not found.' }, { status: 404 });
     }
 
-    if (existingUser.role === 'SUPER_ADMIN') {
-      return NextResponse.json({ error: 'Platform Superadmin accounts cannot be deleted.' }, { status: 400 });
+    if (existingUser.role === 'ADMIN' || existingUser.role === 'SUPER_ADMIN') {
+      const activeAdminCount = await prisma.user.count({
+        where: {
+          role: { in: ['ADMIN', 'SUPER_ADMIN'] },
+          status: 'ACTIVE'
+        }
+      });
+      if (activeAdminCount <= 1) {
+        return NextResponse.json(
+          { error: 'The last remaining active Platform Administrator account cannot be deleted.' },
+          { status: 400 }
+        );
+      }
     }
 
     await prisma.user.delete({ where: { id } });
 
-    await logAdminAction(auth.user?.id || null, `Deleted user account ${existingUser.email}`);
+    await logAdminAction(auth.user?.id || null, `USER_DELETED: ${existingUser.email}`);
 
     // Broadcast Real-Time User Session Revocation
     try {
@@ -207,7 +293,7 @@ export async function DELETE(
         aggregateType: 'USER',
         aggregateId: id,
         timestamp: new Date().toISOString(),
-        channels: [`user:${id}`, 'role:ADMIN', 'role:SUPER_ADMIN'],
+        channels: [`user:${id}`, 'role:ADMIN'],
         data: {
           userId: id,
           status: 'DELETED'

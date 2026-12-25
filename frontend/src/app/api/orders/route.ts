@@ -211,7 +211,7 @@ export async function GET(req: Request) {
     const role = user.role;
     let dbOrders;
 
-    if (role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'MANAGER') {
+    if (role === 'ADMIN' || role === 'MANAGER') {
       dbOrders = await prisma.order.findMany({
         include: {
           customer: { include: { profile: true } },

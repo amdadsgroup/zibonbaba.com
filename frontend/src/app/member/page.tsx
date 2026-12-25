@@ -206,7 +206,7 @@ export default function MemberDashboardPage() {
                 <div className="text-xs text-amber-900">
                   <p className="font-bold">Commission Settlement Preview Mode</p>
                   <p className="mt-0.5 text-amber-800">
-                    Hierarchy commissions are tied strictly to eligible completed product sales ({data.policy.eligibilityEvent}). Live payout settlement is currently paused pending Super Admin approval.
+                    Hierarchy commissions are tied strictly to eligible completed product sales ({data.policy.eligibilityEvent}). Live payout settlement is currently paused pending Platform Administrator approval.
                   </p>
                 </div>
               </div>

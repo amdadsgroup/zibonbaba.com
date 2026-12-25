@@ -137,7 +137,14 @@ export function AuditModule({ logs = [] }: AuditModuleProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
-              {displayLogs.map((log) => (
+              {displayLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                    No audit log entries recorded matching your filter.
+                  </td>
+                </tr>
+              ) : (
+                displayLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50/60 transition-colors">
                   <td className="py-3 px-4 whitespace-nowrap text-slate-500 font-mono">
                     <div className="flex items-center gap-1.5">
@@ -170,7 +177,8 @@ export function AuditModule({ logs = [] }: AuditModuleProps) {
                     {log.details || '—'}
                   </td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

@@ -53,7 +53,7 @@ export async function POST(
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
     }
 
-    const isStaff = ['CUSTOMER_SUPPORT', 'ADMIN', 'SUPER_ADMIN', 'MANAGER'].includes(user.role);
+    const isStaff = ['CUSTOMER_SUPPORT', 'ADMIN', 'MANAGER'].includes(user.role);
     const msg = await prisma.ticketMessage.create({
       data: {
         ticketId: id,

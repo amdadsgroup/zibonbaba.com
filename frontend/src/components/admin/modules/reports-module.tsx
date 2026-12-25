@@ -162,8 +162,8 @@ export function ReportsModule({
           <p className="text-2xl font-bold text-slate-900 mt-1">
             ৳{totalSalesVolume.toLocaleString()}
           </p>
-          <span className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
-            <ArrowUpRight className="w-3 h-3" /> +14.2% from last cycle
+          <span className="text-xs text-slate-400 mt-1 block">
+            Aggregated from {orders.length} database orders
           </span>
         </div>
 

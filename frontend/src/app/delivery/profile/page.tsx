@@ -718,15 +718,17 @@ export default function DeliveryProfilePage() {
           <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
             <span className="text-[10px] font-bold text-gray-500 uppercase block">Total Deliveries</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-[#1F2937] font-mono">{perf.totalDeliveries || 0}</span>
-              <span className="text-[10px] text-emerald-400 font-bold">{perf.completionRate || 100}% Done</span>
+              <span className="text-2xl font-black text-[#1F2937] font-mono">{perf.totalDeliveries ?? 0}</span>
+              <span className="text-[10px] text-emerald-600 font-bold">
+                {perf.completionRate !== null && perf.completionRate !== undefined ? `${perf.completionRate}% Done` : '—'}
+              </span>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
             <span className="text-[10px] font-bold text-gray-500 uppercase block">Completed Successfully</span>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-400 font-mono">{perf.completedDeliveries || 0}</span>
+              <span className="text-2xl font-black text-emerald-600 font-mono">{perf.completedDeliveries ?? 0}</span>
               <span className="text-[10px] text-gray-500 font-medium">Orders</span>
             </div>
           </div>
@@ -734,17 +736,19 @@ export default function DeliveryProfilePage() {
           <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
             <span className="text-[10px] font-bold text-gray-500 uppercase block">Avg Delivery Time</span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-black text-amber-300 font-mono">{perf.averageDeliveryTime || 32}</span>
-              <span className="text-[10px] text-gray-500 font-medium">Mins</span>
+              <span className="text-2xl font-black text-amber-600 font-mono">{perf.averageDeliveryTime ?? '—'}</span>
+              {perf.averageDeliveryTime !== null && perf.averageDeliveryTime !== undefined && (
+                <span className="text-[10px] text-gray-500 font-medium">Mins</span>
+              )}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl glass-primary border border-gray-200/80 space-y-1">
             <span className="text-[10px] font-bold text-gray-500 uppercase block">Customer Rating</span>
-            <div className="flex items-center gap-1.5 text-amber-400">
-              <Star size={18} fill="#F59E0B" />
-              <span className="text-2xl font-black text-[#1F2937] font-mono">{perf.customerRating || 4.9}</span>
-              <span className="text-[10px] text-gray-500 font-medium">/ 5.0</span>
+            <div className="flex items-center gap-1.5 text-amber-500">
+              <Star size={18} fill={perf.customerRating ? '#F59E0B' : 'none'} />
+              <span className="text-2xl font-black text-[#1F2937] font-mono">{perf.customerRating ?? '—'}</span>
+              {perf.customerRating ? <span className="text-[10px] text-gray-500 font-medium">/ 5.0</span> : null}
             </div>
           </div>
         </section>

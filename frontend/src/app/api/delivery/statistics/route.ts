@@ -113,11 +113,11 @@ export async function GET(request: Request) {
 
     const successRate = totalDeliveries > 0
       ? Math.round((completedCount / totalDeliveries) * 100)
-      : 100;
+      : 0;
 
     const averageDeliveryTime = timedDeliveriesCount > 0
       ? Math.round(totalDeliveryMinutes / timedDeliveriesCount)
-      : 32;
+      : null;
 
     return NextResponse.json({
       success: true,
@@ -131,7 +131,7 @@ export async function GET(request: Request) {
         completionRate,
         successRate,
         averageDeliveryTimeMinutes: averageDeliveryTime,
-        customerRating: 4.9,
+        customerRating: null,
         earnings: {
           totalEarnings: dProfile?.totalEarnings ? Math.max(dProfile.totalEarnings, totalEarnings) : totalEarnings,
           todayEarnings,

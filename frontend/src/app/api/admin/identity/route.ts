@@ -4,7 +4,7 @@ import { requireAdminRole, logAdminAction } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminRole(request, ['ADMIN']);
     if (auth.error || !auth.user) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -67,7 +67,7 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminRole(request, ['ADMIN']);
     if (auth.error || !auth.user) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

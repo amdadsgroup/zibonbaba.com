@@ -18,7 +18,7 @@ export async function POST(
     const user = await getAuthUser(request);
     if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-    const allowedRoles = ['SUPER_ADMIN', 'ADMIN', 'DELIVERY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
+    const allowedRoles = ['ADMIN', 'DELIVERY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
     if (!allowedRoles.includes(user.role.toUpperCase())) {
       return NextResponse.json({ error: 'Access Denied: Insufficient permissions to dispatch riders.' }, { status: 403 });
     }

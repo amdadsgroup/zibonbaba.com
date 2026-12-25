@@ -122,7 +122,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
     // Check authorization if user is logged in
     if (user) {
-      const adminRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'INVENTORY_MANAGER'];
+      const adminRoles = ['ADMIN', 'MANAGER', 'INVENTORY_MANAGER'];
       const isAdmin = adminRoles.includes(user.role.toUpperCase());
       const isOwner = existingProduct.store?.ownerId === user.id;
 
@@ -250,7 +250,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
     // Check authorization if user is logged in
     if (user) {
-      const adminRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'INVENTORY_MANAGER'];
+      const adminRoles = ['ADMIN', 'MANAGER', 'INVENTORY_MANAGER'];
       const isAdmin = adminRoles.includes(user.role.toUpperCase());
       const isOwner = existingProduct.store?.ownerId === user.id;
 

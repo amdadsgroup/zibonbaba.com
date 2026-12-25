@@ -7,7 +7,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['ADMIN', 'SUPER_ADMIN', 'MANAGER']);
+    const auth = await requireAdminRole(request, ['ADMIN', 'MANAGER']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -33,7 +33,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['ADMIN', 'SUPER_ADMIN']);
+    const auth = await requireAdminRole(request, ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

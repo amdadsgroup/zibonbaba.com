@@ -40,7 +40,7 @@ async function runSuite() {
     console.error('❌ Vendor Login Failed:', err);
   }
 
-  // 4. Admin & Super Admin Authentication
+  // 4. Unified Admin Authentication
   let adminToken = '';
   try {
     const loginRes = await fetch('http://localhost:5000/api/auth/login', {

@@ -1,17 +1,20 @@
 /**
  * Role Route Resolver & Dashboard Isolation Utility
- * Maps all 14 Zibonbaba system roles to their exact dedicated dashboard routes.
+ * Maps all Zibonbaba system roles to their dedicated dashboard routes.
+ * Unified Admin architecture — all platform administration routes to /admin.
  */
+
+import { normalizeRole } from '@/lib/constants/roles';
 
 export function getDashboardForRole(role?: string | null): string {
   if (!role) return '/login';
-  
-  const normalized = role.trim().toUpperCase();
+
+  const normalized = normalizeRole(role);
 
   switch (normalized) {
-    case 'SUPER_ADMIN':
-      return '/superadmin';
     case 'ADMIN':
+    case 'FINANCE_ADMIN':
+    case 'OPERATIONS_MANAGER':
     case 'MARKETING':
       return '/admin';
     case 'MANAGER':
@@ -20,6 +23,7 @@ export function getDashboardForRole(role?: string | null): string {
       return '/staff/accountant';
     case 'CUSTOMER_SUPPORT':
     case 'SUPPORT':
+    case 'SUPPORT_AGENT':
       return '/staff/support';
     case 'WAREHOUSE_MANAGER':
     case 'INVENTORY_MANAGER':
@@ -57,7 +61,7 @@ export function getDashboardForRole(role?: string | null): string {
  */
 export function isNonCustomerRole(role?: string | null): boolean {
   if (!role) return false;
-  const normalized = role.trim().toUpperCase();
+  const normalized = normalizeRole(role);
   return normalized !== 'CUSTOMER';
 }
 
@@ -66,7 +70,7 @@ export function isNonCustomerRole(role?: string | null): boolean {
  */
 export function isCustomerInterfaceRoute(pathname: string): boolean {
   if (!pathname) return false;
-  
+
   // Exact homepage or customer storefront paths
   if (pathname === '/') return true;
 
@@ -80,17 +84,16 @@ export function isCustomerInterfaceRoute(pathname: string): boolean {
     '/tracking'
   ];
 
-  return customerPrefixes.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return customerPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 /**
- * Returns true if the given pathname belongs to an Admin, Seller, Superadmin, Staff, ERP, Delivery, or Reseller portal.
+ * Returns true if the given pathname belongs to an Admin, Seller, Staff, ERP, Delivery, or Reseller portal.
  */
 export function isDashboardRoute(pathname: string): boolean {
   if (!pathname) return false;
   const dashboardPrefixes = [
     '/admin',
-    '/superadmin',
     '/seller',
     '/staff',
     '/erp',
@@ -98,16 +101,19 @@ export function isDashboardRoute(pathname: string): boolean {
     '/reseller',
     '/member'
   ];
-  return dashboardPrefixes.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return dashboardPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 /**
  * Determines whether the public website heading / header part (Navbar, MobileHeader, Footer)
  * should be hidden for admin/seller accounts or dashboard routes.
  */
-export function shouldHideStorefrontHeader(pathname: string, role?: string | null, isLoggedIn?: boolean): boolean {
+export function shouldHideStorefrontHeader(
+  pathname: string,
+  role?: string | null,
+  isLoggedIn?: boolean
+): boolean {
   if (isDashboardRoute(pathname)) return true;
   if (isLoggedIn && isNonCustomerRole(role)) return true;
   return false;
 }
-

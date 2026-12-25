@@ -13,7 +13,7 @@ export async function PUT(
       return NextResponse.json({ error: error || 'Unauthorized' }, { status: status || 401 });
     }
 
-    // Ownership check: Product must belong to this seller's store (or user is Super Admin)
+    // Ownership check: Product must belong to this seller's store (or user is Platform Admin)
     const product = await prisma.product.findUnique({
       where: { id },
       include: { variants: true }
@@ -24,7 +24,7 @@ export async function PUT(
     }
 
     const isOwner = product.storeId === context.store.id;
-    const isAdmin = context.user.role === 'SUPER_ADMIN' || context.user.role === 'ADMIN';
+    const isAdmin = context.user.role === 'ADMIN';
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: 'Access Denied. You do not own this product.' }, { status: 403 });
@@ -127,7 +127,7 @@ export async function DELETE(
     }
 
     const isOwner = product.storeId === context.store.id;
-    const isAdmin = context.user.role === 'SUPER_ADMIN' || context.user.role === 'ADMIN';
+    const isAdmin = context.user.role === 'ADMIN';
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: 'Access Denied. You do not own this product.' }, { status: 403 });

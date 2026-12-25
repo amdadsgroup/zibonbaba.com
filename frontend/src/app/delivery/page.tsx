@@ -384,8 +384,6 @@ export default function DeliveryPortalPage() {
     effectiveRole === 'COURIER' ||
     effectiveRole === 'DELIVERY_MANAGER' ||
     effectiveRole === 'DELIVERYMANAGER' ||
-    effectiveRole === 'SUPER_ADMIN' ||
-    effectiveRole === 'SUPERADMIN' ||
     effectiveRole === 'ADMIN';
 
   // If user is not logged in OR is logged in as a non-delivery role (e.g. Customer)
@@ -1141,15 +1139,23 @@ export default function DeliveryPortalPage() {
                   <span className="text-base font-black text-[#1F2937] mt-0.5 block">
                     {profileData?.deliveryProfile?.completedDeliveries ?? stats.completedDeliveries ?? 0}
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-sans">98.5% Success</span>
+                  <span className="text-[10px] text-emerald-600 font-sans">
+                    {profileData?.performance?.completionRate !== null && profileData?.performance?.completionRate !== undefined
+                      ? `${profileData.performance.completionRate}% Success`
+                      : 'No completed runs yet'}
+                  </span>
                 </div>
 
                 <div className="p-3 glass-secondary rounded-2xl">
                   <span className="text-[10px] text-gray-500 font-sans uppercase font-bold block">Rider Rating</span>
-                  <div className="flex items-center gap-1 text-base font-black text-amber-400 mt-0.5">
-                    <Star size={14} className="fill-amber-400" /> 4.9 <span className="text-[10px] text-gray-500 font-sans font-normal">/ 5.0</span>
+                  <div className="flex items-center gap-1 text-base font-black text-amber-500 mt-0.5">
+                    <Star size={14} className={profileData?.performance?.customerRating ? 'fill-amber-400' : 'text-gray-300'} />{' '}
+                    {profileData?.performance?.customerRating ?? '—'}
+                    {profileData?.performance?.customerRating ? <span className="text-[10px] text-gray-500 font-sans font-normal">/ 5.0</span> : null}
                   </div>
-                  <span className="text-[10px] text-gray-500 font-sans">Top Tier Rider</span>
+                  <span className="text-[10px] text-gray-500 font-sans">
+                    {profileData?.performance?.customerRating ? 'Verified Customer Score' : 'No ratings yet'}
+                  </span>
                 </div>
 
                 <div className="p-3 glass-secondary rounded-2xl">
@@ -1209,7 +1215,7 @@ export default function DeliveryPortalPage() {
                 <div className="p-3 glass-secondary rounded-xl">
                   <span className="text-[10px] text-gray-500 font-bold uppercase block">Registered Email</span>
                   <span className="font-mono text-gray-700 mt-0.5 block">
-                    {profileData?.user?.email || 'courier@zibonbaba.com'}
+                    {profileData?.user?.email || 'Not Specified'}
                   </span>
                 </div>
 

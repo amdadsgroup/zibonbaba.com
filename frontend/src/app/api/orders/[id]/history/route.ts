@@ -32,7 +32,7 @@ export async function GET(
 
     // Access check
     const roleUpper = user.role.toUpperCase();
-    const isPlatformAdmin = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'CUSTOMER_SUPPORT', 'DELIVERY_MANAGER'].includes(roleUpper);
+    const isPlatformAdmin = ['ADMIN', 'MANAGER', 'CUSTOMER_SUPPORT', 'DELIVERY_MANAGER'].includes(roleUpper);
     const isCustomerOwner = order.customerId === user.id;
     const isSellerOwner = order.store?.ownerId === user.id;
     const isResellerOwner = order.resellerOrder?.resellerId === user.id;

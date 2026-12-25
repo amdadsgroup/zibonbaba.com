@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:hierarchy', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:hierarchy', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -141,7 +141,7 @@ export async function PATCH(request: Request) {
           positionId: id,
           previousRate: existing.globalCommissionRate,
           newRate: Number(globalCommissionRate),
-          reason: reason ? String(reason) : 'Global position rate updated by Super Admin',
+          reason: reason ? String(reason) : 'Global position rate updated by Platform Administrator',
           changedById: auth.user?.id || null
         }
       });

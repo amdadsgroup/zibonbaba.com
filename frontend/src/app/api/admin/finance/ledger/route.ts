@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
 import { generateTransactionId, roundMoney } from '@/lib/services/commissionEngine';
 
 export async function GET(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN', 'FINANCE_ADMIN', 'ACCOUNTANT']);
+    const auth = await requireAdminRole(request, ['ADMIN', 'FINANCE_ADMIN', 'ACCOUNTANT']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'FINANCE_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:finance', ['ADMIN', 'FINANCE_ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

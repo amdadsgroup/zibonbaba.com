@@ -441,7 +441,7 @@ export default function ResellerPortalPage() {
   }
 
   const normalizedRole = (role || '').toUpperCase();
-  if (normalizedRole !== 'RESELLER' && normalizedRole !== 'SUPER_ADMIN' && normalizedRole !== 'ADMIN') {
+  if (normalizedRole !== 'RESELLER' && normalizedRole !== 'ADMIN') {
     return (
       <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4">
         <div className="glass-primary border border-gray-200/80 rounded-3xl p-8 max-w-sm w-full text-center text-[#1F2937] shadow-2xl">

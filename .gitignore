@@ -44,9 +44,12 @@ backend/.env.local
 *.log
 logs/
 
-# Temporary directories
+# Temporary directories & DB backups
 supabase/.temp/
 tmp_gh_check/
+prisma/backups/
+frontend/prisma/backups/
+backend/prisma/backups/
 
 # OS and Editor files
 .DS_Store

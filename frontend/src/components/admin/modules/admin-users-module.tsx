@@ -1,304 +1,684 @@
-'use strict';
 'use client';
 
-import React, { useState } from 'react';
-import { 
-  Users, 
-  UserPlus, 
-  ShieldCheck, 
-  Search, 
-  Filter, 
-  MoreVertical, 
-  Key, 
-  Lock, 
-  Mail, 
-  Phone, 
-  Clock, 
-  CheckCircle2, 
-  XCircle, 
-  Edit3, 
-  Trash2, 
-  ShieldAlert 
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Users,
+  UserPlus,
+  ShieldCheck,
+  Search,
+  Mail,
+  Phone,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Edit3,
+  Trash2,
+  RefreshCw,
+  AlertCircle,
+  Eye,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  UserCheck,
+  UserX
 } from 'lucide-react';
 import { AdminUserItem } from '../types';
 
+interface ManagedUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  status: string;
+  ordersCount?: number;
+  addressesCount?: number;
+  ticketsCount?: number;
+  walletBalance?: number;
+  loyaltyPoints?: number;
+  twoFactorEnabled?: boolean;
+  lastLoginAt?: string | null;
+  suspendedReason?: string | null;
+  stores?: { id: string; name: string; isApproved: boolean }[];
+  createdAt: string;
+}
+
 interface AdminUsersModuleProps {
-  adminUsers: AdminUserItem[];
+  adminUsers?: AdminUserItem[];
   onAddUser?: (user: Partial<AdminUserItem>) => Promise<void>;
   onUpdateStatus?: (id: string, status: 'ACTIVE' | 'DISABLED') => Promise<void>;
   onDeleteUser?: (id: string) => Promise<void>;
 }
 
-export function AdminUsersModule({
-  adminUsers = [],
-  onAddUser,
-  onUpdateStatus,
-  onDeleteUser
-}: AdminUsersModuleProps) {
+const KNOWN_ROLES = [
+  'ADMIN',
+  'MANAGER',
+  'FINANCE_ADMIN',
+  'OPERATIONS_MANAGER',
+  'ACCOUNTANT',
+  'CUSTOMER_SUPPORT',
+  'SUPPORT_AGENT',
+  'MARKETING',
+  'WAREHOUSE_MANAGER',
+  'INVENTORY_MANAGER',
+  'DELIVERY_MANAGER',
+  'AREA_MANAGER',
+  'VENDOR_ADMIN',
+  'VENDOR_STAFF',
+  'RESELLER',
+  'DELIVERY_MAN',
+  'CUSTOMER'
+];
+
+export function AdminUsersModule({}: AdminUsersModuleProps) {
+  const [users, setUsers] = useState<ManagedUserRecord[]>([]);
+  const [availableRoles, setAvailableRoles] = useState<string[]>(KNOWN_ROLES);
+  const [roleCounts, setRoleCounts] = useState<Record<string, number>>({});
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 25;
+
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
-  // Form state
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [role, setRole] = useState('OPERATION_ADMIN');
-  const [password, setPassword] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const filteredUsers = adminUsers.filter(user => {
-    const matchesSearch = 
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.role.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === 'ALL' || user.role === roleFilter;
-    const matchesStatus = statusFilter === 'ALL' || user.status === statusFilter;
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+  // Modals & Inspector
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<ManagedUserRecord | null>(null);
+  const [inspectingUser, setInspectingUser] = useState<any | null>(null);
+  const [bulkRoleTarget, setBulkRoleTarget] = useState('CUSTOMER');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email) return;
+  // Create Form State
+  const [formName, setFormName] = useState('');
+  const [formEmail, setFormEmail] = useState('');
+  const [formPhone, setFormPhone] = useState('');
+  const [formRole, setFormRole] = useState('CUSTOMER');
+  const [formStatus, setFormStatus] = useState('ACTIVE');
+  const [formPassword, setFormPassword] = useState('');
 
+  // Edit Form State
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editRole, setEditRole] = useState('');
+  const [editStatus, setEditStatus] = useState('');
+  const [editReason, setEditReason] = useState('');
+  const [editPassword, setEditPassword] = useState('');
+
+  const getHeaders = () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+  };
+
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setIsSubmitting(true);
-      if (onAddUser) {
-        await onAddUser({
-          name,
-          email,
-          phone,
-          role,
-          status: 'ACTIVE'
-        });
-      }
-      setIsInviteModalOpen(false);
-      setName('');
-      setEmail('');
-      setPhone('');
-      setPassword('');
-    } catch (err) {
-      console.error('Failed to create admin user', err);
+      const params = new URLSearchParams();
+      params.set('page', String(page));
+      params.set('limit', String(limit));
+      if (roleFilter !== 'ALL') params.set('role', roleFilter);
+      if (statusFilter !== 'ALL') params.set('status', statusFilter);
+      if (searchTerm.trim()) params.set('search', searchTerm.trim());
+      if (dateFrom) params.set('dateFrom', dateFrom);
+      if (dateTo) params.set('dateTo', dateTo);
+
+      const res = await fetch(`/api/admin/users?${params.toString()}`, { headers: getHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load user accounts');
+
+      setUsers(data.users || []);
+      setTotal(data.total || 0);
+      setTotalPages(data.totalPages || 1);
+      setRoleCounts(data.roleCounts || {});
+      setSelectedIds([]);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch user directory.');
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
+    }
+  }, [page, roleFilter, statusFilter, searchTerm, dateFrom, dateTo]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchUsers();
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [fetchUsers]);
+
+  // Also fetch custom roles from DB for dropdowns
+  useEffect(() => {
+    fetch('/api/admin/roles', { headers: getHeaders() })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.roles && Array.isArray(data.roles)) {
+          const names = Array.from(
+            new Set([...KNOWN_ROLES, ...data.roles.map((r: any) => String(r.name))])
+          );
+          setAvailableRoles(names);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          fullName: formName,
+          email: formEmail,
+          phone: formPhone,
+          role: formRole,
+          status: formStatus,
+          password: formPassword
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to create user');
+      setNotice(data.message || `User ${formEmail} created.`);
+      setIsCreateOpen(false);
+      setFormName('');
+      setFormEmail('');
+      setFormPhone('');
+      setFormPassword('');
+      await fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const getRoleBadge = (roleStr: string) => {
-    switch (roleStr) {
-      case 'SUPER_ADMIN':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-200">
-          <ShieldAlert className="w-3 h-3 text-purple-600" /> Super Admin
-        </span>;
-      case 'ADMIN':
-      case 'OPERATION_ADMIN':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-          <ShieldCheck className="w-3 h-3 text-amber-600" /> Operation Admin
-        </span>;
-      case 'FINANCE_ADMIN':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-          Finance Lead
-        </span>;
-      case 'CATALOG_MANAGER':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
-          Catalog Manager
-        </span>;
-      case 'SUPPORT_AGENT':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 border border-teal-200">
-          Support Agent
-        </span>;
-      default:
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-          {roleStr}
-        </span>;
+  const openEditModal = (u: ManagedUserRecord) => {
+    setEditingUser(u);
+    setEditName(u.name);
+    setEditPhone(u.phone === 'N/A' ? '' : u.phone);
+    setEditRole(u.role);
+    setEditStatus(u.status);
+    setEditReason(u.suspendedReason || '');
+    setEditPassword('');
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const payload: any = {
+        fullName: editName,
+        phone: editPhone || null,
+        role: editRole,
+        status: editStatus,
+        suspendedReason: editReason || undefined
+      };
+      if (editPassword.trim()) payload.password = editPassword.trim();
+
+      const res = await fetch(`/api/admin/users/${editingUser.id}`, {
+        method: 'PATCH',
+        headers: getHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update user');
+      setNotice(data.message || `Updated ${editingUser.email}.`);
+      setEditingUser(null);
+      await fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
+
+  const handleToggleStatus = async (u: ManagedUserRecord) => {
+    const nextStatus = u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    if (
+      nextStatus === 'SUSPENDED' &&
+      !confirm(`Suspend account ${u.email}? Active sessions will be revoked immediately.`)
+    ) {
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/users/${u.id}`, {
+        method: 'PATCH',
+        headers: getHeaders(),
+        body: JSON.stringify({ status: nextStatus })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Status update failed');
+      setNotice(`Account ${u.email} is now ${nextStatus}.`);
+      await fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteUser = async (u: ManagedUserRecord) => {
+    if (!confirm(`Permanently delete user account ${u.email}? This action cannot be undone.`)) {
+      return;
+    }
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/users/${u.id}`, {
+        method: 'DELETE',
+        headers: getHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete user');
+      setNotice(data.message || `Deleted ${u.email}.`);
+      await fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleInspectUser = async (id: string) => {
+    try {
+      const res = await fetch(`/api/admin/users/${id}`, { headers: getHeaders() });
+      const data = await res.json();
+      if (res.ok && data.user) setInspectingUser(data.user);
+    } catch (_) {}
+  };
+
+  const handleBulkAction = async (action: 'ACTIVATE' | 'SUSPEND' | 'CHANGE_ROLE' | 'DELETE') => {
+    if (selectedIds.length === 0) return;
+    if (
+      (action === 'DELETE' || action === 'SUSPEND') &&
+      !confirm(`Confirm bulk ${action} on ${selectedIds.length} selected account(s)?`)
+    ) {
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/admin/users/bulk', {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          action,
+          userIds: selectedIds,
+          ...(action === 'CHANGE_ROLE' ? { role: bulkRoleTarget } : {})
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Bulk operation failed');
+      setNotice(data.message || 'Bulk action completed.');
+      await fetchUsers();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const toggleSelectAll = (checked: boolean) => {
+    setSelectedIds(checked ? users.map((u) => u.id) : []);
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const totalAllUsers = Object.values(roleCounts).reduce((a, b) => a + b, 0) || total;
 
   return (
     <div className="space-y-6">
-      {/* Header bar */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-6 h-6 text-[#FFC107]" /> Admin Users & Staff
+            <Users className="w-6 h-6 text-[#FFC107]" /> Centralized All-Role User Management
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage executive accounts, regional managers, and staff permissions for Zibonbaba.com
+            Manage Admins, Customers, Sellers, Resellers, Delivery Personnel, and Staff from one unified directory.
           </p>
         </div>
-        <button
-          onClick={() => setIsInviteModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-semibold text-sm rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-[#FFC107]/50 active:scale-95"
-        >
-          <UserPlus className="w-4 h-4" /> Add Admin User
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={fetchUsers}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 glass-secondary border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+          <button
+            onClick={() => setIsCreateOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-bold text-xs rounded-xl shadow-sm"
+          >
+            <UserPlus className="w-4 h-4" /> Create Account
+          </button>
+        </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Administrators</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">{adminUsers.length}</p>
-          <span className="text-xs text-emerald-600 font-medium">Full governance roster</span>
+      {notice && (
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>{notice}</span>
         </div>
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Active Staff</p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">
-            {adminUsers.filter(u => u.status === 'ACTIVE').length}
-          </p>
-          <span className="text-xs text-slate-400">Authorized for portal access</span>
+      )}
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{error}</span>
         </div>
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Super Admins</p>
-          <p className="text-2xl font-bold text-purple-700 mt-1">
-            {adminUsers.filter(u => u.role === 'SUPER_ADMIN').length}
-          </p>
-          <span className="text-xs text-slate-400">Root-level privileges</span>
-        </div>
-        <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">2FA Compliance</p>
-          <p className="text-2xl font-bold text-amber-600 mt-1">100%</p>
-          <span className="text-xs text-slate-400">Strict enterprise enforcement</span>
-        </div>
+      )}
+
+      {/* Real Role Count Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {[
+          { label: 'All Accounts', value: totalAllUsers, role: 'ALL' },
+          { label: 'Admins', value: roleCounts['ADMIN'] || 0, role: 'ADMIN' },
+          { label: 'Customers', value: roleCounts['CUSTOMER'] || 0, role: 'CUSTOMER' },
+          { label: 'Sellers', value: roleCounts['VENDOR_ADMIN'] || 0, role: 'VENDOR_ADMIN' },
+          { label: 'Resellers', value: roleCounts['RESELLER'] || 0, role: 'RESELLER' },
+          {
+            label: 'Delivery',
+            value: (roleCounts['DELIVERY_MAN'] || 0) + (roleCounts['DELIVERY_MANAGER'] || 0),
+            role: 'DELIVERY_MAN'
+          }
+        ].map((card) => (
+          <button
+            key={card.label}
+            type="button"
+            onClick={() => {
+              setRoleFilter(card.role);
+              setPage(1);
+            }}
+            className={`p-3.5 rounded-2xl border text-left transition-all ${
+              roleFilter === card.role
+                ? 'bg-[#FFC107]/15 border-[#FFC107] shadow-xs'
+                : 'glass-primary border-slate-200 hover:bg-white'
+            }`}
+          >
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{card.label}</p>
+            <p className="text-xl font-black text-slate-900 mt-0.5">{card.value}</p>
+          </button>
+        ))}
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 glass-secondary p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Search admins by name, email, role..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107] focus:bg-white transition-all"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
-            <Filter className="w-3.5 h-3.5" />
-            <span>Role:</span>
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="bg-transparent font-medium text-slate-800 focus:outline-none cursor-pointer"
-            >
-              <option value="ALL">All Roles</option>
-              <option value="SUPER_ADMIN">Super Admin</option>
-              <option value="OPERATION_ADMIN">Operation Admin</option>
-              <option value="FINANCE_ADMIN">Finance Lead</option>
-              <option value="CATALOG_MANAGER">Catalog Manager</option>
-              <option value="SUPPORT_AGENT">Support Agent</option>
-            </select>
+      <div className="glass-secondary p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="relative md:col-span-4">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search name, email, phone, or store..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPage(1);
+              }}
+              className="w-full pl-9 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+            />
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 border border-slate-200 px-3 py-2 rounded-lg">
-            <span>Status:</span>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent font-medium text-slate-800 focus:outline-none cursor-pointer"
-            >
-              <option value="ALL">All</option>
-              <option value="ACTIVE">Active</option>
-              <option value="DISABLED">Disabled</option>
-            </select>
+          <select
+            value={roleFilter}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setPage(1);
+            }}
+            className="md:col-span-3 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+          >
+            <option value="ALL">Role: All Platform Roles</option>
+            {availableRoles.map((r) => (
+              <option key={r} value={r}>
+                {r.replace(/_/g, ' ')}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="md:col-span-2 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+          >
+            <option value="ALL">Status: All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="PENDING">Pending</option>
+            <option value="SUSPENDED">Suspended</option>
+            <option value="BLOCKED">Blocked</option>
+          </select>
+
+          <div className="md:col-span-3 flex items-center gap-1.5">
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => {
+                setDateFrom(e.target.value);
+                setPage(1);
+              }}
+              className="w-1/2 px-2 py-2 text-[11px] bg-white border border-slate-200 rounded-xl"
+              title="Registered From"
+            />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => {
+                setDateTo(e.target.value);
+                setPage(1);
+              }}
+              className="w-1/2 px-2 py-2 text-[11px] bg-white border border-slate-200 rounded-xl"
+              title="Registered To"
+            />
           </div>
         </div>
+
+        {/* Bulk Actions Bar */}
+        {selectedIds.length > 0 && (
+          <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-bold text-amber-800">
+              {selectedIds.length} account(s) selected
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                disabled={submitting}
+                onClick={() => handleBulkAction('ACTIVATE')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold"
+              >
+                <UserCheck className="w-3.5 h-3.5" /> Activate
+              </button>
+              <button
+                disabled={submitting}
+                onClick={() => handleBulkAction('SUSPEND')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold"
+              >
+                <UserX className="w-3.5 h-3.5" /> Suspend
+              </button>
+              <div className="inline-flex items-center gap-1">
+                <select
+                  value={bulkRoleTarget}
+                  onChange={(e) => setBulkRoleTarget(e.target.value)}
+                  className="px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg font-semibold"
+                >
+                  {availableRoles.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  disabled={submitting}
+                  onClick={() => handleBulkAction('CHANGE_ROLE')}
+                  className="px-3 py-1.5 rounded-lg bg-[#FFC107] text-slate-900 text-xs font-bold hover:bg-[#FFB800]"
+                >
+                  Assign Role
+                </button>
+              </div>
+              <button
+                disabled={submitting}
+                onClick={() => handleBulkAction('DELETE')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Admin Users Table */}
-      <div className="glass-secondary rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      {/* Users Table */}
+      <div className="glass-primary rounded-2xl border border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                <th className="py-3.5 px-4">Administrator</th>
-                <th className="py-3.5 px-4">Role & Scope</th>
+              <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                <th className="py-3.5 px-4 w-10">
+                  <input
+                    type="checkbox"
+                    checked={users.length > 0 && selectedIds.length === users.length}
+                    onChange={(e) => toggleSelectAll(e.target.checked)}
+                    className="w-4 h-4 accent-[#FFC107]"
+                  />
+                </th>
+                <th className="py-3.5 px-4">User Account</th>
+                <th className="py-3.5 px-4">Role</th>
                 <th className="py-3.5 px-4">Contact</th>
                 <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Last Active</th>
+                <th className="py-3.5 px-4">Activity</th>
                 <th className="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
-              {filteredUsers.length === 0 ? (
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
-                    <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
-                    No admin accounts found matching your query.
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                    Loading platform accounts...
+                  </td>
+                </tr>
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
+                    No user accounts found matching your filters.
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50/70 transition-colors">
+                users.map((u) => (
+                  <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-400 to-[#FFC107] text-slate-900 font-bold flex items-center justify-center text-sm shadow-sm">
-                          {user.name.charAt(0).toUpperCase()}
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(u.id)}
+                        onChange={() => toggleSelectOne(u.id)}
+                        className="w-4 h-4 accent-[#FFC107]"
+                      />
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-900 font-black flex items-center justify-center shrink-0">
+                          {u.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-900">{user.name}</p>
-                          <p className="text-xs text-slate-500">{user.email}</p>
+                          <p className="font-bold text-slate-900">{u.name}</p>
+                          <p className="text-[11px] text-slate-400 font-mono">
+                            Joined {new Date(u.createdAt).toLocaleDateString()}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5 px-4">
-                      {getRoleBadge(user.role)}
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                          u.role === 'ADMIN'
+                            ? 'bg-amber-100 text-amber-900 border-amber-300'
+                            : u.role === 'VENDOR_ADMIN'
+                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            : u.role === 'RESELLER'
+                            ? 'bg-purple-50 text-purple-700 border-purple-200'
+                            : u.role === 'DELIVERY_MAN' || u.role === 'DELIVERY_MANAGER'
+                            ? 'bg-sky-50 text-sky-700 border-sky-200'
+                            : 'bg-slate-100 text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {u.role === 'ADMIN' && <ShieldCheck className="w-3 h-3" />}
+                        {u.role.replace(/_/g, ' ')}
+                      </span>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-600">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="flex items-center gap-1.5"><Mail className="w-3 h-3 text-slate-400" /> {user.email}</span>
-                        {user.phone && (
-                          <span className="flex items-center gap-1.5"><Phone className="w-3 h-3 text-slate-400" /> {user.phone}</span>
-                        )}
-                      </div>
+                    <td className="py-3.5 px-4 text-slate-600">
+                      <span className="flex items-center gap-1">
+                        <Mail className="w-3 h-3 text-slate-400" /> {u.email}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] text-slate-400">
+                        <Phone className="w-3 h-3" /> {u.phone}
+                      </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      {user.status === 'ACTIVE' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                      {u.status === 'ACTIVE' ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
-                          <XCircle className="w-3.5 h-3.5" /> Disabled
+                        <span className="inline-flex items-center gap-1 text-rose-600 font-bold">
+                          <XCircle className="w-3.5 h-3.5" /> {u.status}
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-slate-500">
-                      <div className="flex items-center gap-1.5">
+                    <td className="py-3.5 px-4 text-slate-500">
+                      <div className="flex items-center gap-1 text-[11px]">
                         <Clock className="w-3 h-3 text-slate-400" />
-                        {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never logged in'}
                       </div>
+                      <span className="text-[10px] text-slate-400">
+                        {u.ordersCount || 0} orders · {u.ticketsCount || 0} tickets
+                      </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1">
                         <button
-                          onClick={() => {
-                            if (onUpdateStatus) {
-                              onUpdateStatus(user.id, user.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE');
-                            }
-                          }}
-                          className="px-2.5 py-1 text-xs font-medium border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors"
-                          title={user.status === 'ACTIVE' ? 'Disable Account' : 'Enable Account'}
+                          onClick={() => handleInspectUser(u.id)}
+                          className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900"
+                          title="View Details"
                         >
-                          {user.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                          <Eye className="w-4 h-4" />
                         </button>
-                        {user.role !== 'SUPER_ADMIN' && onDeleteUser && (
-                          <button
-                            onClick={() => {
-                              if (confirm(`Revoke administrator access for ${user.name}?`)) {
-                                onDeleteUser(user.id);
-                              }
-                            }}
-                            className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
-                            title="Revoke Admin Access"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
+                        <button
+                          onClick={() => openEditModal(u)}
+                          className="p-1.5 rounded-lg hover:bg-amber-50 text-slate-500 hover:text-amber-700"
+                          title="Edit Role & Account"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleToggleStatus(u)}
+                          className="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700"
+                        >
+                          {u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(u)}
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600"
+                          title="Delete Account"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -307,98 +687,322 @@ export function AdminUsersModule({
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Footer */}
+        <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-xs text-slate-600">
+          <span>
+            Showing {users.length} of {total} accounts (Page {page} of {totalPages})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="p-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="p-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Invite Modal */}
-      {isInviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+      {/* Create User Modal */}
+      {isCreateOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="glass-primary rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-[#FFC107]" /> Add Administrator
+              <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-[#FFC107]" /> Create Platform Account
               </h3>
-              <button 
-                onClick={() => setIsInviteModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 rounded-lg p-1"
-              >
-                &times;
+              <button onClick={() => setIsCreateOpen(false)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleCreateUser} className="p-6 space-y-3.5 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Mahfuz Rahman"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                  value={formName}
+                  onChange={(e) => setFormName(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Official Email</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Email Address *</label>
                 <input
                   type="email"
                   required
-                  placeholder="name@zibonbaba.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                  value={formEmail}
+                  onChange={(e) => setFormEmail(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Phone Number</label>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Phone Number</label>
                 <input
                   type="tel"
-                  placeholder="+880 1700-000000"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                  value={formPhone}
+                  onChange={(e) => setFormPhone(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Assigned Role</label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                >
-                  <option value="OPERATION_ADMIN">Operation Admin</option>
-                  <option value="FINANCE_ADMIN">Finance Lead</option>
-                  <option value="CATALOG_MANAGER">Catalog Manager</option>
-                  <option value="SUPPORT_AGENT">Support Agent</option>
-                  <option value="SUPER_ADMIN">Super Admin</option>
-                </select>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Role permissions can be fine-tuned under the Roles & RBAC module.
-                </p>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Initial Password (min 8 chars) *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={formPassword}
+                  onChange={(e) => setFormPassword(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                />
               </div>
-
-              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Role</label>
+                  <select
+                    value={formRole}
+                    onChange={(e) => setFormRole(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold"
+                  >
+                    {availableRoles.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Status</label>
+                  <select
+                    value={formStatus}
+                    onChange={(e) => setFormStatus(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold"
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                  </select>
+                </div>
+              </div>
+              <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setIsInviteModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                  onClick={() => setIsCreateOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="px-5 py-2 text-sm font-semibold bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 rounded-lg transition-colors shadow-sm disabled:opacity-50"
+                  disabled={submitting}
+                  className="px-5 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-bold disabled:opacity-50"
                 >
-                  {isSubmitting ? 'Creating...' : 'Create Account'}
+                  {submitting ? 'Creating...' : 'Create Account'}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="glass-primary rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 className="font-bold text-slate-900 text-sm">Edit Account — {editingUser.email}</h3>
+              <button onClick={() => setEditingUser(null)} className="text-slate-400 hover:text-slate-700">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveEdit} className="p-6 space-y-3.5 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 uppercase mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Assigned Role</label>
+                  <select
+                    value={editRole}
+                    onChange={(e) => setEditRole(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold"
+                  >
+                    {availableRoles.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Status</label>
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-semibold"
+                  >
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                    <option value="BLOCKED">BLOCKED</option>
+                  </select>
+                </div>
+              </div>
+              {(editStatus === 'SUSPENDED' || editStatus === 'BLOCKED') && (
+                <div>
+                  <label className="block font-bold text-slate-700 uppercase mb-1">Suspension Reason</label>
+                  <input
+                    type="text"
+                    value={editReason}
+                    onChange={(e) => setEditReason(e.target.value)}
+                    placeholder="Reason for restriction..."
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block font-bold text-slate-700 uppercase mb-1">
+                  Reset Password (optional, min 8 chars)
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={editPassword}
+                  onChange={(e) => setEditPassword(e.target.value)}
+                  placeholder="Leave blank to keep existing password"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
+                />
+              </div>
+              <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-5 py-2 rounded-xl bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-bold disabled:opacity-50"
+                >
+                  {submitting ? 'Saving...' : 'Save Account'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* User Profile Inspector Drawer */}
+      {inspectingUser && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-white h-full shadow-2xl overflow-y-auto p-6 space-y-5 text-xs">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+              <div>
+                <h3 className="text-base font-black text-slate-900">{inspectingUser.name || inspectingUser.email}</h3>
+                <p className="text-slate-500 font-mono">{inspectingUser.id}</p>
+              </div>
+              <button onClick={() => setInspectingUser(null)} className="p-1.5 rounded-lg hover:bg-slate-100">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Role</span>
+                <p className="font-bold text-slate-900 mt-0.5">{inspectingUser.role}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Status</span>
+                <p className="font-bold text-slate-900 mt-0.5">{inspectingUser.status}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Wallet Balance</span>
+                <p className="font-bold text-emerald-700 mt-0.5">৳{Number(inspectingUser.walletBalance || 0).toLocaleString()}</p>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Loyalty Points</span>
+                <p className="font-bold text-amber-700 mt-0.5">{inspectingUser.loyaltyPoints || 0} pts</p>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-slate-800 uppercase mb-2">Addresses ({inspectingUser.addresses?.length || 0})</h4>
+              {inspectingUser.addresses?.length > 0 ? (
+                <div className="space-y-2">
+                  {inspectingUser.addresses.map((a: any) => (
+                    <div key={a.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <p className="font-bold">{a.label} — {a.fullName}</p>
+                      <p className="text-slate-600">{a.addressLine1}, {a.city}, {a.country}</p>
+                      <p className="text-slate-400 font-mono">{a.phone}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-400">No saved addresses.</p>
+              )}
+            </div>
+
+            <div>
+              <h4 className="font-bold text-slate-800 uppercase mb-2">Recent Orders ({inspectingUser.orders?.length || 0})</h4>
+              {inspectingUser.orders?.length > 0 ? (
+                <div className="space-y-2">
+                  {inspectingUser.orders.map((o: any) => (
+                    <div key={o.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex justify-between">
+                      <span className="font-mono font-bold">#{o.id.slice(0, 8).toUpperCase()}</span>
+                      <span>৳{Number(o.total).toLocaleString()} · {o.status}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-400">No order history.</p>
+              )}
+            </div>
+
+            <div>
+              <h4 className="font-bold text-slate-800 uppercase mb-2">Recent Login History ({inspectingUser.loginHistory?.length || 0})</h4>
+              {inspectingUser.loginHistory?.length > 0 ? (
+                <div className="space-y-1.5">
+                  {inspectingUser.loginHistory.map((lh: any) => (
+                    <div key={lh.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex justify-between font-mono text-[11px]">
+                      <span>{lh.status} · {lh.ipAddress || 'unknown'}</span>
+                      <span>{new Date(lh.createdAt).toLocaleString()}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-slate-400">No login events recorded.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

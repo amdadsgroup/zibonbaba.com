@@ -24,12 +24,16 @@ export async function GET(req: Request) {
     const store = await prisma.store.findFirst({ where: { ownerId: user.id } });
     if (!store) return NextResponse.json({ branches: [] });
 
-    const brs = await prisma.branch.findMany({ where: { storeId: store.id } });
-    const formatted = brs.map((b: any) => ({
+    const brs = await prisma.branch.findMany({
+      where: { storeId: store.id },
+      include: { _count: { select: { orders: true, inventory: true } } }
+    });
+    const formatted = brs.map((b) => ({
       id: b.id,
       name: b.name,
       city: b.city,
-      activeTerminals: 2
+      ordersCount: b._count.orders,
+      activeTerminals: b._count.inventory > 0 ? 1 : 0
     }));
 
     return NextResponse.json({ branches: formatted });

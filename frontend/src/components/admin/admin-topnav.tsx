@@ -36,7 +36,7 @@ export default function AdminTopNav({
   onToggleSidebar,
   onOpenSearch,
   onNavigate,
-  adminUser = { name: 'Zibonbaba Admin', email: 'admin@zibonbaba.com', role: 'SUPER_ADMIN' },
+  adminUser = { name: 'Zibonbaba Admin', email: 'admin@zibonbaba.com', role: 'ADMIN' },
   onLogout,
   notificationsCount
 }: AdminTopNavProps) {

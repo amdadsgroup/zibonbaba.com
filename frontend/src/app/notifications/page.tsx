@@ -183,7 +183,7 @@ export default function NotificationCenterPage() {
     });
   };
 
-  const allowedRuleRoles = ['admin', 'superadmin'];
+  const allowedRuleRoles = ['admin'];
 
   return (
     <div className="min-h-screen zb-dashboard-bg text-[#1F2937] font-sans flex flex-col md:flex-row relative overflow-hidden">

@@ -196,7 +196,7 @@ export async function PATCH(
     const user = await getAuthUser(request);
     if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-    const allowedRoles = ['SUPER_ADMIN', 'ADMIN', 'DELIVERY_MANAGER', 'MANAGER'];
+    const allowedRoles = ['ADMIN', 'DELIVERY_MANAGER', 'MANAGER'];
     if (!allowedRoles.includes(user.role.toUpperCase())) {
       return NextResponse.json({ error: 'Access Denied: Insufficient permissions.' }, { status: 403 });
     }
@@ -273,8 +273,8 @@ export async function DELETE(
     const user = await getAuthUser(request);
     if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
-    if (user.role.toUpperCase() !== 'SUPER_ADMIN' && user.role.toUpperCase() !== 'ADMIN') {
-      return NextResponse.json({ error: 'Access Denied: Only Superadmin can delete hubs.' }, { status: 403 });
+    if (user.role.toUpperCase() !== 'ADMIN') {
+      return NextResponse.json({ error: 'Access Denied: Only Platform Administrators can delete hubs.' }, { status: 403 });
     }
 
     const { id } = await params;

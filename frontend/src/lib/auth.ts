@@ -1,7 +1,13 @@
-import { headers, cookies } from 'next/headers';
+import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import jwt from 'jsonwebtoken';
-import { ADMIN_ROLES, SELLER_ROLES, RESELLER_ROLES, DELIVERY_ROLES, AccountStatus } from '@/lib/constants/roles';
+import {
+  ADMIN_ROLES,
+  AccountStatus,
+  ROLE_DEFAULT_PERMISSIONS,
+  UserRole,
+  normalizeRole
+} from '@/lib/constants/roles';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'zibonbaba_super_secure_jwt_session_secret_token_123';
 
@@ -27,7 +33,7 @@ export interface SellerContext {
 
 /**
  * Extracts, verifies, and validates the JWT token from incoming Request headers or cookies.
- * Also verifies account active status.
+ * Also verifies account active status and normalizes legacy role strings.
  */
 export async function getAuthUser(req?: Request): Promise<AuthUser | null> {
   let token: string | null = null;
@@ -69,14 +75,18 @@ export async function getAuthUser(req?: Request): Promise<AuthUser | null> {
       if (!dbUser) return null;
 
       const userStatus = dbUser.status ? dbUser.status.toUpperCase() : 'ACTIVE';
-      if (userStatus === AccountStatus.SUSPENDED || userStatus === AccountStatus.BLOCKED || userStatus === AccountStatus.DEACTIVATED) {
+      if (
+        userStatus === AccountStatus.SUSPENDED ||
+        userStatus === AccountStatus.BLOCKED ||
+        userStatus === AccountStatus.DEACTIVATED
+      ) {
         return null; // Invalidate session for suspended or blocked users
       }
 
       return {
         id: dbUser.id,
         email: dbUser.email,
-        role: dbUser.role.toUpperCase(),
+        role: normalizeRole(dbUser.role),
         status: userStatus
       };
     }
@@ -90,6 +100,57 @@ export async function getAuthUser(req?: Request): Promise<AuthUser | null> {
 export const ALL_ADMIN_ROLES = ADMIN_ROLES;
 
 /**
+ * Resolves the effective permission keys for an authenticated user from DB RolePermission mappings,
+ * falling back to ROLE_DEFAULT_PERMISSIONS when a role has no DB permission bindings yet.
+ */
+export async function getEffectivePermissions(userId: string, roleName: string): Promise<string[]> {
+  const normalizedRole = normalizeRole(roleName);
+  if (normalizedRole === UserRole.ADMIN) {
+    return ['*'];
+  }
+
+  try {
+    const [roleRecord, userRoles] = await Promise.all([
+      prisma.role.findUnique({
+        where: { name: normalizedRole },
+        include: { permissions: { include: { permission: { select: { key: true } } } } }
+      }),
+      prisma.userRole.findMany({
+        where: { userId },
+        include: {
+          role: {
+            include: { permissions: { include: { permission: { select: { key: true } } } } }
+          }
+        }
+      })
+    ]);
+
+    const dbKeys = new Set<string>();
+    if (roleRecord?.permissions) {
+      for (const rp of roleRecord.permissions) {
+        dbKeys.add(rp.permission.key);
+      }
+    }
+    for (const ur of userRoles) {
+      if (ur.role.name === UserRole.ADMIN) {
+        return ['*'];
+      }
+      for (const rp of ur.role.permissions) {
+        dbKeys.add(rp.permission.key);
+      }
+    }
+
+    if (dbKeys.size > 0) {
+      return Array.from(dbKeys);
+    }
+  } catch (err) {
+    console.error('Permission lookup fallback:', err);
+  }
+
+  return ROLE_DEFAULT_PERMISSIONS[normalizedRole] || [];
+}
+
+/**
  * Ensures the authenticated user has one of the allowed administrative roles.
  */
 export async function requireAdminRole(
@@ -99,21 +160,87 @@ export async function requireAdminRole(
   const user = await getAuthUser(req);
 
   if (!user) {
-    return { user: null, error: 'Authentication required. Please log in to the admin portal.', status: 401 };
+    return {
+      user: null,
+      error: 'Authentication required. Please log in to the admin portal.',
+      status: 401
+    };
   }
 
-  const normalizedRole = user.role.toUpperCase();
-  const normalizedAllowed = allowedRoles.map(r => r.toUpperCase());
+  const normalizedRole = normalizeRole(user.role);
+  const normalizedAllowed = allowedRoles.map((r) => normalizeRole(r));
 
   if (!normalizedAllowed.includes(normalizedRole)) {
     return {
       user,
-      error: `Access Denied. Role '${user.role}' is not authorized for administrative access.`,
+      error: `Access Denied. Role '${normalizedRole}' is not authorized for this administrative operation.`,
       status: 403
     };
   }
 
   return { user, error: null, status: 200 };
+}
+
+/**
+ * Granular RBAC check for sensitive administrative operations.
+ * Allows unified ADMIN role, or any admin sub-role explicitly granted `permissionKey`
+ * in the database RolePermission table (or in `fallbackAllowedRoles` when using default policy).
+ */
+export async function requireAdminPermission(
+  req: Request,
+  permissionKey: string,
+  fallbackAllowedRoles: string[] = [UserRole.ADMIN]
+): Promise<{ user: AuthUser | null; error: string | null; status: number }> {
+  const user = await getAuthUser(req);
+
+  if (!user) {
+    return {
+      user: null,
+      error: 'Authentication required. Please log in to the admin portal.',
+      status: 401
+    };
+  }
+
+  const normalizedRole = normalizeRole(user.role);
+  if (!ADMIN_ROLES.includes(normalizedRole)) {
+    return {
+      user,
+      error: `Access Denied. Role '${normalizedRole}' cannot access administrative endpoints.`,
+      status: 403
+    };
+  }
+
+  if (normalizedRole === UserRole.ADMIN) {
+    return { user, error: null, status: 200 };
+  }
+
+  // Enforce role activation status in DB for non-ADMIN roles
+  try {
+    const dbRole = await prisma.role.findUnique({
+      where: { name: normalizedRole },
+      select: { isActive: true }
+    });
+    if (dbRole && dbRole.isActive === false) {
+      return {
+        user,
+        error: `Access Denied. Role '${normalizedRole}' is currently deactivated.`,
+        status: 403
+      };
+    }
+  } catch (_) {}
+
+  const perms = await getEffectivePermissions(user.id, normalizedRole);
+  const normalizedFallback = fallbackAllowedRoles.map((r) => normalizeRole(r));
+
+  if (perms.includes('*') || perms.includes(permissionKey) || normalizedFallback.includes(normalizedRole)) {
+    return { user, error: null, status: 200 };
+  }
+
+  return {
+    user,
+    error: `Access Denied. Missing required permission '${permissionKey}' for role '${normalizedRole}'.`,
+    status: 403
+  };
 }
 
 /**
@@ -126,11 +253,15 @@ export async function requireSeller(
   const user = await getAuthUser(req);
 
   if (!user) {
-    return { context: null, error: 'Authentication required. Please log in to the seller portal.', status: 401 };
+    return {
+      context: null,
+      error: 'Authentication required. Please log in to the seller portal.',
+      status: 401
+    };
   }
 
-  const normalizedRole = user.role.toUpperCase();
-  const sellerRoles = ['VENDOR_ADMIN', 'SELLER', 'VENDOR_STAFF', 'SUPER_ADMIN', 'ADMIN'];
+  const normalizedRole = normalizeRole(user.role);
+  const sellerRoles = ['VENDOR_ADMIN', 'SELLER', 'VENDOR_STAFF', 'ADMIN'];
 
   if (!sellerRoles.includes(normalizedRole)) {
     return {
@@ -161,13 +292,15 @@ export async function requireSeller(
   return {
     context: {
       user,
-      store: store ? {
-        id: store.id,
-        name: store.name,
-        isApproved: store.isApproved,
-        commissionRate: store.commissionRate,
-        ownerId: store.ownerId
-      } : null,
+      store: store
+        ? {
+            id: store.id,
+            name: store.name,
+            isApproved: store.isApproved,
+            commissionRate: store.commissionRate,
+            ownerId: store.ownerId
+          }
+        : null,
       isPending
     },
     error: null,
@@ -194,11 +327,15 @@ export async function requireReseller(
   const user = await getAuthUser(req);
 
   if (!user) {
-    return { context: null, error: 'Authentication required. Please log in to the reseller portal.', status: 401 };
+    return {
+      context: null,
+      error: 'Authentication required. Please log in to the reseller portal.',
+      status: 401
+    };
   }
 
-  const normalizedRole = user.role.toUpperCase();
-  const resellerRoles = ['RESELLER', 'SUPER_ADMIN', 'ADMIN'];
+  const normalizedRole = normalizeRole(user.role);
+  const resellerRoles = ['RESELLER', 'ADMIN'];
 
   if (!resellerRoles.includes(normalizedRole)) {
     return {
@@ -240,11 +377,15 @@ export async function requireDeliveryMan(
   const user = await getAuthUser(req);
 
   if (!user) {
-    return { context: null, error: 'Authentication required. Please log in to the delivery partner portal.', status: 401 };
+    return {
+      context: null,
+      error: 'Authentication required. Please log in to the delivery partner portal.',
+      status: 401
+    };
   }
 
-  const normalizedRole = user.role.toUpperCase();
-  const deliveryRoles = ['DELIVERY_MAN', 'COURIER', 'DELIVERY_MANAGER', 'SUPER_ADMIN', 'ADMIN'];
+  const normalizedRole = normalizeRole(user.role);
+  const deliveryRoles = ['DELIVERY_MAN', 'COURIER', 'DELIVERY_MANAGER', 'ADMIN'];
 
   if (!deliveryRoles.includes(normalizedRole)) {
     return {
@@ -313,5 +454,3 @@ export async function logAdminAction(
     console.error('Audit Log Error:', err);
   }
 }
-
-

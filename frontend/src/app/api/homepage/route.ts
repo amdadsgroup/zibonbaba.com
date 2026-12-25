@@ -55,16 +55,19 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const banners = [
-      {
-        id: 1,
-        image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&auto=format&fit=crop&q=80',
-        title: 'Zibonbaba Multi-Vendor Marketplace',
-        desc: 'Discover verified sellers, transparent pricing, and fast nationwide delivery across Bangladesh.',
-        linkText: 'Browse Marketplace',
-        cat: 'All'
-      }
-    ];
+    // Load admin-configured homepage banners from PlatformSetting (empty when none configured)
+    let banners: any[] = [];
+    const bannerSetting = await prisma.platformSetting.findUnique({
+      where: { key: 'HOMEPAGE_BANNERS' }
+    });
+    if (bannerSetting) {
+      try {
+        const parsed = JSON.parse(bannerSetting.value);
+        if (Array.isArray(parsed)) {
+          banners = parsed.filter((b: any) => b.status !== 'INACTIVE');
+        }
+      } catch (_) {}
+    }
 
     // Parallelize category, product, and approved store queries
     const [categories, products, stores] = await Promise.all([

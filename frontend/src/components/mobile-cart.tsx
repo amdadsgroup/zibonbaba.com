@@ -19,13 +19,26 @@ export default function MobileCart() {
   const shipping = subtotal > 0 ? (subtotal > 2000 ? 0 : 60.00) : 0;
   const grandTotal = subtotal - discountAmount + tax + shipping;
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (coupon.toUpperCase() === 'SAVE10') {
-      setDiscountPercent(10);
-      setCouponMsg('Coupon applied: 10% discount deducted!');
-    } else {
-      setCouponMsg('Invalid coupon code. Try "SAVE10".');
+    if (!coupon.trim()) return;
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: coupon.trim() })
+      });
+      const data = await res.json();
+      if (res.ok && data.coupon) {
+        setDiscountPercent(Number(data.coupon.discountPercent) || 0);
+        setCouponMsg(`Coupon ${data.coupon.code} applied: ${data.coupon.discountPercent}% discount!`);
+      } else {
+        setDiscountPercent(0);
+        setCouponMsg(data.error || 'Invalid or expired coupon code.');
+      }
+    } catch {
+      setDiscountPercent(0);
+      setCouponMsg('Unable to validate coupon right now.');
     }
   };
 
@@ -126,7 +139,7 @@ export default function MobileCart() {
         <form onSubmit={handleApplyCoupon} className="flex gap-2">
           <input
             type="text"
-            placeholder="e.g. SAVE10"
+            placeholder="Enter promo code"
             value={coupon}
             onChange={(e) => setCoupon(e.target.value)}
             className="flex-grow bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-bold"

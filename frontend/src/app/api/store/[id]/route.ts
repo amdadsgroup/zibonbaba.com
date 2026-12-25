@@ -50,17 +50,28 @@ export async function GET(
         });
       });
       const firstVariant = p.variants[0];
+      let customImage = '';
+      try {
+        if (firstVariant?.attributes) {
+          const parsed =
+            typeof firstVariant.attributes === 'string'
+              ? JSON.parse(firstVariant.attributes)
+              : firstVariant.attributes;
+          if (parsed?.image) customImage = parsed.image;
+          else if (Array.isArray(parsed?.images) && parsed.images[0]) customImage = parsed.images[0];
+        }
+      } catch (_) {}
       return {
         id: p.id,
         name: p.name,
         price: p.basePrice,
         category: p.category?.name || 'General',
         sku: firstVariant?.sku || p.id.slice(0, 8),
-        stock: totalStock || 20,
+        stock: totalStock,
         description: p.description || '',
         vendor: store.name,
-        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
-        rating: 4.8
+        image: customImage,
+        rating: null
       };
     });
 

@@ -345,7 +345,7 @@ export default function SellerPortalPage() {
   }
 
   const normalizedRole = (role || '').trim().toLowerCase();
-  const allowedRoles = ['vendor', 'staff', 'vendor_admin', 'vendor_staff', 'seller', 'superadmin', 'admin'];
+  const allowedRoles = ['vendor', 'staff', 'vendor_admin', 'vendor_staff', 'seller', 'admin'];
   if (!allowedRoles.includes(normalizedRole)) {
     return (
       <div className="min-h-screen zb-dashboard-bg flex items-center justify-center p-4 relative overflow-hidden">

@@ -7,7 +7,7 @@
  *  - Hierarchy commission rates are globally consistent per HierarchyPosition.
  *  - Delivery compensation is maintained in a separate ledger category.
  *  - Live financial settlement respects CommissionPolicy.liveSettlementEnabled
- *    (disabled by default until Super Admin approves the policy).
+ *    (disabled by default until Platform Administrator approves the policy).
  *  - Every ledger entry has a unique idempotencyKey and is immutable.
  *    Reversals create offsetting entries rather than deleting finalized records.
  */
@@ -85,7 +85,7 @@ export interface PolicyPreviewResult {
 }
 
 /**
- * Pure preview calculation for Super Admin Commission Policy verification.
+ * Pure preview calculation for Platform Administrator Commission Policy verification.
  * Never mutates the database or silently deducts one commission from another.
  */
 export function previewCommissionCalculation(input: PolicyPreviewInput): PolicyPreviewResult {
@@ -137,7 +137,7 @@ export function previewCommissionCalculation(input: PolicyPreviewInput): PolicyP
     }
   } else {
     warnings.push(
-      'Hierarchy deduction source is PENDING_APPROVAL. Live settlement must remain disabled until Super Admin approves.'
+      'Hierarchy deduction source is PENDING_APPROVAL. Live settlement must remain disabled until Platform Administrator approves.'
     );
   }
 
@@ -218,7 +218,7 @@ export async function getActiveCommissionPolicy() {
     liveSettlementEnabled: false,
     approvedById: null,
     approvedAt: null,
-    notes: 'Default unapproved policy. Super Admin approval required before live settlement.'
+    notes: 'Default unapproved policy. Platform Administrator approval required before live settlement.'
   };
 }
 

@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1b. Enforce server-side referral code policy if configured by Super Admin
+    // 1b. Enforce server-side referral code policy if configured by Platform Admin
     try {
       const policy = await prisma.commissionPolicy.findUnique({
         where: { policyKey: 'DEFAULT' },

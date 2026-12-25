@@ -165,8 +165,7 @@ async function main() {
   // 3. ROLES
   console.log('🛡️ Seeding Roles & Bindings...');
   const roleNames = [
-    { name: 'SUPER_ADMIN', desc: 'Full unrestricted platform access', isSys: true },
-    { name: 'ADMIN', desc: 'Platform operational administrator', isSys: true },
+    { name: 'ADMIN', desc: 'Unified Platform Administrator with full system governance', isSys: true },
     { name: 'MANAGER', desc: 'General manager operations', isSys: true },
     { name: 'ACCOUNTANT', desc: 'Financial records and auditing', isSys: true },
     { name: 'CUSTOMER_SUPPORT', desc: 'Help desk & dispute agent', isSys: true },
@@ -190,7 +189,7 @@ async function main() {
     });
     createdRoles[r.name] = roleRecord.id;
 
-    if (r.name === 'SUPER_ADMIN') {
+    if (r.name === 'ADMIN') {
       for (const pKey of Object.keys(createdPerms)) {
         await prisma.rolePermission.create({
           data: { roleId: roleRecord.id, permissionId: createdPerms[pKey] }
@@ -202,8 +201,7 @@ async function main() {
   // 4. USER ACCOUNTS (14 ROLES)
   console.log('👤 Seeding 14 Multi-Role Accounts...');
   const usersToCreate = [
-    { email: 'superadmin@zibonbaba.com', role: 'SUPER_ADMIN', name: 'Zibonbaba Superadmin', phone: '+8801700000001', balance: 500000, points: 5000 },
-    { email: 'admin@zibonbaba.com', role: 'ADMIN', name: 'Platform Admin', phone: '+8801700000002', balance: 250000, points: 2500 },
+    { email: 'admin@zibonbaba.com', role: 'ADMIN', name: 'Platform Admin', phone: '+8801700000001', balance: 500000, points: 5000 },
     { email: 'manager@zibonbaba.com', role: 'MANAGER', name: 'Operations Manager', phone: '+8801700000003', balance: 10000, points: 100 },
     { email: 'accountant@zibonbaba.com', role: 'ACCOUNTANT', name: 'Senior Accountant', phone: '+8801700000004', balance: 15000, points: 150 },
     { email: 'support@zibonbaba.com', role: 'CUSTOMER_SUPPORT', name: 'Support Lead', phone: '+8801700000005', balance: 5000, points: 50 },
@@ -889,7 +887,7 @@ async function main() {
   // 13. AUDIT LOG
   console.log('📝 Seeding System Audit Trail...');
   await prisma.auditLog.create({
-    data: { userId: userMap['superadmin@zibonbaba.com'].id, action: 'SYSTEM_BOOTSTRAP_COMPLETE', ipAddress: '127.0.0.1' }
+    data: { userId: userMap['admin@zibonbaba.com'].id, action: 'SYSTEM_BOOTSTRAP_COMPLETE', ipAddress: '127.0.0.1' }
   });
 
   console.log('🎉 MASTER SEEDING COMPLETE! The Zibonbaba platform is fully populated with real data.');

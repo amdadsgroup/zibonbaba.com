@@ -145,10 +145,14 @@ export default function AdminGlobalSearch({ isOpen, onClose, onNavigate }: Admin
               </p>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 {[
+                  { name: 'All Accounts & Staff', module: 'admin-users' as AdminModule, icon: User },
+                  { name: 'Roles & Permissions', module: 'roles' as AdminModule, icon: Store },
                   { name: 'Products & Moderation', module: 'products' as AdminModule, icon: Package },
                   { name: 'Vendors & Approval', module: 'vendors' as AdminModule, icon: Store },
                   { name: 'Orders Management', module: 'orders' as AdminModule, icon: ShoppingCart },
-                  { name: 'Customer Directory', module: 'customers' as AdminModule, icon: User },
+                  { name: 'Resellers & Affiliates', module: 'resellers' as AdminModule, icon: User },
+                  { name: 'Delivery Personnel', module: 'delivery-men' as AdminModule, icon: ShoppingCart },
+                  { name: 'Security & Settings', module: 'security' as AdminModule, icon: User }
                 ].map((item) => (
                   <button
                     key={item.module}

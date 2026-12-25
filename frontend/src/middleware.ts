@@ -18,10 +18,14 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  const normalizedRole = role ? role.trim().toUpperCase() : null;
+  const rawNormalizedRole = role ? role.trim().toUpperCase() : null;
+  const normalizedRole =
+    rawNormalizedRole === 'SUPER_ADMIN' || rawNormalizedRole === 'SUPERADMIN'
+      ? 'ADMIN'
+      : rawNormalizedRole;
+
   const ADMIN_PORTAL_ROLES = [
     'ADMIN',
-    'SUPER_ADMIN',
     'FINANCE_ADMIN',
     'OPERATIONS_MANAGER',
     'SUPPORT_AGENT',
@@ -35,7 +39,11 @@ export function middleware(request: NextRequest) {
     'AREA_MANAGER'
   ];
   const isAdminRole = normalizedRole !== null && ADMIN_PORTAL_ROLES.includes(normalizedRole);
-  const isSellerRole = normalizedRole === 'VENDOR_ADMIN' || normalizedRole === 'VENDOR_STAFF' || normalizedRole === 'SELLER' || normalizedRole === 'VENDOR';
+  const isSellerRole =
+    normalizedRole === 'VENDOR_ADMIN' ||
+    normalizedRole === 'VENDOR_STAFF' ||
+    normalizedRole === 'SELLER' ||
+    normalizedRole === 'VENDOR';
   const isResellerRole = normalizedRole === 'RESELLER';
   const isDeliveryRole =
     normalizedRole === 'DELIVERY_MAN' ||
@@ -45,8 +53,21 @@ export function middleware(request: NextRequest) {
     normalizedRole === 'AREA_MANAGER' ||
     normalizedRole === 'DELIVERY_STAFF';
 
-  // 1. ADMIN PORTAL ROUTE PROTECTION
-  if (pathname.startsWith('/admin') || pathname.startsWith('/superadmin')) {
+  // 0. RETIRED LEGACY /superadmin ROUTES -> UNIFIED /admin
+  if (pathname.startsWith('/superadmin')) {
+    const tabMap: Record<string, string> = {
+      '/superadmin/accounts': '/admin?tab=admin-users',
+      '/superadmin/roles': '/admin?tab=roles',
+      '/superadmin/security': '/admin?tab=security',
+      '/superadmin/reports': '/admin?tab=reports',
+      '/superadmin/settings': '/admin?tab=settings'
+    };
+    const dest = tabMap[pathname] || '/admin';
+    return NextResponse.redirect(new URL(dest, request.url));
+  }
+
+  // 1. UNIFIED ADMIN PORTAL ROUTE PROTECTION
+  if (pathname.startsWith('/admin')) {
     // Allow access to the private admin login page
     if (pathname === '/admin/login') {
       // If already logged in as admin, send directly to admin dashboard
@@ -65,7 +86,9 @@ export function middleware(request: NextRequest) {
   // 2. SELLER PORTAL ROUTE PROTECTION
   if (pathname.startsWith('/seller')) {
     const publicSellerPaths = ['/seller/login', '/seller/register', '/seller/forgot-password'];
-    const isPublicSellerPath = publicSellerPaths.some(p => pathname === p || pathname.startsWith(`${p}/`));
+    const isPublicSellerPath = publicSellerPaths.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`)
+    );
 
     if (isPublicSellerPath) {
       if (token && isSellerRole) {
@@ -82,8 +105,14 @@ export function middleware(request: NextRequest) {
 
   // 3. RESELLER PORTAL ROUTE PROTECTION
   if (pathname.startsWith('/reseller')) {
-    const publicResellerPaths = ['/reseller/login', '/reseller/register', '/reseller/forgot-password'];
-    const isPublicResellerPath = publicResellerPaths.some(p => pathname === p || pathname.startsWith(`${p}/`));
+    const publicResellerPaths = [
+      '/reseller/login',
+      '/reseller/register',
+      '/reseller/forgot-password'
+    ];
+    const isPublicResellerPath = publicResellerPaths.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`)
+    );
 
     if (isPublicResellerPath) {
       if (token && isResellerRole) {
@@ -100,8 +129,14 @@ export function middleware(request: NextRequest) {
 
   // 4. DELIVERY MAN PORTAL ROUTE PROTECTION
   if (pathname.startsWith('/delivery')) {
-    const publicDeliveryPaths = ['/delivery/login', '/delivery/register', '/delivery/forgot-password'];
-    const isPublicDeliveryPath = publicDeliveryPaths.some(p => pathname === p || pathname.startsWith(`${p}/`));
+    const publicDeliveryPaths = [
+      '/delivery/login',
+      '/delivery/register',
+      '/delivery/forgot-password'
+    ];
+    const isPublicDeliveryPath = publicDeliveryPaths.some(
+      (p) => pathname === p || pathname.startsWith(`${p}/`)
+    );
 
     if (isPublicDeliveryPath) {
       if (token && isDeliveryRole) {
@@ -127,7 +162,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 5. CUSTOMER & MEMBER ACCOUNT AREA PROTECTION
+  // 6. CUSTOMER & MEMBER ACCOUNT AREA PROTECTION
   if (pathname.startsWith('/account') || pathname.startsWith('/member')) {
     if (!token) {
       const loginUrl = new URL('/customer/auth', request.url);
@@ -137,7 +172,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // 6. STAFF PORTAL ROUTE PROTECTION
+  // 7. STAFF PORTAL ROUTE PROTECTION
   if (pathname.startsWith('/staff')) {
     if (!token) {
       return NextResponse.redirect(new URL('/login', request.url));
@@ -156,6 +191,6 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico, manifest.json, images
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+    '/((?!api|_next/static|_next/image|favicon.ico|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'
+  ]
 };

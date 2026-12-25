@@ -92,7 +92,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminRole(request, ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -126,7 +126,7 @@ export async function POST(request: Request) {
       });
     } else {
       // Ensure owner has VENDOR_ADMIN role
-      if (owner.role !== 'VENDOR_ADMIN' && owner.role !== 'SUPER_ADMIN') {
+      if (owner.role !== 'VENDOR_ADMIN' && owner.role !== 'ADMIN') {
         owner = await prisma.user.update({
           where: { id: owner.id },
           data: { role: 'VENDOR_ADMIN' }

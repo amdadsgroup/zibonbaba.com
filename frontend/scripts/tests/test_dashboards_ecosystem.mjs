@@ -41,15 +41,20 @@ const middleware = read('src/middleware.ts');
 assert(middleware.includes("pathname.startsWith('/member')"), 'middleware must protect /member');
 console.log('PASS: Role routing and RBAC middleware verified');
 
-// 4. Zero Mock / Sample Arrays in Upgraded Admin & Superadmin Consoles
+// 4. Unified Admin Panel Consolidation & Zero Mock / Sample Arrays
+assert(!fs.existsSync(path.join(root, 'src/components/superadmin-layout.tsx')), 'separate superadmin-layout.tsx must be removed');
+if (fs.existsSync(path.join(root, 'src/app/superadmin/page.tsx'))) {
+  const saPage = read('src/app/superadmin/page.tsx');
+  assert(saPage.includes("redirect('/admin") && !saPage.includes('SuperAdminLayout'), 'any legacy /superadmin page must only redirect to /admin without UI');
+}
 assert(!read('src/components/admin/admin-topnav.tsx').includes('sampleNotifications'), 'admin-topnav must not contain sampleNotifications');
-assert(!read('src/app/superadmin/accounts/page.tsx').includes('acc-14'), 'superadmin accounts must not contain hardcoded mock accounts');
+assert(!read('src/components/admin/modules/payment-module.tsx').includes('defaultPayments'), 'payment-module must not contain hardcoded defaultPayments');
 assert(!read('src/components/admin/modules/audit-module.tsx').includes('SAMPLE_LOGS'), 'audit-module must not contain SAMPLE_LOGS');
 assert(!read('src/components/admin/modules/brand-module.tsx').includes('sampleBrands'), 'brand-module must not contain sampleBrands');
 assert(!read('src/components/admin/modules/review-module.tsx').includes('sampleReviews'), 'review-module must not contain sampleReviews');
 assert(!read('src/components/admin/modules/notification-module.tsx').includes('SAMPLE_BROADCASTS'), 'notification-module must not contain SAMPLE_BROADCASTS');
 assert(!read('src/components/admin/modules/security-module.tsx').includes('SAMPLE_SESSIONS'), 'security-module must not contain SAMPLE_SESSIONS');
-console.log('PASS: Hardcoded mock/sample arrays removed from Admin & Superadmin modules');
+console.log('PASS: Super Admin removed and hardcoded mock/sample arrays eliminated from unified Admin Panel');
 
 // 5. Live Backend Integrations in Finance, Delivery Network, Seller, Customer & Reseller Dashboards
 assert(read('src/app/admin/finance/page.tsx').includes('/api/admin/finance/settlements'), 'Admin Finance must wire Settlement Batches API');

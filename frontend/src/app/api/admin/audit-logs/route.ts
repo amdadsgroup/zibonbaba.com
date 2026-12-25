@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole } from '@/lib/auth';
+import { requireAdminPermission } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminPermission(request, 'view:audit_logs', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
 
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit') || '50');
+    const limit = Math.min(200, parseInt(searchParams.get('limit') || '100', 10));
 
     const [auditLogs, loginHistory] = await Promise.all([
       prisma.auditLog.findMany({
@@ -42,8 +42,25 @@ export async function GET(request: Request) {
       })
     ]);
 
+    const normalizedLogs = auditLogs.map((l) => {
+      const parts = (l.action || '').split(':');
+      const actionKey = parts[0]?.trim() || 'ADMIN_EVENT';
+      const detailText = parts.length > 1 ? parts.slice(1).join(':').trim() : l.action;
+      return {
+        id: l.id,
+        timestamp: l.createdAt.toISOString(),
+        adminEmail: l.user?.email || 'system@zibonbaba.com',
+        action: actionKey,
+        resource: l.user?.role || 'SYSTEM',
+        resourceId: l.userId || undefined,
+        ipAddress: l.ipAddress || '127.0.0.1',
+        details: detailText
+      };
+    });
+
     return NextResponse.json({
       success: true,
+      logs: normalizedLogs,
       auditLogs,
       loginHistory
     });

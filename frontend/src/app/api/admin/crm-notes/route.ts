@@ -4,7 +4,7 @@ import { requireAdminRole } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'CRM_MANAGER']);
+    const auth = await requireAdminRole(request, ['ADMIN', 'MANAGER', 'CRM_MANAGER']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'CRM_MANAGER']);
+    const auth = await requireAdminRole(request, ['ADMIN', 'MANAGER', 'CRM_MANAGER']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

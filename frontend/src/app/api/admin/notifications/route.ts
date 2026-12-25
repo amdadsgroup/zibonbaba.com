@@ -36,7 +36,6 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const auth = await requireAdminRole(request, [
-      'SUPER_ADMIN',
       'ADMIN',
       'MARKETING',
       'CUSTOMER_SUPPORT'

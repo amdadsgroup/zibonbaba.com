@@ -172,7 +172,7 @@ export async function GET(request: Request) {
 /**
  * POST /api/hubs
  * Create a new delivery hub.
- * Requires Admin, Superadmin, or Delivery Manager role.
+ * Requires Admin or Delivery Manager role.
  */
 export async function POST(request: Request) {
   try {
@@ -181,7 +181,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
-    const allowedRoles = ['SUPER_ADMIN', 'ADMIN', 'DELIVERY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
+    const allowedRoles = ['ADMIN', 'DELIVERY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
     if (!allowedRoles.includes(user.role.toUpperCase())) {
       return NextResponse.json({ error: 'Access Denied: Insufficient permissions to create a Delivery Hub.' }, { status: 403 });
     }

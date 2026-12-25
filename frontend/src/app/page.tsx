@@ -82,8 +82,7 @@ export default function HomePage() {
   // Role isolation redirect for non-customer roles
   useEffect(() => {
     if (isLoggedIn) {
-      if (role === 'superadmin') router.push('/superadmin');
-      else if (role === 'admin') router.push('/admin');
+      if (role === 'admin') router.push('/admin');
       else if (['manager', 'accountant', 'support', 'crm_manager', 'hr_manager'].includes(role)) {
         router.push('/admin');
       } else if (['vendor', 'staff'].includes(role)) router.push('/seller');
@@ -141,33 +140,18 @@ export default function HomePage() {
     banners && banners.length > 0
       ? banners[activeSlide % banners.length]
       : {
-          image: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&auto=format&fit=crop&q=80',
-          title: 'Discover Verified Multi-Vendor Shopping',
-          desc: 'Curated electronics, fashion, lifestyle & everyday essentials across Bangladesh.',
+          image: '',
+          title: 'Zibonbaba Multi-Vendor Marketplace',
+          desc: 'Shop verified sellers across Bangladesh with live order tracking and secure checkout.',
           linkText: 'Explore Marketplace',
           cat: 'All'
         };
 
-  const secondaryCampaigns = [
-    {
-      title: 'Electronics & Tech',
-      subtitle: 'Smart gadgets & accessories',
-      image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80',
-      category: activeCategories.find((c) => c.toLowerCase().includes('electronic')) || 'All'
-    },
-    {
-      title: 'Fashion & Apparel',
-      subtitle: 'Fresh seasonal arrivals',
-      image: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&auto=format&fit=crop&q=80',
-      category: activeCategories.find((c) => c.toLowerCase().includes('fashion') || c.toLowerCase().includes('apparel')) || 'All'
-    },
-    {
-      title: 'Beauty & Lifestyle',
-      subtitle: 'Trusted daily care picks',
-      image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&auto=format&fit=crop&q=80',
-      category: activeCategories.find((c) => c.toLowerCase().includes('beauty') || c.toLowerCase().includes('health')) || 'All'
-    }
-  ];
+  const secondaryCampaigns = activeCategories.slice(0, 3).map((catName) => ({
+    title: catName,
+    subtitle: 'Browse active listings',
+    category: catName
+  }));
 
   return (
     <div className="min-h-screen zb-ambient-bg text-[#1F2937] pb-16">
@@ -177,12 +161,14 @@ export default function HomePage() {
            ===================================================================== */}
         <section aria-label="Featured Campaigns" className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Primary Featured Hero Card */}
-          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[280px] sm:min-h-[400px] flex items-end group">
-            <img
-              src={activeBanner.image}
-              alt={activeBanner.title}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
+          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden glass-primary min-h-[280px] sm:min-h-[400px] flex items-end group bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950">
+            {activeBanner.image && (
+              <img
+                src={activeBanner.image}
+                alt={activeBanner.title}
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/35 to-transparent" />
 
             <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl space-y-3">
@@ -235,7 +221,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Secondary Promotional Cards */}
+          {/* Right Secondary Category Cards (Real DB Categories) */}
           <div className="lg:col-span-4 flex sm:grid sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
             {secondaryCampaigns.map((card) => (
               <button
@@ -245,21 +231,17 @@ export default function HomePage() {
                   setSelectedCategory(card.category);
                   document.getElementById('marketplace-catalog')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="relative rounded-2xl overflow-hidden glass-primary min-h-[120px] min-w-[240px] sm:min-w-0 snap-start shrink-0 sm:shrink flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="relative rounded-2xl overflow-hidden glass-primary min-h-[120px] min-w-[240px] sm:min-w-0 snap-start shrink-0 sm:shrink flex items-end text-left group transition-all hover:-translate-y-0.5 hover:shadow-md bg-gradient-to-br from-amber-50/90 via-white to-slate-50 border border-slate-200/80"
               >
-                <img
-                  src={card.image}
-                  alt={card.title}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-transparent" />
                 <div className="relative z-10 p-4 flex items-center justify-between w-full">
                   <div>
-                    <p className="text-sm font-extrabold text-white leading-tight">{card.title}</p>
-                    <p className="text-xs text-white/80 mt-0.5">{card.subtitle}</p>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 mb-1">
+                      <Tag className="w-3 h-3" /> Department
+                    </span>
+                    <p className="text-sm font-extrabold text-slate-900 leading-tight">{card.title}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{card.subtitle}</p>
                   </div>
-                  <span className="w-8 h-8 rounded-full bg-white/90 text-[#1F2937] flex items-center justify-center shrink-0 group-hover:bg-[#FFC107] transition-colors">
+                  <span className="w-8 h-8 rounded-full bg-amber-100 text-[#1F2937] flex items-center justify-center shrink-0 group-hover:bg-[#FFC107] transition-colors">
                     <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>

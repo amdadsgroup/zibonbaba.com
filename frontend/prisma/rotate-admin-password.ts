@@ -1,5 +1,5 @@
 /**
- * Security Utility: Rotate Admin & Superadmin Passwords
+ * Security Utility: Rotate Platform Admin Passwords
  * Usage:
  *   npx ts-node prisma/rotate-admin-password.ts "admin@zibonbaba.com" "YourNewStrongPasswordHere!"
  */

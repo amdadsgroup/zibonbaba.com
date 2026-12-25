@@ -1,10 +1,10 @@
-'use strict';
 'use client';
 
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { isNonCustomerRole } from '@/utils/roleRoutes';
+import { normalizeRole } from '@/lib/constants/roles';
 
 import AdminLayout from '@/components/admin/admin-layout';
 import {
@@ -17,21 +17,16 @@ import {
   CategoryItem,
   BrandItem,
   OrderItem,
-  CommissionItem,
-  PaymentItem,
-  ReviewItem,
-  CampaignItem,
-  CouponItem,
-  BannerItem,
   AdminUserItem,
-  AuditLogItem,
-  SecuritySessionItem
+  AuditLogItem
 } from '@/components/admin/types';
 
 // Admin Modules
-import DashboardModule from '@/components/admin/modules/dashboard-module';
+import DashboardModule, { ChartBucket } from '@/components/admin/modules/dashboard-module';
 import VendorModule from '@/components/admin/modules/vendor-module';
 import CustomerModule from '@/components/admin/modules/customer-module';
+import { ResellerModule } from '@/components/admin/modules/reseller-module';
+import { DeliveryMenModule } from '@/components/admin/modules/delivery-men-module';
 import ProductModule from '@/components/admin/modules/product-module';
 import ProductApprovalModule from '@/components/admin/modules/product-approval-module';
 import CategoryModule from '@/components/admin/modules/category-module';
@@ -62,37 +57,35 @@ function AdminContent() {
   const [activeModule, setActiveModule] = useState<AdminModule>(tabParam);
   const [dateRange, setDateRange] = useState<DateRange>('30d');
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [adminUser, setAdminUser] = useState<{ name: string; email: string; role: string }>({
     name: username || 'Administrator',
     email: 'admin@zibonbaba.com',
-    role: role || 'SUPER_ADMIN'
+    role: normalizeRole(role || 'ADMIN')
   });
 
-  // Enterprise State Entities
+  // Live Database State Entities
+  const [platformOverview, setPlatformOverview] = useState<any>(null);
+  const [chartSeries, setChartSeries] = useState<ChartBucket[]>([]);
+  const [deliveryPerformance, setDeliveryPerformance] = useState<any>(null);
   const [vendors, setVendors] = useState<VendorItem[]>([]);
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [brands, setBrands] = useState<BrandItem[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
-  const [commissions, setCommissions] = useState<CommissionItem[]>([]);
-  const [payments, setPayments] = useState<PaymentItem[]>([]);
-  const [reviews, setReviews] = useState<ReviewItem[]>([]);
-  const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
-  const [coupons, setCoupons] = useState<CouponItem[]>([]);
-  const [banners, setBanners] = useState<BannerItem[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUserItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
-  const [sessions, setSessions] = useState<SecuritySessionItem[]>([]);
 
-  // Synced URL handler
-  const handleSelectModule = useCallback((mod: AdminModule) => {
-    setActiveModule(mod);
-    router.replace(`/admin?tab=${mod}`, { scroll: false });
-  }, [router]);
+  const handleSelectModule = useCallback(
+    (mod: AdminModule) => {
+      setActiveModule(mod);
+      router.replace(`/admin?tab=${mod}`, { scroll: false });
+    },
+    [router]
+  );
 
-  // Keep state synced if URL changes
   useEffect(() => {
     if (tabParam && tabParam !== activeModule) {
       setActiveModule(tabParam);
@@ -114,7 +107,7 @@ function AdminContent() {
         try {
           const parsed = JSON.parse(storedUser);
           localRole = parsed.role || localRole;
-          localName = parsed.profile?.fullName || parsed.username || localName;
+          localName = parsed.profile?.fullName || parsed.fullName || parsed.username || localName;
           localEmail = parsed.email || localEmail;
         } catch (_) {}
       }
@@ -128,77 +121,102 @@ function AdminContent() {
     setAdminUser({
       name: localName || 'Admin',
       email: localEmail,
-      role: localRole || 'SUPER_ADMIN'
+      role: normalizeRole(localRole || 'ADMIN')
     });
     setAuthChecked(true);
   }, [isLoggedIn, role, token, username, router]);
 
-  // 2. Fetch Backend Data
+  const getHeaders = useCallback(() => {
+    const activeToken =
+      token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
+    return {
+      'Content-Type': 'application/json',
+      ...(activeToken ? { Authorization: `Bearer ${activeToken}` } : {})
+    };
+  }, [token]);
+
+  // 2. Fetch Live Backend Data
   const fetchData = useCallback(async () => {
-    const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
+    const activeToken =
+      token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
     if (!activeToken) return;
 
     const headers = { Authorization: `Bearer ${activeToken}` };
 
     try {
       setLoading(true);
+      setFetchError(null);
 
-      // Parallel Fetch
       const [
+        statsRes,
         sellersRes,
         usersRes,
         productsRes,
         ordersRes,
         categoriesRes,
-        couponsRes,
+        brandsRes,
         logsRes
       ] = await Promise.allSettled([
-        fetch('/api/admin/sellers', { headers }).then(r => r.ok ? r.json() : null),
-        fetch('/api/admin/users', { headers }).then(r => r.ok ? r.json() : null),
-        fetch('/api/admin/products', { headers }).then(r => r.ok ? r.json() : null),
-        fetch('/api/admin/orders', { headers }).then(r => r.ok ? r.json() : null),
-        fetch('/api/categories').then(r => r.ok ? r.json() : null),
-        fetch('/api/admin/coupons', { headers }).then(r => r.ok ? r.json() : null),
-        fetch('/api/admin/audit-logs', { headers }).then(r => r.ok ? r.json() : null)
+        fetch('/api/admin/platform-stats', { headers }).then(async (r) => ({
+          ok: r.ok,
+          data: await r.json().catch(() => null)
+        })),
+        fetch('/api/admin/sellers', { headers }).then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/admin/users?limit=200', { headers }).then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/admin/products', { headers }).then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/admin/orders', { headers }).then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/categories').then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/brands').then((r) => (r.ok ? r.json() : null)),
+        fetch('/api/admin/audit-logs', { headers }).then((r) => (r.ok ? r.json() : null))
       ]);
 
-      // Normalize Sellers / Vendors
-      if (sellersRes.status === 'fulfilled' && sellersRes.value?.sellers) {
+      if (statsRes.status === 'fulfilled') {
+        if (statsRes.value.ok && statsRes.value.data?.overview) {
+          setPlatformOverview(statsRes.value.data.overview);
+          setChartSeries(statsRes.value.data.chartSeries || []);
+          setDeliveryPerformance(statsRes.value.data.deliveryPerformance || null);
+        } else if (!statsRes.value.ok) {
+          setFetchError(statsRes.value.data?.error || 'Unable to load platform overview statistics.');
+        }
+      } else {
+        setFetchError('Network error communicating with platform statistics API.');
+      }
+
+      if (sellersRes.status === 'fulfilled' && Array.isArray(sellersRes.value?.sellers)) {
         const mappedVendors: VendorItem[] = sellersRes.value.sellers.map((s: any) => ({
           id: s.id,
           name: s.owner?.profile?.fullName || s.name,
           storeName: s.name,
-          ownerName: s.owner?.profile?.fullName || 'Proprietor',
-          email: s.owner?.email || 'vendor@store.com',
+          ownerName: s.owner?.profile?.fullName || s.owner?.email || 'Store Owner',
+          email: s.owner?.email || 'N/A',
           phone: s.owner?.phone || s.phone || 'N/A',
           productsCount: s._count?.products || 0,
           ordersCount: s._count?.orders || 0,
           revenue: s.orders?.reduce((acc: number, curr: any) => acc + (curr.total || 0), 0) || 0,
-          rating: s.rating || 4.9,
-          commissionRate: parseFloat(s.commissionRate || '8.5'),
+          rating: s.rating || 0,
+          commissionRate: parseFloat(String(s.commissionRate ?? '10')),
           status: s.isApproved ? 'APPROVED' : 'PENDING',
           isApproved: !!s.isApproved,
-          createdAt: s.createdAt || new Date().toISOString()
+          createdAt: s.createdAt || ''
         }));
         setVendors(mappedVendors);
       }
 
-      // Normalize Users (Customers & Staff)
-      if (usersRes.status === 'fulfilled' && usersRes.value?.users) {
+      if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value?.users)) {
         const allUsers = usersRes.value.users;
         const custs: CustomerItem[] = allUsers
           .filter((u: any) => u.role === 'CUSTOMER')
           .map((u: any) => ({
             id: u.id,
-            name: u.profile?.fullName || u.email?.split('@')[0] || 'Customer',
+            name: u.name || u.email?.split('@')[0] || 'Customer',
             email: u.email,
             phone: u.phone || 'N/A',
-            ordersCount: u._count?.orders || 0,
-            totalSpent: u.orders?.reduce((acc: number, curr: any) => acc + (curr.total || 0), 0) || 0,
-            status: u.status || 'ACTIVE',
+            ordersCount: u.ordersCount || 0,
+            totalSpent: 0,
+            status: u.status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED',
             walletBalance: u.walletBalance || 0,
             loyaltyPoints: u.loyaltyPoints || 0,
-            joinedDate: u.createdAt || new Date().toISOString()
+            joinedDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : ''
           }));
         setCustomers(custs);
 
@@ -206,74 +224,80 @@ function AdminContent() {
           .filter((u: any) => isNonCustomerRole(u.role))
           .map((u: any) => ({
             id: u.id,
-            name: u.profile?.fullName || u.email?.split('@')[0] || 'Administrator',
+            name: u.name || u.email?.split('@')[0] || 'Administrator',
             email: u.email,
             phone: u.phone || 'N/A',
-            role: u.role,
+            role: normalizeRole(u.role),
             status: u.status || 'ACTIVE',
-            createdAt: u.createdAt || new Date().toISOString()
+            lastLogin: u.lastLoginAt || undefined,
+            createdAt: u.createdAt || ''
           }));
         setAdminUsers(staff);
       }
 
-      // Normalize Products
-      if (productsRes.status === 'fulfilled' && productsRes.value?.products) {
+      if (productsRes.status === 'fulfilled' && Array.isArray(productsRes.value?.products)) {
         const mappedProducts: ProductItem[] = productsRes.value.products.map((p: any) => ({
           id: p.id,
           name: p.name,
           sku: p.sku || `ZB-${p.id.slice(0, 6).toUpperCase()}`,
-          vendorName: p.store?.name || 'Zibonbaba Direct',
+          vendorName: p.vendorName || 'Verified Seller',
           storeId: p.storeId,
-          categoryName: p.category?.name || 'General',
-          price: p.price,
+          categoryName: p.categoryName || 'General',
+          price: p.price || 0,
           stock: p.stock || 0,
           salesCount: p.salesCount || 0,
-          status: p.status || (p.isApproved ? 'PUBLISHED' : 'PENDING_APPROVAL'),
-          image: p.images?.[0] || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80',
-          createdAt: p.createdAt || new Date().toISOString(),
+          status: p.status || 'PENDING_APPROVAL',
+          image: p.image || '',
+          createdAt: p.createdAt || '',
           rejectionReason: p.rejectionReason
         }));
         setProducts(mappedProducts);
       }
 
-      // Normalize Orders
-      if (ordersRes.status === 'fulfilled' && ordersRes.value?.orders) {
+      if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value?.orders)) {
         const mappedOrders: OrderItem[] = ordersRes.value.orders.map((o: any) => ({
           id: o.id,
-          customerName: o.customer?.profile?.fullName || o.customer?.email || 'Valued Customer',
-          customerEmail: o.customer?.email || 'customer@zibonbaba.com',
-          customerPhone: o.customer?.phone || '+880 1700-000000',
-          shippingAddress: o.shippingAddress || 'Dhaka Metro, Bangladesh',
-          storeName: o.store?.name || 'Multi-Vendor Dispatch',
-          itemsCount: o.items?.length || 1,
+          customerName: o.customer?.name || o.customer?.email || 'Guest Customer',
+          customerEmail: o.customer?.email || 'N/A',
+          customerPhone: o.customer?.phone || 'N/A',
+          shippingAddress: o.shippingAddress || 'N/A',
+          storeName: o.store?.name || 'Zibonbaba',
+          itemsCount: o.items?.length || 0,
           total: o.total || 0,
           subTotal: o.subTotal || o.total || 0,
-          shippingFee: o.shippingFee || 100,
+          shippingFee: o.shippingFee || 0,
           paymentMethod: o.paymentMethod || 'COD',
           paymentStatus: o.paymentStatus || 'PENDING',
-          status: o.status || 'CONFIRMED',
-          createdAt: o.createdAt || new Date().toISOString()
+          status: o.status || 'PENDING',
+          createdAt: o.createdAt || ''
         }));
         setOrders(mappedOrders);
       }
 
-      // Normalize Categories
-      if (categoriesRes.status === 'fulfilled' && categoriesRes.value?.categories) {
+      if (categoriesRes.status === 'fulfilled' && Array.isArray(categoriesRes.value?.categories)) {
         setCategories(categoriesRes.value.categories);
       }
 
-      // Normalize Coupons
-      if (couponsRes.status === 'fulfilled' && couponsRes.value?.coupons) {
-        setCoupons(couponsRes.value.coupons);
+      if (brandsRes.status === 'fulfilled' && Array.isArray(brandsRes.value?.brands)) {
+        setBrands(
+          brandsRes.value.brands.map((b: any) => ({
+            id: b.id,
+            name: b.name,
+            slug: b.slug || b.id,
+            logo: b.logo || '',
+            description: b.description || '',
+            productCount: b.productCount || 0,
+            status: 'ACTIVE' as const
+          }))
+        );
       }
 
-      // Normalize Audit Logs
-      if (logsRes.status === 'fulfilled' && logsRes.value?.logs) {
+      if (logsRes.status === 'fulfilled' && Array.isArray(logsRes.value?.logs)) {
         setAuditLogs(logsRes.value.logs);
       }
-
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error fetching admin data:', err);
+      setFetchError(err?.message || 'Unexpected error fetching admin data.');
     } finally {
       setLoading(false);
     }
@@ -285,16 +309,11 @@ function AdminContent() {
     }
   }, [authChecked, fetchData]);
 
-  // Real-time synchronization
   useEffect(() => {
-    const handleSync = () => {
-      fetchData();
-    };
-
+    const handleSync = () => fetchData();
     window.addEventListener('zibonbaba:order-sync', handleSync);
     window.addEventListener('zibonbaba:product-sync', handleSync);
     window.addEventListener('zibonbaba:sync', handleSync);
-
     return () => {
       window.removeEventListener('zibonbaba:order-sync', handleSync);
       window.removeEventListener('zibonbaba:product-sync', handleSync);
@@ -302,147 +321,147 @@ function AdminContent() {
     };
   }, [fetchData]);
 
-  // Derived KPI Stats
+  // Genuine Database KPI Stats (Zero Fake Fallbacks)
   const kpiStats: KPIStats = {
-    totalRevenue: orders.reduce((sum, o) => sum + (o.total || 0), 0),
-    revenueGrowth: 18.4,
-    totalOrders: orders.length,
-    ordersGrowth: 12.1,
-    totalCustomers: customers.length,
-    newCustomers: Math.round(customers.length * 0.25),
-    totalVendors: vendors.length,
-    pendingVendors: vendors.filter(v => v.status === 'PENDING').length,
-    totalProducts: products.length,
-    pendingProducts: products.filter(p => p.status === 'PENDING_APPROVAL').length,
-    platformCommission: Math.round(orders.reduce((sum, o) => sum + (o.total || 0), 0) * 0.085),
-    commissionGrowth: 21.0
+    totalRevenue: platformOverview?.totalGmv ?? orders.reduce((sum, o) => sum + (o.total || 0), 0),
+    revenueGrowth: 0,
+    totalOrders: platformOverview?.totalOrders ?? orders.length,
+    ordersGrowth: 0,
+    totalUsers: platformOverview?.totalUsers ?? customers.length + adminUsers.length,
+    totalCustomers: platformOverview?.totalCustomers ?? customers.length,
+    newCustomers: 0,
+    totalVendors: platformOverview?.totalStores ?? vendors.length,
+    pendingVendors: platformOverview?.pendingStores ?? vendors.filter((v) => !v.isApproved).length,
+    totalResellers: platformOverview?.totalResellers ?? 0,
+    totalDeliveryMen: platformOverview?.totalDeliveryMen ?? 0,
+    totalStaff: platformOverview?.totalStaff ?? adminUsers.length,
+    totalProducts: platformOverview?.totalProducts ?? products.length,
+    pendingProducts:
+      platformOverview?.pendingProducts ?? products.filter((p) => p.status === 'PENDING_APPROVAL').length,
+    pendingWithdrawals: platformOverview?.pendingWithdrawals ?? 0,
+    pendingVerifications: platformOverview?.pendingVerifications ?? 0,
+    platformCommission: platformOverview?.platformCommission ?? 0,
+    commissionGrowth: 0,
+    orderStatusCounts: {
+      pending: platformOverview?.pendingOrders ?? orders.filter((o) => o.status === 'PENDING').length,
+      confirmed: platformOverview?.confirmedOrders ?? orders.filter((o) => o.status === 'CONFIRMED').length,
+      processing: platformOverview?.processingOrders ?? orders.filter((o) => o.status === 'PROCESSING').length,
+      shipped: platformOverview?.shippedOrders ?? orders.filter((o) => o.status === 'SHIPPED').length,
+      delivered: platformOverview?.deliveredOrders ?? orders.filter((o) => o.status === 'DELIVERED').length,
+      cancelled:
+        platformOverview?.cancelledOrders ??
+        orders.filter((o) => o.status === 'CANCELLED' || o.status === 'RETURNED').length
+    }
   };
 
-  // --- ACTION HANDLERS ---
+  // --- REAL BACKEND ACTION HANDLERS ---
   const handleApproveVendor = async (vendorId: string) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch(`/api/admin/sellers/${vendorId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify({ isApproved: true })
-      });
-      if (res.ok) {
-        setVendors(prev => prev.map(v => v.id === vendorId ? { ...v, status: 'APPROVED', isApproved: true } : v));
-      }
-    } catch (err) {
-      console.error('Failed to approve vendor:', err);
-    }
+    const res = await fetch(`/api/admin/sellers/${vendorId}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ isApproved: true })
+    });
+    if (res.ok) await fetchData();
   };
 
   const handleRejectVendor = async (vendorId: string, reason: string) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch(`/api/admin/sellers/${vendorId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify({ isApproved: false, rejectionReason: reason })
-      });
-      if (res.ok) {
-        setVendors(prev => prev.map(v => v.id === vendorId ? { ...v, status: 'REJECTED', isApproved: false } : v));
-      }
-    } catch (err) {
-      console.error('Failed to reject vendor:', err);
-    }
+    const res = await fetch(`/api/admin/sellers/${vendorId}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ isApproved: false, rejectionReason: reason })
+    });
+    if (res.ok) await fetchData();
   };
 
-  const handleUpdateProductStatus = async (productId: string, status: string, rejectionReason?: string) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch('/api/admin/products', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify({ id: productId, status, rejectionReason })
-      });
-      if (res.ok) {
-        setProducts(prev => prev.map(p => p.id === productId ? { ...p, status: status as any, rejectionReason } : p));
-      }
-    } catch (err) {
-      console.error('Failed to update product status:', err);
+  const handleToggleCustomerStatus = async (id: string, currentStatus: string) => {
+    const nextStatus = currentStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
+    const res = await fetch(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ status: nextStatus })
+    });
+    if (res.ok) await fetchData();
+  };
+
+  const handleResetCustomerPassword = async (_id: string, email: string) => {
+    await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+  };
+
+  const handleUpdateProductStatus = async (
+    productId: string,
+    status: string,
+    rejectionReason?: string,
+    extra?: Partial<ProductItem>
+  ) => {
+    const res = await fetch('/api/admin/products', {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ id: productId, status, rejectionReason, ...extra })
+    });
+    if (res.ok) await fetchData();
+  };
+
+  const handleCreateProduct = async (data: any) => {
+    const res = await fetch('/api/admin/products', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert(err.error || 'Failed to create product');
+      return;
     }
+    await fetchData();
+  };
+
+  const handleDeleteProduct = async (id: string) => {
+    if (!confirm('Delete this product from the catalog?')) return;
+    const res = await fetch(`/api/admin/products?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    if (res.ok) await fetchData();
   };
 
   const handleUpdateOrderStatus = async (orderId: string, status: string) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch('/api/admin/orders', {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify({ id: orderId, status })
-      });
-      if (res.ok) {
-        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: status as any } : o));
-      }
-    } catch (err) {
-      console.error('Failed to update order status:', err);
-    }
+    const res = await fetch('/api/admin/orders', {
+      method: 'PATCH',
+      headers: getHeaders(),
+      body: JSON.stringify({ orderId, status })
+    });
+    if (res.ok) await fetchData();
   };
 
   const handleAddCategory = async (cat: Partial<CategoryItem>) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch('/api/categories', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify(cat)
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.category) {
-          setCategories(prev => [...prev, data.category]);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to add category:', err);
-    }
+    const res = await fetch('/api/categories', {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(cat)
+    });
+    if (res.ok) await fetchData();
   };
 
-  const handleAddAdminUser = async (user: Partial<AdminUserItem>) => {
-    const activeToken = token || localStorage.getItem('zibonbaba_token');
-    try {
-      const res = await fetch('/api/admin/users', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${activeToken}`
-        },
-        body: JSON.stringify(user)
-      });
-      if (res.ok) {
-        fetchData();
-      }
-    } catch (err) {
-      console.error('Failed to add admin user:', err);
-    }
+  const handleDeleteCategory = async (id: string) => {
+    if (!confirm('Delete this category?')) return;
+    const res = await fetch(`/api/categories?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getHeaders()
+    });
+    if (res.ok) await fetchData();
   };
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-white">
+      <div className="min-h-screen zb-dashboard-bg flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-slate-700">
           <Loader2 className="w-8 h-8 animate-spin text-[#FFC107]" />
-          <p className="text-xs font-semibold tracking-wider uppercase text-slate-400">
-            Verifying Administrative Security Clearance...
+          <p className="text-xs font-semibold tracking-wider uppercase text-slate-500">
+            Verifying Administrative Clearance...
           </p>
         </div>
       </div>
@@ -461,16 +480,22 @@ function AdminContent() {
         router.push('/admin/login');
       }}
       pendingApprovalsCount={kpiStats.pendingVendors + kpiStats.pendingProducts}
-      pendingOrdersCount={orders.filter(o => o.status === 'PENDING').length}
+      pendingOrdersCount={kpiStats.orderStatusCounts.pending}
     >
-      {/* Dynamic Module Rendering */}
       {activeModule === 'dashboard' && (
         <DashboardModule
           stats={kpiStats}
+          chartSeries={chartSeries}
+          deliveryPerformance={deliveryPerformance}
+          verifiedTransactionsCount={platformOverview?.verifiedTransactionsCount || 0}
+          verifiedPaymentsTotal={platformOverview?.verifiedPaymentsTotal || 0}
+          completedPayoutsAmount={platformOverview?.completedPayoutsAmount || 0}
           isLoading={loading}
+          error={fetchError}
+          onRetry={fetchData}
           recentOrders={orders}
           topVendors={vendors}
-          onNavigate={(target: any) => handleSelectModule(target as AdminModule)}
+          onNavigate={(target) => handleSelectModule(target as AdminModule)}
           onUpdateOrderStatus={handleUpdateOrderStatus}
         />
       )}
@@ -490,30 +515,38 @@ function AdminContent() {
         <CustomerModule
           customers={customers}
           isLoading={loading}
-          onToggleCustomerStatus={async (id, currentStatus) => {}}
-          onResetPassword={async (id, email) => {}}
+          onToggleCustomerStatus={handleToggleCustomerStatus}
+          onResetPassword={handleResetCustomerPassword}
           onRefresh={fetchData}
         />
       )}
 
+      {activeModule === 'resellers' && <ResellerModule />}
+
+      {activeModule === 'delivery-men' && <DeliveryMenModule />}
+
       {activeModule === 'products' && (
         <ProductModule
           products={products}
-          categories={categories.map(c => c.name)}
+          categories={categories.map((c) => c.name)}
           isLoading={loading}
-          onUpdateProduct={async (id, data) => handleUpdateProductStatus(id, data.status || 'PUBLISHED')}
-          onCreateProduct={async (data) => {}}
-          onDeleteProduct={async (id) => {}}
+          onUpdateProduct={async (id, data) =>
+            handleUpdateProductStatus(id, data.status || 'PUBLISHED', undefined, data)
+          }
+          onCreateProduct={handleCreateProduct}
+          onDeleteProduct={handleDeleteProduct}
           onRefresh={fetchData}
         />
       )}
 
       {activeModule === 'product-approval' && (
         <ProductApprovalModule
-          pendingProducts={products.filter(p => p.status === 'PENDING_APPROVAL')}
+          pendingProducts={products.filter((p) => p.status === 'PENDING_APPROVAL')}
           isLoading={loading}
           onApprove={async (id: string) => handleUpdateProductStatus(id, 'PUBLISHED')}
-          onReject={async (id: string, reason: string) => handleUpdateProductStatus(id, 'REJECTED', reason)}
+          onReject={async (id: string, reason: string) =>
+            handleUpdateProductStatus(id, 'REJECTED', reason)
+          }
           onRefresh={fetchData}
         />
       )}
@@ -523,7 +556,7 @@ function AdminContent() {
           categories={categories}
           isLoading={loading}
           onCreateCategory={handleAddCategory}
-          onDeleteCategory={async (id) => {}}
+          onDeleteCategory={handleDeleteCategory}
           onRefresh={fetchData}
         />
       )}
@@ -531,7 +564,7 @@ function AdminContent() {
       {activeModule === 'brands' && (
         <BrandModule
           brands={brands}
-          categories={categories.map(c => c.name)}
+          categories={categories.map((c) => c.name)}
           isLoading={loading}
           onRefresh={fetchData}
         />
@@ -555,38 +588,29 @@ function AdminContent() {
         />
       )}
 
-      {activeModule === 'payments' && (
-        <PaymentModule
-          payments={payments}
-          isLoading={loading}
-          onRefresh={fetchData}
-        />
-      )}
+      {activeModule === 'payments' && <PaymentModule onRefresh={fetchData} />}
 
-      {activeModule === 'reviews' && (
-        <ReviewModule
-          reviews={reviews}
-          isLoading={loading}
-          onRefresh={fetchData}
-        />
-      )}
+      {activeModule === 'reviews' && <ReviewModule onRefresh={fetchData} />}
 
-      {(activeModule === 'campaigns' || activeModule === 'coupons' || activeModule === 'flash-sales' || activeModule === 'banners') && (
+      {(activeModule === 'campaigns' ||
+        activeModule === 'coupons' ||
+        activeModule === 'flash-sales' ||
+        activeModule === 'banners') && (
         <MarketingModule
-          categories={categories.map(c => c.name)}
+          categories={categories.map((c) => c.name)}
+          initialTab={
+            activeModule === 'coupons'
+              ? 'coupons'
+              : activeModule === 'banners'
+              ? 'banners'
+              : 'campaigns'
+          }
         />
       )}
 
-      {activeModule === 'admin-users' && (
-        <AdminUsersModule
-          adminUsers={adminUsers}
-          onAddUser={handleAddAdminUser}
-        />
-      )}
+      {activeModule === 'admin-users' && <AdminUsersModule adminUsers={adminUsers} />}
 
-      {activeModule === 'roles' && (
-        <RBACModule />
-      )}
+      {activeModule === 'roles' && <RBACModule />}
 
       {activeModule === 'reports' && (
         <ReportsModule
@@ -597,29 +621,15 @@ function AdminContent() {
         />
       )}
 
-      {activeModule === 'audit' && (
-        <AuditModule
-          logs={auditLogs}
-        />
-      )}
+      {activeModule === 'audit' && <AuditModule logs={auditLogs} />}
 
-      {activeModule === 'security' && (
-        <SecurityModule
-          sessions={sessions}
-        />
-      )}
+      {activeModule === 'security' && <SecurityModule />}
 
-      {activeModule === 'notifications' && (
-        <NotificationModule />
-      )}
+      {activeModule === 'notifications' && <NotificationModule />}
 
-      {activeModule === 'settings' && (
-        <SettingsModule />
-      )}
+      {activeModule === 'settings' && <SettingsModule />}
 
-      {activeModule === 'future' && (
-        <FuturePreviewModule />
-      )}
+      {activeModule === 'future' && <FuturePreviewModule />}
     </AdminLayout>
   );
 }
@@ -628,7 +638,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
+        <div className="min-h-screen zb-dashboard-bg flex items-center justify-center text-slate-700">
           <Loader2 className="w-8 h-8 animate-spin text-[#FFC107]" />
         </div>
       }

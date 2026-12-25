@@ -21,14 +21,13 @@ export default function ProductDetailPage() {
   const { isMobile, isMounted } = useIsMobile();
 
   const [quantity, setQuantity] = useState(1);
-  const [reviews, setReviews] = useState([
-    { author: 'Imtiaz Alam', rating: 5, date: '2026-07-11', text: 'Stunning audio clarity! The noise cancellation blocks office chatter completely. Worth the price.' },
-    { author: 'Farhana Yeasmin', rating: 4, date: '2026-07-08', text: 'Comfortable fit for long hours. Premium yellow highlighting on Zibonbaba packaging looked amazing.' }
-  ]);
-  const [newAuthor, setNewAuthor] = useState('');
+  const [reviews, setReviews] = useState<Array<{ id?: string; author: string; rating: number; date: string; text: string }>>([]);
+  const [avgRating, setAvgRating] = useState<number | null>(null);
   const [newRating, setNewRating] = useState(5);
   const [newText, setNewText] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
     if (products.length === 0) {
@@ -36,35 +35,58 @@ export default function ProductDetailPage() {
     }
     if (id) {
       setLoading(true);
-      fetch(`/api/products/${id}`)
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data?.product) setLiveProduct(data.product);
+      Promise.all([
+        fetch(`/api/products/${id}`).then(res => res.ok ? res.json() : null).catch(() => null),
+        fetch(`/api/products/${id}/reviews`).then(res => res.ok ? res.json() : null).catch(() => null)
+      ])
+        .then(([prodData, revData]) => {
+          if (prodData?.product) setLiveProduct(prodData.product);
+          if (Array.isArray(revData?.reviews)) setReviews(revData.reviews);
+          if (revData?.averageRating !== undefined) setAvgRating(revData.averageRating);
         })
-        .catch(() => {})
         .finally(() => setLoading(false));
     }
   }, [id, fetchProducts, products.length]);
 
   const product = liveProduct || products.find((p) => p.id === id);
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAuthor || !newText) {
-      alert('Please fill out name and review text.');
+    setReviewError(null);
+    if (!newText.trim()) {
+      setReviewError('Please enter your review feedback.');
       return;
     }
-    const newRev = {
-      author: newAuthor,
-      rating: newRating,
-      date: new Date().toISOString().split('T')[0],
-      text: newText,
-    };
-    setReviews([newRev, ...reviews]);
-    setNewAuthor('');
-    setNewText('');
-    setReviewSuccess(true);
-    setTimeout(() => setReviewSuccess(false), 3000);
+    setSubmittingReview(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+      const res = await fetch(`/api/products/${id}/reviews`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ rating: newRating, comment: newText.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewError(data.error || 'Sign in to submit a verified review.');
+        return;
+      }
+      if (data.review) {
+        const updated = [data.review, ...reviews];
+        setReviews(updated);
+        const avg = updated.reduce((s, r) => s + Number(r.rating || 0), 0) / updated.length;
+        setAvgRating(Number(avg.toFixed(1)));
+      }
+      setNewText('');
+      setReviewSuccess(true);
+      setTimeout(() => setReviewSuccess(false), 3000);
+    } catch {
+      setReviewError('Network error submitting review. Please try again.');
+    } finally {
+      setSubmittingReview(false);
+    }
   };
 
   if (!product) {
@@ -93,13 +115,11 @@ export default function ProductDetailPage() {
 
   const priceNum = Number(product.price) || 0;
   const vendorName = product.vendor || 'Verified Merchant';
-  const defaultImg = product.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60';
+  const defaultImg = product.image || '';
   const mainImg = selectedImage || defaultImg;
-  const galleryImages = [
-    defaultImg,
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60',
-    'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500&auto=format&fit=crop&q=60'
-  ];
+  const galleryImages = defaultImg ? [defaultImg] : [];
+  const stockCount = typeof product.stock === 'number' ? product.stock : 0;
+  const displayRating = avgRating !== null ? avgRating.toFixed(1) : (product.rating ? Number(product.rating).toFixed(1) : null);
 
   return (
     <div className="max-w-[1440px] mx-auto py-10 px-4 lg:px-8 animate-slide-up space-y-10">
@@ -115,23 +135,29 @@ export default function ProductDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-primary p-6 lg:p-10 rounded-2xl border border-neutral-light shadow-card">
         {/* Left Column: Image Container */}
         <div className="space-y-4">
-          <div className="relative aspect-square bg-neutral-light rounded-xl overflow-hidden border border-neutral-light">
-            <img src={mainImg} alt={product.name || 'Product'} className="object-cover w-full h-full transition-all duration-300" />
+          <div className="relative aspect-square bg-neutral-light rounded-xl overflow-hidden border border-neutral-light flex items-center justify-center">
+            {mainImg ? (
+              <img src={mainImg} alt={product.name || 'Product'} className="object-cover w-full h-full transition-all duration-300" />
+            ) : (
+              <span className="text-xs font-semibold text-neutral-muted">No product image uploaded</span>
+            )}
           </div>
-          <div className="grid grid-cols-3 gap-4">
-            {galleryImages.map((img, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setSelectedImage(img)}
-                className={`aspect-square bg-neutral-light rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                  mainImg === img ? 'border-amber-500 shadow-sm scale-102' : 'border-neutral-light hover:border-amber-300 opacity-70 hover:opacity-100'
-                }`}
-              >
-                <img src={img} alt={`Thumbnail ${idx + 1}`} className="object-cover w-full h-full" />
-              </button>
-            ))}
-          </div>
+          {galleryImages.length > 1 && (
+            <div className="grid grid-cols-3 gap-4">
+              {galleryImages.map((img, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedImage(img)}
+                  className={`aspect-square bg-neutral-light rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                    mainImg === img ? 'border-amber-500 shadow-sm scale-102' : 'border-neutral-light hover:border-amber-300 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img} alt={`Thumbnail ${idx + 1}`} className="object-cover w-full h-full" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Column: Meta details and checkout options */}
@@ -141,15 +167,15 @@ export default function ProductDetailPage() {
               <span className="bg-amber-100 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">
                 Verified Seller: {vendorName}
               </span>
-              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
-                <CheckCircle className="w-3.5 h-3.5" /> In Stock ({product.stock ?? 10} units)
+              <span className={`text-xs font-bold flex items-center gap-1 ${stockCount > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                <CheckCircle className="w-3.5 h-3.5" /> {stockCount > 0 ? `In Stock (${stockCount} units)` : 'Out of Stock'}
               </span>
             </div>
             <h1 className="text-3xl font-black text-neutral-dark mt-3">{product.name}</h1>
             <div className="flex items-center gap-1 mt-2">
               <span className="text-xs font-black text-neutral-dark flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 text-warning fill-current" />
-                {product.rating || '4.8'}
+                <Star className={`w-3.5 h-3.5 ${displayRating ? 'text-warning fill-current' : 'text-neutral-muted'}`} />
+                {displayRating || 'No ratings yet'}
               </span>
               <span className="text-xs text-neutral-muted">({reviews.length} Customer reviews)</span>
             </div>
@@ -243,8 +269,10 @@ export default function ProductDetailPage() {
             Customer Reviews ({reviews.length})
           </h2>
           <div className="space-y-4 divide-y divide-neutral-light">
-            {reviews.map((rev, i) => (
-              <div key={i} className={`${i > 0 ? 'pt-4' : ''}`}>
+            {reviews.length === 0 ? (
+              <p className="text-xs text-neutral-muted py-6 text-center">No customer reviews yet. Be the first verified buyer to review this product.</p>
+            ) : reviews.map((rev, i) => (
+              <div key={rev.id || i} className={`${i > 0 ? 'pt-4' : ''}`}>
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold text-neutral-dark">{rev.author}</h4>
                   <span className="text-[10px] text-neutral-muted">{rev.date}</span>
@@ -266,26 +294,21 @@ export default function ProductDetailPage() {
         {/* Write a Review Form */}
         <div className="glass-primary p-6 rounded-2xl border border-neutral-light shadow-card h-fit space-y-4">
           <h2 className="text-xs font-bold text-neutral-dark uppercase tracking-wider border-b border-neutral-light pb-2">
-            Write verified Review
+            Write Verified Review
           </h2>
           {reviewSuccess && (
             <div className="bg-success/15 border border-success text-success text-[10px] p-2.5 rounded-xl font-semibold flex items-center gap-1">
               <CheckCircle className="w-3.5 h-3.5" />
-              Review posted successfully to store logs.
+              Review saved successfully.
+            </div>
+          )}
+          {reviewError && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[10px] p-2.5 rounded-xl font-semibold flex items-center gap-1">
+              <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+              {reviewError}
             </div>
           )}
           <form onSubmit={handleAddReview} className="space-y-3">
-            <div>
-              <label className="block text-[10px] font-bold text-neutral-muted mb-1">Your Name *</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Rana Ahmed"
-                value={newAuthor}
-                onChange={(e) => setNewAuthor(e.target.value)}
-                className="w-full bg-neutral-light border border-neutral-light rounded-xl p-2.5 text-xs text-neutral-dark outline-none focus:border-amber-500 font-semibold"
-              />
-            </div>
             <div>
               <label className="block text-[10px] font-bold text-neutral-muted mb-1">Rating Stars *</label>
               <select
@@ -304,7 +327,7 @@ export default function ProductDetailPage() {
               <label className="block text-[10px] font-bold text-neutral-muted mb-1">Review Description *</label>
               <textarea
                 required
-                placeholder="Describe your purchase, shipping velocity, or vendor quality..."
+                placeholder="Describe your purchase experience and product quality..."
                 rows={3}
                 value={newText}
                 onChange={(e) => setNewText(e.target.value)}
@@ -313,10 +336,11 @@ export default function ProductDetailPage() {
             </div>
             <button
               type="submit"
-              className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black py-3 rounded-xl flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-sm"
+              disabled={submittingReview}
+              className="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 text-xs font-black py-3 rounded-xl flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-sm"
             >
               <Send className="w-3 h-3" />
-              Submit Review
+              {submittingReview ? 'Submitting...' : 'Submit Review'}
             </button>
           </form>
         </div>

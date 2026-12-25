@@ -25,7 +25,10 @@ function TrackingPageContent() {
     }
 
     try {
-      const res = await fetch(`/api/orders`);
+      const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+      const res = await fetch(`/api/orders`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       if (res.ok) {
         const data = await res.json();
         const found = data.orders?.find((o: any) => o.id.toLowerCase() === cleanId.toLowerCase());
@@ -35,18 +38,14 @@ function TrackingPageContent() {
           return;
         }
       }
-    } catch (_) {}
+    } catch (_) {
+      setActiveOrder(null);
+      setSearchError('Unable to reach order tracking service. Please try again.');
+      return;
+    }
 
-    // Fallback if not found
-    setActiveOrder({
-      id: cleanId.toUpperCase(),
-      date: new Date().toISOString().split('T')[0],
-      total: 183.00,
-      status: 'PROCESSING',
-      source: 'ONLINE',
-      shippingAddress: 'Gulshan 2, Road 45, Dhaka',
-    });
-    setSearchError('Note: Order ID not found in recent logged-in records. Displaying dispatch roadmap.');
+    setActiveOrder(null);
+    setSearchError('Order ID not found. Please verify your Order ID or sign in to view your orders.');
   };
 
   useEffect(() => {
@@ -105,12 +104,12 @@ function TrackingPageContent() {
               <span className="font-mono font-bold text-primary-dark">{activeOrder.id}</span>
             </div>
             <div>
-              <span className="text-neutral-muted">Courier:</span>{' '}
-              <span className="text-neutral-dark">Zibonbaba Express (ZE-8120)</span>
+              <span className="text-neutral-muted">Status:</span>{' '}
+              <span className="text-neutral-dark font-bold">{activeOrder.status}</span>
             </div>
             <div>
-              <span className="text-neutral-muted">Est. Arrival:</span>{' '}
-              <span className="text-success">2-3 Business Days</span>
+              <span className="text-neutral-muted">Order Total:</span>{' '}
+              <span className="text-success font-bold">৳{Number(activeOrder.total || 0).toLocaleString()}</span>
             </div>
           </div>
 
@@ -162,14 +161,14 @@ function TrackingPageContent() {
               <MapPin className="w-4 h-4 text-primary-accent" />
               <div>
                 <h4 className="font-bold text-neutral-dark">Delivery Address</h4>
-                <p className="text-neutral-body text-[11px] mt-0.5">{activeOrder.shippingAddress || 'Customer shipping coordinate index #12, Dhaka'}</p>
+                <p className="text-neutral-body text-[11px] mt-0.5">{activeOrder.shippingAddress || 'Address on file for this order'}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 border-t border-neutral-light/50 pt-2.5">
               <Compass className="w-4 h-4 text-success" />
               <div>
-                <h4 className="font-bold text-neutral-dark">Live Transit Logs</h4>
-                <p className="text-neutral-body text-[11px] mt-0.5">Package checked out from Warehouse Hub A and handed to Zibonbaba Delivery courier.</p>
+                <h4 className="font-bold text-neutral-dark">Current Dispatch State</h4>
+                <p className="text-neutral-body text-[11px] mt-0.5">Order status is currently {activeOrder.status}.</p>
               </div>
             </div>
           </div>

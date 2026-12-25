@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
 import {
   generateTransactionId,
   getActiveCommissionPolicy,
@@ -27,7 +27,6 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 export async function GET(request: Request) {
   try {
     const auth = await requireAdminRole(request, [
-      'SUPER_ADMIN',
       'ADMIN',
       'FINANCE_ADMIN',
       'ACCOUNTANT'
@@ -59,7 +58,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'FINANCE_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:settlements', ['ADMIN', 'FINANCE_ADMIN']);
     if (auth.error || !auth.user) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -79,7 +78,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error:
-              'Hierarchy commission settlement is disabled until Super Admin approves CommissionPolicy.liveSettlementEnabled.'
+              'Hierarchy commission settlement is disabled until Platform Administrator approves CommissionPolicy.liveSettlementEnabled.'
           },
           { status: 400 }
         );
@@ -141,7 +140,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'FINANCE_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:settlements', ['ADMIN', 'FINANCE_ADMIN']);
     if (auth.error || !auth.user) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

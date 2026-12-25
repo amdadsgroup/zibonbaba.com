@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
 
 export async function GET(
   request: Request,
@@ -70,7 +70,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:vendors', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -159,7 +159,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN']);
+    const auth = await requireAdminPermission(request, 'manage:vendors', ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

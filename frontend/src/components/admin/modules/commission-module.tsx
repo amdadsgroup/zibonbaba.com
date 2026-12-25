@@ -152,7 +152,7 @@ export default function CommissionModule({
           <span>
             <strong>Hierarchy Live Settlement Disabled:</strong> Current policy is{' '}
             <code className="px-1 py-0.5 bg-white rounded border">{policy.hierarchyDeductedFrom}</code>.
-            Hierarchy commissions stay <strong>PENDING</strong> until Super Admin approves the policy.
+            Hierarchy commissions stay <strong>PENDING</strong> until Platform Administrator approves the policy.
           </span>
         </div>
       )}
@@ -248,7 +248,7 @@ export default function CommissionModule({
                 {vendors.map((v) => (
                   <tr key={v.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="py-3 px-4 font-bold text-neutral-800">{v.name}</td>
-                    <td className="py-3 px-4 text-neutral-500">{v.ownerName || v.ownerEmail || '—'}</td>
+                    <td className="py-3 px-4 text-neutral-500">{v.ownerName || v.email || '—'}</td>
                     <td className="py-3 px-4 text-right">
                       <input
                         type="number"

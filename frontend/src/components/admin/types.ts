@@ -3,6 +3,8 @@ export type AdminModule =
   | 'vendors'
   | 'stores'
   | 'customers'
+  | 'resellers'
+  | 'delivery-men'
   | 'products'
   | 'product-approval'
   | 'categories'
@@ -32,14 +34,28 @@ export interface KPIStats {
   revenueGrowth: number;
   totalOrders: number;
   ordersGrowth: number;
+  totalUsers: number;
   totalCustomers: number;
   newCustomers: number;
   totalVendors: number;
   pendingVendors: number;
+  totalResellers: number;
+  totalDeliveryMen: number;
+  totalStaff: number;
   totalProducts: number;
   pendingProducts: number;
+  pendingWithdrawals: number;
+  pendingVerifications: number;
   platformCommission: number;
   commissionGrowth: number;
+  orderStatusCounts: {
+    pending: number;
+    confirmed: number;
+    processing: number;
+    shipped: number;
+    delivered: number;
+    cancelled: number;
+  };
 }
 
 export interface VendorItem {
@@ -137,7 +153,16 @@ export interface OrderItem {
   shippingFee: number;
   paymentMethod: string;
   paymentStatus: 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED';
-  status: 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'PACKED' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'RETURNED' | 'REFUNDED';
+  status:
+    | 'PENDING'
+    | 'CONFIRMED'
+    | 'PROCESSING'
+    | 'PACKED'
+    | 'SHIPPED'
+    | 'DELIVERED'
+    | 'CANCELLED'
+    | 'RETURNED'
+    | 'REFUNDED';
   trackingNumber?: string;
   riderName?: string;
   createdAt: string;
@@ -167,7 +192,7 @@ export interface PaymentItem {
   customerName: string;
   vendorName: string;
   amount: number;
-  method: 'COD' | 'SSLCOMMERZ' | 'BKASH' | 'CARD' | 'MFS';
+  method: string;
   status: 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED';
   date: string;
 }
@@ -228,7 +253,7 @@ export interface AdminUserItem {
   email: string;
   phone: string;
   role: string;
-  status: 'ACTIVE' | 'DISABLED';
+  status: 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'BLOCKED' | 'DISABLED';
   lastLogin?: string;
   createdAt: string;
 }
@@ -246,6 +271,8 @@ export interface AuditLogItem {
 
 export interface SecuritySessionItem {
   id: string;
+  userId?: string;
+  userName?: string;
   userEmail: string;
   role: string;
   ipAddress: string;
@@ -254,4 +281,3 @@ export interface SecuritySessionItem {
   location: string;
   status: 'ACTIVE' | 'EXPIRED' | 'REVOKED';
 }
-

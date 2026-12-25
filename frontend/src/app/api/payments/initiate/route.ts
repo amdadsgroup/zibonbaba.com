@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Ensure order belongs to current user or user is admin
-    if (order.customerId !== user.id && user.role !== 'SUPER_ADMIN' && user.role !== 'ADMIN') {
+    if (order.customerId !== user.id && user.role !== 'ADMIN') {
       return NextResponse.json({ error: 'Unauthorized to access this order.' }, { status: 403 });
     }
 

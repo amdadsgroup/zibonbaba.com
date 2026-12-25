@@ -27,16 +27,7 @@ const allPermissions = [
 
 const jobTitles = ['Store Manager', 'Inventory Staff', 'Sales Staff', 'Support Agent'];
 
-const initialStaff = [
-  {
-    id: 1,
-    name: 'Zara Khan',
-    title: 'Inventory Staff',
-    email: 'zara.khan@store.com',
-    permissions: ['view:inventory', 'manage:inventory', 'view:products'],
-    active: true,
-  },
-];
+const initialStaff: any[] = [];
 
 export default function SellerStaffPage() {
   const [staff, setStaff] = useState<any[]>(initialStaff);
@@ -144,7 +135,7 @@ export default function SellerStaffPage() {
   const stats = [
     { label: 'Total Staff', value: staff.length.toString(), icon: Users, color: 'bg-purple-50 text-purple-600' },
     { label: 'Active', value: staff.filter(s => s.active).length.toString(), icon: UserCheck, color: 'bg-green-50 text-green-600' },
-    { label: 'Roles', value: '3', icon: Briefcase, color: 'bg-yellow-50 text-yellow-600' },
+    { label: 'Roles', value: new Set(staff.map(s => s.title)).size.toString(), icon: Briefcase, color: 'bg-yellow-50 text-yellow-600' },
   ];
 
   return (

@@ -26,7 +26,6 @@ export const ORDER_TRANSITION_GRAPH: Record<string, string[]> = {
 
 // Platform Admin Roles
 const PLATFORM_ADMIN_ROLES = [
-  'SUPER_ADMIN',
   'ADMIN',
   'MANAGER',
   'ACCOUNTANT',
@@ -93,7 +92,7 @@ export function canUserPerformTransition(
     };
   }
 
-  // 2. Superadmin & Platform Admins have overarching operational authority
+  // 2. Platform Admins have overarching operational authority
   if (PLATFORM_ADMIN_ROLES.includes(role)) {
     return { allowed: true };
   }

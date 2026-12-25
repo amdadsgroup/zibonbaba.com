@@ -125,16 +125,17 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const { orderId, status, expectedVersion, reason } = body;
+    const { orderId, id, status, expectedVersion, reason } = body;
+    const resolvedOrderId = orderId || id;
 
-    if (!orderId || !status) {
+    if (!resolvedOrderId || !status) {
       return NextResponse.json({ error: 'orderId and status are required.' }, { status: 400 });
     }
 
     const { executeOrderStatusTransition } = await import('@/lib/services/orderTransitionService');
 
     const result = await executeOrderStatusTransition({
-      orderId,
+      orderId: resolvedOrderId,
       targetStatus: status,
       user: {
         id: auth.user.id,

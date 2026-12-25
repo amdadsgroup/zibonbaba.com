@@ -353,36 +353,40 @@ export default function VendorModule({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-neutral-500 font-medium">Phone Number</span>
-                      <span className="font-bold text-neutral-800">{selectedVendor.phone || '01700-000000'}</span>
+                      <span className="font-bold text-neutral-800">{selectedVendor.phone || 'N/A'}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-neutral-500 font-medium">Store Registered</span>
-                      <span className="font-mono text-neutral-600">{new Date().toLocaleDateString()}</span>
+                      <span className="font-mono text-neutral-600">
+                        {selectedVendor.createdAt ? new Date(selectedVendor.createdAt).toLocaleDateString() : 'N/A'}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Compliance & KYC Documents */}
+                {/* Compliance & KYC Status */}
                 <div>
                   <h4 className="text-xs font-bold text-neutral-900 uppercase tracking-wider mb-2">
-                    KYC & Compliance Documents
+                    Store Verification Status
                   </h4>
-                  <div className="space-y-2 text-xs">
-                    {[
-                      { name: 'Trade License (Government Validated)', status: 'VERIFIED', icon: FileText },
-                      { name: 'National ID Card (NID) Scan', status: 'VERIFIED', icon: Shield },
-                      { name: 'Bank Account & Cheque Leaf', status: 'ACTIVE', icon: DollarSign }
-                    ].map((doc, idx) => (
-                      <div key={idx} className="flex items-center justify-between p-3 rounded-xl border border-neutral-200 bg-white">
-                        <div className="flex items-center gap-2.5">
-                          <doc.icon size={16} className="text-amber-600" />
-                          <span className="font-semibold text-neutral-800">{doc.name}</span>
-                        </div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          {doc.status}
-                        </span>
-                      </div>
-                    ))}
+                  <div className="p-3.5 rounded-xl border border-neutral-200 bg-neutral-50 text-xs flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <Shield size={16} className="text-amber-600" />
+                      <span className="font-semibold text-neutral-800">
+                        {selectedVendor.isApproved
+                          ? 'Store approved for marketplace sales'
+                          : 'Awaiting administrative KYC approval'}
+                      </span>
+                    </div>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                        selectedVendor.isApproved
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                      }`}
+                    >
+                      {selectedVendor.isApproved ? 'APPROVED' : 'PENDING'}
+                    </span>
                   </div>
                 </div>
               </div>

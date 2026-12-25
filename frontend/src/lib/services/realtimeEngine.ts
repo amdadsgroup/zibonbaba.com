@@ -48,7 +48,7 @@ class RealtimeEngine {
    */
   private isClientAuthorized(client: SSEClient, channels: string[]): boolean {
     const roleUpper = client.role.toUpperCase();
-    const isPlatformAdmin = ['SUPER_ADMIN', 'ADMIN', 'MANAGER'].includes(roleUpper);
+    const isPlatformAdmin = ['ADMIN', 'MANAGER'].includes(roleUpper);
 
     for (const ch of channels) {
       if (ch === 'all' || ch === 'public') return true;

@@ -85,7 +85,7 @@ export interface Branch {
 
 export interface StoreState {
   // Authentication & Sessions
-  role: 'customer' | 'vendor' | 'admin' | 'superadmin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager';
+  role: 'customer' | 'vendor' | 'admin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager';
   isLoggedIn: boolean;
   username: string;
   userEmail: string;
@@ -204,7 +204,7 @@ export const useStore = create<StoreState>((set, get) => {
   let initialUsername = '';
   let initialUserEmail = '';
   let initialLoggedIn = false;
-  let initialRole: 'customer' | 'vendor' | 'admin' | 'superadmin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
+  let initialRole: 'customer' | 'vendor' | 'admin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
   let initialLanguage: 'en' | 'bn' = 'en';
 
   if (typeof window !== 'undefined') {
@@ -218,8 +218,7 @@ export const useStore = create<StoreState>((set, get) => {
         initialLoggedIn = true;
         
         const r = u.role;
-        if (r === 'SUPER_ADMIN') initialRole = 'superadmin';
-        else if (r === 'ADMIN') initialRole = 'admin';
+        if (r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'FINANCE_ADMIN' || r === 'OPERATIONS_MANAGER') initialRole = 'admin';
         else if (r === 'MANAGER') initialRole = 'manager';
         else if (r === 'ACCOUNTANT') initialRole = 'accountant';
         else if (r === 'CUSTOMER_SUPPORT') initialRole = 'support';
@@ -309,10 +308,9 @@ export const useStore = create<StoreState>((set, get) => {
           document.cookie = `zibonbaba_user=${encodeURIComponent(JSON.stringify(data.user))}; path=/; max-age=604800; SameSite=Lax`;
         }
 
-        let frontendRole: 'customer' | 'vendor' | 'admin' | 'superadmin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
+        let frontendRole: 'customer' | 'vendor' | 'admin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
         const r = data.user?.role ? data.user.role.trim().toUpperCase() : '';
-        if (r === 'SUPER_ADMIN' || r === 'SUPERADMIN') frontendRole = 'superadmin';
-        else if (r === 'ADMIN') frontendRole = 'admin';
+        if (r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'SUPERADMIN' || r === 'FINANCE_ADMIN' || r === 'OPERATIONS_MANAGER') frontendRole = 'admin';
         else if (r === 'MANAGER') frontendRole = 'manager';
         else if (r === 'ACCOUNTANT') frontendRole = 'accountant';
         else if (r === 'CUSTOMER_SUPPORT' || r === 'SUPPORT') frontendRole = 'support';
@@ -350,10 +348,9 @@ export const useStore = create<StoreState>((set, get) => {
       if (token && userStr) {
         try {
           const u = JSON.parse(userStr);
-          let frontendRole: 'customer' | 'vendor' | 'admin' | 'superadmin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
+          let frontendRole: 'customer' | 'vendor' | 'admin' | 'reseller' | 'deliveryman' | 'manager' | 'accountant' | 'support' | 'delivery_manager' = 'customer';
           const r = u.role ? u.role.trim().toUpperCase() : '';
-          if (r === 'SUPER_ADMIN' || r === 'SUPERADMIN') frontendRole = 'superadmin';
-          else if (r === 'ADMIN') frontendRole = 'admin';
+          if (r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'SUPERADMIN' || r === 'FINANCE_ADMIN' || r === 'OPERATIONS_MANAGER') frontendRole = 'admin';
           else if (r === 'MANAGER') frontendRole = 'manager';
           else if (r === 'ACCOUNTANT') frontendRole = 'accountant';
           else if (r === 'CUSTOMER_SUPPORT' || r === 'SUPPORT') frontendRole = 'support';
@@ -1033,7 +1030,7 @@ export const useStore = create<StoreState>((set, get) => {
     permissions: [],
     hasPermission: (key) => {
       const { role } = get();
-      // If superadmin or admin, grant all permissions
+      // Unified platform admin receives full permissions
       if (role === 'admin') return true;
       
       // Fallback matching role defaults

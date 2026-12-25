@@ -34,7 +34,6 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const auth = await requireAdminRole(request, [
-      'SUPER_ADMIN',
       'ADMIN',
       'MANAGER',
       'MARKETING'
@@ -88,7 +87,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const auth = await requireAdminRole(request, ['SUPER_ADMIN', 'ADMIN']);
+    const auth = await requireAdminRole(request, ['ADMIN']);
     if (auth.error) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }

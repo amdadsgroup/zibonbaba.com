@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireSeller } from '@/lib/auth';
 
 const getProductImage = (cat: string, name: string) => {
   const c = (cat || '').toLowerCase();
@@ -150,6 +151,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requireSeller(request);
+    if (auth.error || !auth.context) {
+      return NextResponse.json({ error: auth.error || 'Unauthorized' }, { status: auth.status || 401 });
+    }
+
     const body = await request.json();
     const { name, price, category, stock, sku, description, attributes, storeId } = body;
     
@@ -164,13 +170,16 @@ export async function POST(request: Request) {
       });
     }
 
-    let store = storeId ? await prisma.store.findUnique({ where: { id: storeId } }) : null;
-    if (!store) {
-      store = await prisma.store.findFirst();
-    }
+    const isAdmin = auth.context.user.role === 'ADMIN';
+    let store =
+      isAdmin && storeId
+        ? await prisma.store.findUnique({ where: { id: storeId } })
+        : auth.context.store
+        ? await prisma.store.findUnique({ where: { id: auth.context.store.id } })
+        : null;
 
     if (!store) {
-      return NextResponse.json({ error: 'No store found.' }, { status: 400 });
+      return NextResponse.json({ error: 'No authorized vendor store found for this account.' }, { status: 400 });
     }
 
     const existingVariant = await prisma.productVariant.findUnique({ where: { sku: sku.toUpperCase() } });

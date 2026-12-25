@@ -30,13 +30,13 @@ async function getUser(req: Request) {
 
 export async function GET(req: Request) {
   const user = await getUser(req);
-  const allowedRoles = ['VENDOR_ADMIN', 'VENDOR_STAFF', 'ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
+  const allowedRoles = ['VENDOR_ADMIN', 'VENDOR_STAFF', 'ADMIN', 'INVENTORY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'];
   if (!user || !allowedRoles.includes(user.role)) {
     return NextResponse.json({ error: 'Unauthorized or insufficient permissions' }, { status: 403 });
   }
 
   try {
-    const isPlatformStaff = ['ADMIN', 'SUPER_ADMIN', 'INVENTORY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'].includes(user.role);
+    const isPlatformStaff = ['ADMIN', 'INVENTORY_MANAGER', 'WAREHOUSE_MANAGER', 'MANAGER'].includes(user.role);
     let store = null;
     if (!isPlatformStaff) {
       store = await prisma.store.findFirst({ where: { ownerId: user.id } });

@@ -12,18 +12,23 @@ export default function MobileProductPage({ product }: { product: Product }) {
 
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [reviews, setReviews] = useState([
-    { author: 'Imtiaz Alam', rating: 5, date: '2026-07-11', text: 'Stunning audio clarity! The noise cancellation blocks office chatter completely. Worth the price.' },
-    { author: 'Farhana Yeasmin', rating: 4, date: '2026-07-08', text: 'Comfortable fit for long hours. Premium yellow highlighting on Zibonbaba packaging looked amazing.' }
-  ]);
-  const [newAuthor, setNewAuthor] = useState('');
+  const [reviews, setReviews] = useState<Array<{ id?: string; author: string; rating: number; date: string; text: string }>>([]);
+  const [avgRating, setAvgRating] = useState<number | null>(null);
   const [newRating, setNewRating] = useState(5);
   const [newText, setNewText] = useState('');
   const [reviewSuccess, setReviewSuccess] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
 
-  // Write to Recently Viewed list on mount
+  // Load real reviews and write to Recently Viewed list on mount
   useEffect(() => {
     if (product && product.id) {
+      fetch(`/api/products/${product.id}/reviews`)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (Array.isArray(data?.reviews)) setReviews(data.reviews);
+          if (data?.averageRating !== undefined) setAvgRating(data.averageRating);
+        })
+        .catch(() => {});
       try {
         const recentIds = localStorage.getItem('zibonbaba-recent');
         let ids: string[] = [];
@@ -38,23 +43,40 @@ export default function MobileProductPage({ product }: { product: Product }) {
     }
   }, [product]);
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAuthor || !newText) {
-      alert('Please fill out name and review text.');
+    setReviewError(null);
+    if (!newText.trim()) {
+      setReviewError('Please enter your review feedback.');
       return;
     }
-    const newRev = {
-      author: newAuthor,
-      rating: newRating,
-      date: new Date().toISOString().split('T')[0],
-      text: newText,
-    };
-    setReviews([newRev, ...reviews]);
-    setNewAuthor('');
-    setNewText('');
-    setReviewSuccess(true);
-    setTimeout(() => setReviewSuccess(false), 3000);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+      const res = await fetch(`/api/products/${product.id}/reviews`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ rating: newRating, comment: newText.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewError(data.error || 'Please sign in to submit a review.');
+        return;
+      }
+      if (data.review) {
+        const updated = [data.review, ...reviews];
+        setReviews(updated);
+        const avg = updated.reduce((s, r) => s + Number(r.rating || 0), 0) / updated.length;
+        setAvgRating(Number(avg.toFixed(1)));
+      }
+      setNewText('');
+      setReviewSuccess(true);
+      setTimeout(() => setReviewSuccess(false), 3000);
+    } catch {
+      setReviewError('Network error submitting review.');
+    }
   };
 
   const isWished = wishlist && Array.isArray(wishlist) ? wishlist.includes(product.id) : false;
@@ -62,12 +84,10 @@ export default function MobileProductPage({ product }: { product: Product }) {
     ? products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3) 
     : [];
 
-  const mainImg = product.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60';
-  const galleryImages = [
-    mainImg,
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60',
-    'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500&auto=format&fit=crop&q=60'
-  ];
+  const mainImg = product.image || '';
+  const galleryImages = mainImg ? [mainImg] : [];
+  const stockCount = typeof product.stock === 'number' ? product.stock : 0;
+  const displayRating = avgRating !== null ? avgRating.toFixed(1) : (product.rating ? Number(product.rating).toFixed(1) : null);
 
   const priceNum = Number(product.price) || 0;
   const vendorName = product.vendor || 'Verified Merchant';
@@ -91,25 +111,31 @@ export default function MobileProductPage({ product }: { product: Product }) {
       </div>
 
       {/* Swipeable Gallery container */}
-      <div className="relative w-full aspect-square bg-white border-b border-neutral-light overflow-hidden">
-        <div className="w-full h-full flex transition-transform duration-300" style={{ transform: `translateX(-${activeImgIndex * 100}%)` }}>
-          {galleryImages.map((img, idx) => (
-            <div key={idx} className="w-full h-full shrink-0">
-              <img src={img} alt={`${product.name || 'Product'} - ${idx}`} className="w-full h-full object-cover" />
-            </div>
-          ))}
-        </div>
+      <div className="relative w-full aspect-square bg-white border-b border-neutral-light overflow-hidden flex items-center justify-center">
+        {galleryImages.length > 0 ? (
+          <div className="w-full h-full flex transition-transform duration-300" style={{ transform: `translateX(-${activeImgIndex * 100}%)` }}>
+            {galleryImages.map((img, idx) => (
+              <div key={idx} className="w-full h-full shrink-0">
+                <img src={img} alt={`${product.name || 'Product'} - ${idx}`} className="w-full h-full object-cover" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <span className="text-xs font-semibold text-neutral-muted">No product image uploaded</span>
+        )}
         
         {/* Carousel indicators */}
-        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10">
-          {galleryImages.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setActiveImgIndex(idx)}
-              className={`w-2 h-2 rounded-full transition-all ${idx === activeImgIndex ? 'bg-primary w-4' : 'bg-neutral-muted/40'}`}
-            ></button>
-          ))}
-        </div>
+        {galleryImages.length > 1 && (
+          <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5 z-10">
+            {galleryImages.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveImgIndex(idx)}
+                className={`w-2 h-2 rounded-full transition-all ${idx === activeImgIndex ? 'bg-primary w-4' : 'bg-neutral-muted/40'}`}
+              ></button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Product Details Section */}
@@ -118,8 +144,8 @@ export default function MobileProductPage({ product }: { product: Product }) {
           <span className="bg-primary/20 text-neutral-dark text-[8.5px] font-black uppercase px-2 py-0.5 rounded-full">
             {product.category || 'General'}
           </span>
-          <span className="text-[10px] text-success font-bold flex items-center gap-0.5">
-            <CheckCircle className="w-3.5 h-3.5" /> In Stock ({product.stock ?? 10} units)
+          <span className={`text-[10px] font-bold flex items-center gap-0.5 ${stockCount > 0 ? 'text-success' : 'text-error'}`}>
+            <CheckCircle className="w-3.5 h-3.5" /> {stockCount > 0 ? `In Stock (${stockCount} units)` : 'Out of Stock'}
           </span>
         </div>
 
@@ -127,8 +153,8 @@ export default function MobileProductPage({ product }: { product: Product }) {
         
         <div className="flex items-center gap-1.5">
           <div className="flex items-center gap-0.5 text-warning">
-            <Star className="w-3.5 h-3.5 fill-current" />
-            <span className="text-xs font-black text-neutral-dark">{product.rating || '4.8'}</span>
+            <Star className={`w-3.5 h-3.5 ${displayRating ? 'fill-current' : 'text-neutral-muted'}`} />
+            <span className="text-xs font-black text-neutral-dark">{displayRating || 'No ratings yet'}</span>
           </div>
           <span className="text-[10px] text-neutral-muted">({reviews.length} Verified Reviews)</span>
         </div>
@@ -189,8 +215,10 @@ export default function MobileProductPage({ product }: { product: Product }) {
         <h3 className="text-[10px] font-black text-neutral-dark uppercase tracking-wider">Customer Reviews ({reviews.length})</h3>
         
         <div className="space-y-3 divide-y divide-neutral-light">
-          {reviews.map((rev, i) => (
-            <div key={i} className={`${i > 0 ? 'pt-3' : ''}`}>
+          {reviews.length === 0 ? (
+            <p className="text-[10px] text-neutral-muted text-center py-4">No reviews yet.</p>
+          ) : reviews.map((rev, i) => (
+            <div key={rev.id || i} className={`${i > 0 ? 'pt-3' : ''}`}>
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold text-neutral-dark">{rev.author}</span>
                 <span className="text-[8px] text-neutral-muted">{rev.date}</span>
@@ -217,20 +245,17 @@ export default function MobileProductPage({ product }: { product: Product }) {
               Review submitted!
             </div>
           )}
+          {reviewError && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[9px] p-2 rounded font-semibold">
+              {reviewError}
+            </div>
+          )}
           <form onSubmit={handleAddReview} className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                required
-                placeholder="Name"
-                value={newAuthor}
-                onChange={(e) => setNewAuthor(e.target.value)}
-                className="bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-semibold"
-              />
+            <div>
               <select
                 value={newRating}
                 onChange={(e) => setNewRating(parseInt(e.target.value))}
-                className="bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-semibold"
+                className="w-full bg-neutral-light border border-neutral-light rounded p-2 text-[10px] text-neutral-dark outline-none focus:border-primary font-semibold"
               >
                 <option value="5">5 Stars</option>
                 <option value="4">4 Stars</option>

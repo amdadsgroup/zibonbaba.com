@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   const user = await getUser(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const allowedRoles = ['VENDOR_ADMIN', 'ADMIN', 'SUPER_ADMIN'];
+  const allowedRoles = ['VENDOR_ADMIN', 'ADMIN'];
   if (!allowedRoles.includes(user.role)) {
     return NextResponse.json({ error: 'Permission denied. Insufficient credentials.' }, { status: 403 });
   }
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const user = await getUser(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const allowedRoles = ['VENDOR_ADMIN', 'ADMIN', 'SUPER_ADMIN'];
+  const allowedRoles = ['VENDOR_ADMIN', 'ADMIN'];
   if (!allowedRoles.includes(user.role)) {
     return NextResponse.json({ error: 'Permission denied. Insufficient credentials.' }, { status: 403 });
   }

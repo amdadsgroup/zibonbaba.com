@@ -1,20 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
-import { 
-  Sliders, 
-  CreditCard, 
-  Truck, 
-  Percent, 
-  Bell, 
-  Globe, 
-  Save, 
-  CheckCircle2, 
-  AlertCircle, 
-  ShieldCheck, 
-  HelpCircle,
-  RotateCcw
+import {
+  Sliders,
+  CreditCard,
+  Truck,
+  Percent,
+  Bell,
+  Globe,
+  Save,
+  CheckCircle2,
+  AlertCircle,
+  ShieldCheck
 } from 'lucide-react';
 
 interface SettingsModuleProps {
@@ -22,9 +20,13 @@ interface SettingsModuleProps {
 }
 
 export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
-  const [activeTab, setActiveTab] = useState<'general' | 'payments' | 'shipping' | 'commission' | 'notifications'>('general');
+  const [activeTab, setActiveTab] = useState<
+    'general' | 'security' | 'payments' | 'shipping' | 'commission' | 'notifications'
+  >('general');
+  const [loading, setLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Platform General Settings
   const [platformName, setPlatformName] = useState('Zibonbaba.com');
@@ -32,8 +34,14 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
   const [supportPhone, setSupportPhone] = useState<string>(CUSTOMER_CARE.phoneDisplay);
   const [currencySymbol, setCurrencySymbol] = useState('৳');
   const [currencyCode, setCurrencyCode] = useState('BDT');
-  const [timezone, setTimezone] = useState('Asia/Dhaka (GMT+6)');
+  const [timezone] = useState('Asia/Dhaka (GMT+6)');
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+
+  // Security & Auth Policy
+  const [minPasswordLength, setMinPasswordLength] = useState(8);
+  const [maxFailedLogins, setMaxFailedLogins] = useState(5);
+  const [sessionMaxAgeDays, setSessionMaxAgeDays] = useState(7);
+  const [enforce2FaAdmins, setEnforce2FaAdmins] = useState(true);
 
   // Payment Gateways Settings
   const [codEnabled, setCodEnabled] = useState(true);
@@ -48,65 +56,147 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
   // Shipping & Logistics Settings
   const [insideDhakaFee, setInsideDhakaFee] = useState('60');
   const [outsideDhakaFee, setOutsideDhakaFee] = useState('120');
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState('5000');
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState('2000');
   const [courierPartner, setCourierPartner] = useState('PATHAO');
 
   // Commission & Financial Settings
-  const [globalCommission, setGlobalCommission] = useState('8.5');
-  const [globalVat, setGlobalVat] = useState('5.0');
+  const [globalCommission, setGlobalCommission] = useState('10.0');
+  const [globalVat, setGlobalVat] = useState('7.5');
   const [minVendorPayout, setMinVendorPayout] = useState('1000');
   const [payoutSchedule, setPayoutSchedule] = useState('WEEKLY');
 
-  // Notification Settings
+  // Notification & SMTP Settings
   const [smsGatewayEnabled, setSmsGatewayEnabled] = useState(true);
   const [smsProvider, setSmsProvider] = useState('GREENWEB');
   const [emailNotificationEnabled, setEmailNotificationEnabled] = useState(true);
+  const [smtpHost, setSmtpHost] = useState('smtp.zibonbaba.com');
+  const [smtpPort, setSmtpPort] = useState(587);
+  const [smtpUser, setSmtpUser] = useState('notifications@zibonbaba.com');
+
+  useEffect(() => {
+    let active = true;
+    const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    fetch('/api/admin/settings', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {}
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.settings) return;
+        const s = data.settings;
+        if (s.platformName) setPlatformName(s.platformName);
+        if (s.supportEmail) setSupportEmail(s.supportEmail);
+        if (s.supportPhone) setSupportPhone(s.supportPhone);
+        if (s.currencySymbol) setCurrencySymbol(s.currencySymbol);
+        if (s.currency) setCurrencyCode(s.currency);
+        if (s.maintenanceMode !== undefined) setMaintenanceMode(Boolean(s.maintenanceMode));
+        if (s.shippingCost !== undefined) setInsideDhakaFee(String(s.shippingCost));
+        if (s.outsideDhakaFee !== undefined) setOutsideDhakaFee(String(s.outsideDhakaFee));
+        if (s.freeShippingThreshold !== undefined)
+          setFreeShippingThreshold(String(s.freeShippingThreshold));
+        if (s.courierPartner) setCourierPartner(s.courierPartner);
+        if (s.platformCommission !== undefined) setGlobalCommission(String(s.platformCommission));
+        if (s.globalVAT !== undefined) setGlobalVat(String(s.globalVAT));
+        if (s.minWithdrawalAmount !== undefined) setMinVendorPayout(String(s.minWithdrawalAmount));
+        if (s.payoutSchedule) setPayoutSchedule(s.payoutSchedule);
+        if (s.gateways) {
+          if (s.gateways.CashOnDelivery !== undefined) setCodEnabled(Boolean(s.gateways.CashOnDelivery));
+          if (s.gateways.SSLCommerz !== undefined) setSslcommerzEnabled(Boolean(s.gateways.SSLCommerz));
+          if (s.gateways.bKash !== undefined) setBkashEnabled(Boolean(s.gateways.bKash));
+        }
+        if (s.securityPolicy) {
+          if (s.securityPolicy.minPasswordLength) setMinPasswordLength(Number(s.securityPolicy.minPasswordLength));
+          if (s.securityPolicy.maxFailedLogins) setMaxFailedLogins(Number(s.securityPolicy.maxFailedLogins));
+          if (s.securityPolicy.sessionMaxAgeDays) setSessionMaxAgeDays(Number(s.securityPolicy.sessionMaxAgeDays));
+          if (s.securityPolicy.enforce2FaAdmins !== undefined)
+            setEnforce2FaAdmins(Boolean(s.securityPolicy.enforce2FaAdmins));
+        }
+        if (s.smtp) {
+          if (s.smtp.host) setSmtpHost(s.smtp.host);
+          if (s.smtp.port) setSmtpPort(Number(s.smtp.port));
+          if (s.smtp.user) setSmtpUser(s.smtp.user);
+        }
+        if (s.notifications) {
+          if (s.notifications.smsGatewayEnabled !== undefined)
+            setSmsGatewayEnabled(Boolean(s.notifications.smsGatewayEnabled));
+          if (s.notifications.smsProvider) setSmsProvider(s.notifications.smsProvider);
+          if (s.notifications.emailNotificationEnabled !== undefined)
+            setEmailNotificationEnabled(Boolean(s.notifications.emailNotificationEnabled));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    setError(null);
 
     const payload = {
-      general: { platformName, supportEmail, supportPhone, currencyCode, maintenanceMode },
-      payments: { codEnabled, codMaxLimit, sslcommerzEnabled, sslcommerzSandbox, bkashEnabled, bkashSandbox },
-      shipping: { insideDhakaFee, outsideDhakaFee, freeShippingThreshold, courierPartner },
-      commission: { globalCommission, globalVat, minVendorPayout, payoutSchedule },
-      notifications: { smsGatewayEnabled, smsProvider, emailNotificationEnabled }
+      platformName,
+      supportEmail,
+      supportPhone,
+      currency: currencyCode,
+      currencySymbol,
+      shippingCost: Number(insideDhakaFee),
+      outsideDhakaFee: Number(outsideDhakaFee),
+      freeShippingThreshold: Number(freeShippingThreshold),
+      courierPartner,
+      globalVAT: Number(globalVat),
+      platformCommission: Number(globalCommission),
+      minWithdrawalAmount: Number(minVendorPayout),
+      payoutSchedule,
+      maintenanceMode,
+      securityPolicy: {
+        minPasswordLength: Number(minPasswordLength),
+        maxFailedLogins: Number(maxFailedLogins),
+        sessionMaxAgeDays: Number(sessionMaxAgeDays),
+        enforce2FaAdmins
+      },
+      smtp: {
+        host: smtpHost,
+        port: Number(smtpPort),
+        user: smtpUser
+      },
+      notifications: {
+        smsGatewayEnabled,
+        smsProvider,
+        emailNotificationEnabled
+      },
+      gateways: {
+        SSLCommerz: sslcommerzEnabled,
+        bKash: bkashEnabled,
+        CashOnDelivery: codEnabled
+      }
     };
 
     try {
       if (onSaveSettings) {
         await onSaveSettings(payload);
       } else {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
         const res = await fetch('/api/admin/settings', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            platformName,
-            currency: currencyCode,
-            currencySymbol,
-            shippingCost: Number(insideDhakaFee),
-            freeShippingThreshold: Number(freeShippingThreshold),
-            globalVAT: Number(globalVat),
-            platformCommission: Number(globalCommission),
-            minWithdrawalAmount: Number(minVendorPayout),
-            maintenanceMode,
-            gateways: {
-              SSLCommerz: sslcommerzEnabled,
-              bKash: bkashEnabled,
-              CashOnDelivery: codEnabled
-            }
-          })
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify(payload)
         });
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
           throw new Error(data.error || 'Failed to save settings');
         }
       }
       setIsSaved(true);
-      setTimeout(() => setIsSaved(false), 3000);
-    } catch (err) {
-      console.error('Failed to save platform settings', err);
+      setTimeout(() => setIsSaved(false), 3500);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save platform settings.');
     } finally {
       setIsSaving(false);
     }
@@ -118,36 +208,44 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <Sliders className="w-6 h-6 text-[#FFC107]" /> Platform Settings & Configuration
+            <Sliders className="w-6 h-6 text-[#FFC107]" /> Unified Platform Settings
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage global marketplace controls, payment gateways, delivery pricing, and fee structures
+            Global branding, authentication security rules, payment gateways, shipping, commissions, and SMTP.
           </p>
         </div>
         <button
           onClick={handleSave}
-          disabled={isSaving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-all focus:outline-none disabled:opacity-50"
+          disabled={isSaving || loading}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 font-semibold text-xs rounded-xl shadow-sm transition-all disabled:opacity-50"
         >
           <Save className="w-4 h-4" /> {isSaving ? 'Applying Changes...' : 'Save All Settings'}
         </button>
       </div>
 
       {isSaved && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 animate-fade-in">
+        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Platform configuration updated successfully. Cached endpoints will refresh across all nodes.</span>
+          <span>Platform configuration persisted to database successfully.</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
         {[
-          { id: 'general', label: 'General & Storefront', icon: Globe },
+          { id: 'general', label: 'General & Identity', icon: Globe },
+          { id: 'security', label: 'Security & Auth Policy', icon: ShieldCheck },
           { id: 'payments', label: 'Payment Gateways', icon: CreditCard },
           { id: 'shipping', label: 'Delivery & Shipping', icon: Truck },
           { id: 'commission', label: 'Commissions & VAT', icon: Percent },
-          { id: 'notifications', label: 'SMS & Email Alerts', icon: Bell },
+          { id: 'notifications', label: 'SMS, Email & SMTP', icon: Bell }
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -156,7 +254,7 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-slate-900 text-white shadow-sm'
+                  ? 'bg-[#FFC107] text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -169,412 +267,525 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
 
       {/* Tab Panels */}
       <div className="glass-primary rounded-2xl border border-slate-200 shadow-sm p-6">
-        {/* 1. GENERAL TAB */}
-        {activeTab === 'general' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">General Platform Identity</h3>
-              <p className="text-xs text-slate-500">Core marketplace naming, contact emails, and regional locale</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Platform Brand Name</label>
-                <input
-                  type="text"
-                  value={platformName}
-                  onChange={(e) => setPlatformName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Official Support Email</label>
-                <input
-                  type="email"
-                  value={supportEmail}
-                  onChange={(e) => setSupportEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Customer Hotline Phone</label>
-                <input
-                  type="text"
-                  value={supportPhone}
-                  onChange={(e) => setSupportPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Primary Currency</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={currencySymbol}
-                    onChange={(e) => setCurrencySymbol(e.target.value)}
-                    placeholder="Symbol (৳)"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                  <input
-                    type="text"
-                    value={currencyCode}
-                    onChange={(e) => setCurrencyCode(e.target.value)}
-                    placeholder="Code (BDT)"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Default Timezone</label>
-                <input
-                  type="text"
-                  disabled
-                  value={timezone}
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-500 font-mono"
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
+        {loading ? (
+          <p className="text-xs text-slate-500 py-8 text-center">Loading platform settings...</p>
+        ) : (
+          <>
+            {/* 1. GENERAL TAB */}
+            {activeTab === 'general' && (
+              <div className="space-y-6">
                 <div>
-                  <p className="text-xs font-bold text-slate-900">Maintenance Mode</p>
-                  <p className="text-[11px] text-slate-500">Temporarily display maintenance screen to public shoppers</p>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">General Platform Identity</h3>
+                  <p className="text-xs text-slate-500">
+                    Core marketplace naming, contact channels, currency, and maintenance state.
+                  </p>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={maintenanceMode}
-                  onChange={(e) => setMaintenanceMode(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* 2. PAYMENTS TAB */}
-        {activeTab === 'payments' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">Payment Gateways & Disbursals</h3>
-              <p className="text-xs text-slate-500">Configure Cash on Delivery, SSLCommerz, and bKash Direct API</p>
-            </div>
-
-            {/* COD */}
-            <div className="p-5 rounded-xl border border-slate-200 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">Cash on Delivery (COD)</h4>
-                  <p className="text-xs text-slate-500">Allow customers to pay physical cash upon package handover</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={codEnabled}
-                  onChange={(e) => setCodEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
-              </div>
-
-              {codEnabled && (
-                <div className="pt-2 border-t border-slate-100 flex items-center gap-3">
-                  <label className="text-xs font-medium text-slate-700">Maximum COD Order Threshold (৳):</label>
-                  <input
-                    type="number"
-                    value={codMaxLimit}
-                    onChange={(e) => setCodMaxLimit(e.target.value)}
-                    className="w-40 px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* SSLCommerz */}
-            <div className="p-5 rounded-xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">SSLCommerz Payment Gateway</h4>
-                  <p className="text-xs text-slate-500">Accept Visa, Mastercard, AMEX, Nagad, Rocket, Upay, and Net Banking</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={sslcommerzEnabled}
-                  onChange={(e) => setSslcommerzEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
-              </div>
-
-              {sslcommerzEnabled && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Store ID</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Platform Brand Name
+                    </label>
                     <input
                       type="text"
-                      value={sslStoreId}
-                      onChange={(e) => setSslStoreId(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                      value={platformName}
+                      onChange={(e) => setPlatformName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
                     />
                   </div>
+
                   <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">Store Password / Secret</label>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Official Support Email
+                    </label>
                     <input
-                      type="password"
-                      value={sslStorePass}
-                      onChange={(e) => setSslStorePass(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                      type="email"
+                      value={supportEmail}
+                      onChange={(e) => setSupportEmail(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
                     />
                   </div>
-                  <div className="md:col-span-2 flex items-center gap-2">
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Customer Hotline Phone
+                    </label>
+                    <input
+                      type="text"
+                      value={supportPhone}
+                      onChange={(e) => setSupportPhone(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Primary Currency
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={currencySymbol}
+                        onChange={(e) => setCurrencySymbol(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                      />
+                      <input
+                        type="text"
+                        value={currencyCode}
+                        onChange={(e) => setCurrencyCode(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Default Timezone
+                    </label>
+                    <input
+                      type="text"
+                      disabled
+                      value={timezone}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-500 font-mono"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">Maintenance Mode</p>
+                      <p className="text-[11px] text-slate-500">
+                        Temporarily display maintenance notice to public shoppers
+                      </p>
+                    </div>
                     <input
                       type="checkbox"
-                      id="sslSandbox"
-                      checked={sslcommerzSandbox}
-                      onChange={(e) => setSslcommerzSandbox(e.target.checked)}
-                      className="w-4 h-4 accent-[#FFC107] rounded"
+                      checked={maintenanceMode}
+                      onChange={(e) => setMaintenanceMode(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
                     />
-                    <label htmlFor="sslSandbox" className="text-xs text-slate-700 cursor-pointer">
-                      Enable Sandbox Test Mode (Use sandbox.sslcommerz.com instead of live gateway)
-                    </label>
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
-            {/* bKash */}
-            <div className="p-5 rounded-xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
+            {/* 2. SECURITY & AUTH POLICY TAB */}
+            {activeTab === 'security' && (
+              <div className="space-y-6">
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">bKash Direct Merchant Checkout</h4>
-                  <p className="text-xs text-slate-500">1-click tokenized bKash wallet payments for Bangladesh customers</p>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">
+                    Authentication & Lockout Security Rules
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Password complexity, brute-force lockout thresholds, session expiry, and Admin 2FA policy.
+                  </p>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={bkashEnabled}
-                  onChange={(e) => setBkashEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
-              </div>
 
-              {bkashEnabled && (
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                  <input
-                    type="checkbox"
-                    id="bkashSandbox"
-                    checked={bkashSandbox}
-                    onChange={(e) => setBkashSandbox(e.target.checked)}
-                    className="w-4 h-4 accent-[#FFC107] rounded"
-                  />
-                  <label htmlFor="bkashSandbox" className="text-xs text-slate-700 cursor-pointer">
-                    Enable bKash Sandbox Mode
-                  </label>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Min Password Length
+                    </label>
+                    <input
+                      type="number"
+                      min={8}
+                      max={64}
+                      value={minPasswordLength}
+                      onChange={(e) => setMinPasswordLength(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Max Failed Logins
+                    </label>
+                    <input
+                      type="number"
+                      min={3}
+                      max={20}
+                      value={maxFailedLogins}
+                      onChange={(e) => setMaxFailedLogins(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Session Max Age (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={sessionMaxAgeDays}
+                      onChange={(e) => setSessionMaxAgeDays(Number(e.target.value))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50">
+                    <div>
+                      <p className="text-xs font-bold text-slate-900">Enforce Admin 2FA</p>
+                      <p className="text-[11px] text-slate-500">Require 2FA for administrators</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={enforce2FaAdmins}
+                      onChange={(e) => setEnforce2FaAdmins(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
+                    />
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* 3. SHIPPING TAB */}
-        {activeTab === 'shipping' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">Nationwide Delivery & Logistics</h3>
-              <p className="text-xs text-slate-500">Configure delivery charges, free delivery perks, and 3PL courier integrations</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Inside Dhaka City Fee</label>
-                <div className="relative mt-2">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
-                  <input
-                    type="number"
-                    value={insideDhakaFee}
-                    onChange={(e) => setInsideDhakaFee(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1.5">Standard 24-48h Dhaka Metro rate</p>
               </div>
+            )}
 
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Outside Dhaka Nationwide</label>
-                <div className="relative mt-2">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
-                  <input
-                    type="number"
-                    value={outsideDhakaFee}
-                    onChange={(e) => setOutsideDhakaFee(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1.5">All 64 districts 48-72h rate</p>
-              </div>
-
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Free Delivery Cart Value</label>
-                <div className="relative mt-2">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">৳</span>
-                  <input
-                    type="number"
-                    value={freeShippingThreshold}
-                    onChange={(e) => setFreeShippingThreshold(e.target.value)}
-                    className="w-full pl-8 pr-4 py-2 text-sm glass-secondary border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1.5">Orders above this qualify for free shipping</p>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Default 3PL Logistics Partner</label>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { id: 'PATHAO', name: 'Pathao Courier', desc: 'Fastest urban delivery' },
-                  { id: 'REDX', name: 'RedX Logistics', desc: 'Broad rural coverage' },
-                  { id: 'STEADFAST', name: 'Steadfast Courier', desc: 'Highest success rate' },
-                ].map((partner) => (
-                  <button
-                    key={partner.id}
-                    type="button"
-                    onClick={() => setCourierPartner(partner.id)}
-                    className={`p-4 rounded-xl border text-left transition-all ${
-                      courierPartner === partner.id
-                        ? 'border-[#FFC107] bg-[#FFC107]/10'
-                        : 'border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    <p className="font-bold text-slate-900 text-xs">{partner.name}</p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{partner.desc}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 4. COMMISSION & VAT TAB */}
-        {activeTab === 'commission' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">Commission Structure & Tax Compliance</h3>
-              <p className="text-xs text-slate-500">Define marketplace take rate, automated NBR VAT deduction, and settlement rules</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Default Platform Commission Rate (%)</label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={globalCommission}
-                    onChange={(e) => setGlobalCommission(e.target.value)}
-                    className="w-full pr-8 pl-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1">Applies globally unless overridden in Category Management</p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Bangladesh NBR VAT Rate (%)</label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={globalVat}
-                    onChange={(e) => setGlobalVat(e.target.value)}
-                    className="w-full pr-8 pl-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
-                </div>
-                <p className="text-[11px] text-slate-400 mt-1">Deducted from gross invoice for automated Mushak-6.3 reporting</p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Minimum Merchant Payout Threshold (৳)</label>
-                <input
-                  type="number"
-                  value={minVendorPayout}
-                  onChange={(e) => setMinVendorPayout(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Automated Settlement Cycle</label>
-                <select
-                  value={payoutSchedule}
-                  onChange={(e) => setPayoutSchedule(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                >
-                  <option value="DAILY">Daily Automatic Disbursal</option>
-                  <option value="WEEKLY">Weekly Batch on Sundays</option>
-                  <option value="BIWEEKLY">Bi-Weekly (1st & 15th)</option>
-                  <option value="MONTHLY">Monthly Settlement</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* 5. NOTIFICATIONS TAB */}
-        {activeTab === 'notifications' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 mb-1">Transactional Notifications & Gateways</h3>
-              <p className="text-xs text-slate-500">Configure outbound SMS gateways for OTPs and SMTP mail servers</p>
-            </div>
-
-            <div className="p-5 rounded-xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
+            {/* 3. PAYMENTS TAB */}
+            {activeTab === 'payments' && (
+              <div className="space-y-6">
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">Transactional SMS Alerts</h4>
-                  <p className="text-xs text-slate-500">Send instant order confirmation SMS & delivery courier OTPs</p>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">Payment Gateways</h3>
+                  <p className="text-xs text-slate-500">
+                    Configure Cash on Delivery, SSLCommerz, and bKash checkout availability.
+                  </p>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={smsGatewayEnabled}
-                  onChange={(e) => setSmsGatewayEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
+
+                <div className="p-5 rounded-xl border border-slate-200 space-y-3 bg-white/70">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Cash on Delivery (COD)</h4>
+                      <p className="text-xs text-slate-500">Allow cash payment upon handover</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={codEnabled}
+                      onChange={(e) => setCodEnabled(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] cursor-pointer"
+                    />
+                  </div>
+                  {codEnabled && (
+                    <div className="pt-2 border-t border-slate-100 flex items-center gap-3">
+                      <label className="text-xs font-medium text-slate-700">Max COD Limit (৳):</label>
+                      <input
+                        type="number"
+                        value={codMaxLimit}
+                        onChange={(e) => setCodMaxLimit(e.target.value)}
+                        className="w-40 px-3 py-1.5 text-xs border border-slate-200 rounded-lg"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 rounded-xl border border-slate-200 space-y-4 bg-white/70">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">SSLCommerz Payment Gateway</h4>
+                      <p className="text-xs text-slate-500">Cards, Nagad, Rocket, Upay & Net Banking</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={sslcommerzEnabled}
+                      onChange={(e) => setSslcommerzEnabled(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] cursor-pointer"
+                    />
+                  </div>
+                  {sslcommerzEnabled && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Store ID</label>
+                        <input
+                          type="text"
+                          value={sslStoreId}
+                          onChange={(e) => setSslStoreId(e.target.value)}
+                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Store Password</label>
+                        <input
+                          type="password"
+                          value={sslStorePass}
+                          onChange={(e) => setSslStorePass(e.target.value)}
+                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                      <div className="md:col-span-2 flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          id="sslSandbox"
+                          checked={sslcommerzSandbox}
+                          onChange={(e) => setSslcommerzSandbox(e.target.checked)}
+                          className="w-4 h-4 accent-[#FFC107]"
+                        />
+                        <label htmlFor="sslSandbox" className="text-xs text-slate-700 cursor-pointer">
+                          Enable Sandbox Test Mode
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 rounded-xl border border-slate-200 space-y-4 bg-white/70">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">bKash Direct Checkout</h4>
+                      <p className="text-xs text-slate-500">Tokenized bKash wallet payments</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={bkashEnabled}
+                      onChange={(e) => setBkashEnabled(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] cursor-pointer"
+                    />
+                  </div>
+                  {bkashEnabled && (
+                    <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                      <input
+                        type="checkbox"
+                        id="bkashSandbox"
+                        checked={bkashSandbox}
+                        onChange={(e) => setBkashSandbox(e.target.checked)}
+                        className="w-4 h-4 accent-[#FFC107]"
+                      />
+                      <label htmlFor="bkashSandbox" className="text-xs text-slate-700 cursor-pointer">
+                        Enable bKash Sandbox Mode
+                      </label>
+                    </div>
+                  )}
+                </div>
               </div>
+            )}
 
-              {smsGatewayEnabled && (
-                <div className="pt-3 border-t border-slate-100 flex items-center gap-3">
-                  <label className="text-xs font-medium text-slate-700">SMS Gateway Provider:</label>
-                  <select
-                    value={smsProvider}
-                    onChange={(e) => setSmsProvider(e.target.value)}
-                    className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                  >
-                    <option value="GREENWEB">Greenweb Bangladesh</option>
-                    <option value="BULKSMSBD">BulkSMS BD</option>
-                    <option value="TWILIO">Twilio International</option>
-                  </select>
-                </div>
-              )}
-            </div>
-
-            <div className="p-5 rounded-xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
+            {/* 4. SHIPPING TAB */}
+            {activeTab === 'shipping' && (
+              <div className="space-y-6">
                 <div>
-                  <h4 className="font-bold text-slate-900 text-sm">Customer Email Invoices</h4>
-                  <p className="text-xs text-slate-500">Send HTML branded PDF invoices upon successful checkout</p>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">Delivery & Logistics</h3>
+                  <p className="text-xs text-slate-500">
+                    Configure base shipping fees, free delivery threshold, and courier partner.
+                  </p>
                 </div>
-                <input
-                  type="checkbox"
-                  checked={emailNotificationEnabled}
-                  onChange={(e) => setEmailNotificationEnabled(e.target.checked)}
-                  className="w-5 h-5 accent-[#FFC107] rounded cursor-pointer"
-                />
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                      Inside Dhaka City Fee (৳)
+                    </label>
+                    <input
+                      type="number"
+                      value={insideDhakaFee}
+                      onChange={(e) => setInsideDhakaFee(e.target.value)}
+                      className="w-full mt-2 px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                      Outside Dhaka Fee (৳)
+                    </label>
+                    <input
+                      type="number"
+                      value={outsideDhakaFee}
+                      onChange={(e) => setOutsideDhakaFee(e.target.value)}
+                      className="w-full mt-2 px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                      Free Delivery Threshold (৳)
+                    </label>
+                    <input
+                      type="number"
+                      value={freeShippingThreshold}
+                      onChange={(e) => setFreeShippingThreshold(e.target.value)}
+                      className="w-full mt-2 px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    { id: 'PATHAO', name: 'Pathao Courier', desc: 'Fastest urban delivery' },
+                    { id: 'REDX', name: 'RedX Logistics', desc: 'Broad rural coverage' },
+                    { id: 'STEADFAST', name: 'Steadfast Courier', desc: 'High delivery rate' }
+                  ].map((partner) => (
+                    <button
+                      key={partner.id}
+                      type="button"
+                      onClick={() => setCourierPartner(partner.id)}
+                      className={`p-4 rounded-xl border text-left transition-all ${
+                        courierPartner === partner.id
+                          ? 'border-[#FFC107] bg-[#FFC107]/10'
+                          : 'border-slate-200 bg-white hover:bg-slate-50'
+                      }`}
+                    >
+                      <p className="font-bold text-slate-900 text-xs">{partner.name}</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">{partner.desc}</p>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
+            )}
+
+            {/* 5. COMMISSION & VAT TAB */}
+            {activeTab === 'commission' && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">
+                    Commission & Settlement Configuration
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Default marketplace commission, NBR VAT rate, and minimum payout threshold.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Default Platform Commission (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={globalCommission}
+                      onChange={(e) => setGlobalCommission(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Bangladesh NBR VAT (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={globalVat}
+                      onChange={(e) => setGlobalVat(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Min Payout Threshold (৳)
+                    </label>
+                    <input
+                      type="number"
+                      value={minVendorPayout}
+                      onChange={(e) => setMinVendorPayout(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 uppercase mb-1.5">
+                      Settlement Cycle
+                    </label>
+                    <select
+                      value={payoutSchedule}
+                      onChange={(e) => setPayoutSchedule(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl"
+                    >
+                      <option value="DAILY">Daily</option>
+                      <option value="WEEKLY">Weekly</option>
+                      <option value="BIWEEKLY">Bi-Weekly</option>
+                      <option value="MONTHLY">Monthly</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 6. NOTIFICATIONS & SMTP TAB */}
+            {activeTab === 'notifications' && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 mb-1">
+                    SMS Gateways & Outbound SMTP Mail
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Configure transactional SMS providers and SMTP server parameters.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl border border-slate-200 bg-white/70 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">Transactional SMS Alerts</h4>
+                      <p className="text-xs text-slate-500">Order confirmation SMS & delivery OTPs</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={smsGatewayEnabled}
+                      onChange={(e) => setSmsGatewayEnabled(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] cursor-pointer"
+                    />
+                  </div>
+                  {smsGatewayEnabled && (
+                    <div className="pt-3 border-t border-slate-100 flex items-center gap-3">
+                      <label className="text-xs font-medium text-slate-700">Provider:</label>
+                      <select
+                        value={smsProvider}
+                        onChange={(e) => setSmsProvider(e.target.value)}
+                        className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg"
+                      >
+                        <option value="GREENWEB">Greenweb Bangladesh</option>
+                        <option value="BULKSMSBD">BulkSMS BD</option>
+                        <option value="TWILIO">Twilio International</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5 rounded-xl border border-slate-200 bg-white/70 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-sm">SMTP Email Server</h4>
+                      <p className="text-xs text-slate-500">Outbound system notifications & invoices</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={emailNotificationEnabled}
+                      onChange={(e) => setEmailNotificationEnabled(e.target.checked)}
+                      className="w-5 h-5 accent-[#FFC107] cursor-pointer"
+                    />
+                  </div>
+                  {emailNotificationEnabled && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-100 text-xs">
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">SMTP Host</label>
+                        <input
+                          type="text"
+                          value={smtpHost}
+                          onChange={(e) => setSmtpHost(e.target.value)}
+                          className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">SMTP Port</label>
+                        <input
+                          type="number"
+                          value={smtpPort}
+                          onChange={(e) => setSmtpPort(Number(e.target.value))}
+                          className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-slate-700 mb-1">Sender / User</label>
+                        <input
+                          type="email"
+                          value={smtpUser}
+                          onChange={(e) => setSmtpUser(e.target.value)}
+                          className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
   );
 }
-

@@ -1,11 +1,10 @@
 /**
  * Centralized Roles, Permissions & Status Enums for Zibonbaba.com
- * Single Source of Truth across Customer, Seller, Reseller, Delivery, and Admin portals.
+ * Single Source of Truth across Customer, Seller, Reseller, Delivery, and Unified Admin portals.
  */
 
-// User Roles
+// User Roles (Unified Admin architecture — no separate SUPER_ADMIN role)
 export enum UserRole {
-  SUPER_ADMIN = 'SUPER_ADMIN',
   ADMIN = 'ADMIN',
   FINANCE_ADMIN = 'FINANCE_ADMIN',
   OPERATIONS_MANAGER = 'OPERATIONS_MANAGER',
@@ -27,6 +26,19 @@ export enum UserRole {
   MP = 'MP',
   SUPERVISOR = 'SUPERVISOR',
   HIGHER_SUPERVISOR = 'HIGHER_SUPERVISOR'
+}
+
+/**
+ * Normalizes any role string and maps deprecated legacy SUPER_ADMIN tokens/records
+ * transparently to the unified ADMIN role during transition.
+ */
+export function normalizeRole(role?: string | null): string {
+  if (!role) return UserRole.CUSTOMER;
+  const upper = role.trim().toUpperCase();
+  if (upper === 'SUPER_ADMIN' || upper === 'SUPERADMIN') {
+    return UserRole.ADMIN;
+  }
+  return upper;
 }
 
 // User Account Statuses
@@ -110,15 +122,22 @@ export enum WithdrawalStatus {
 
 // Grouped Role Check Helpers
 export const ADMIN_ROLES: string[] = [
-  UserRole.SUPER_ADMIN,
   UserRole.ADMIN,
+  UserRole.FINANCE_ADMIN,
+  UserRole.OPERATIONS_MANAGER,
+  UserRole.SUPPORT_AGENT,
   UserRole.MANAGER,
   UserRole.ACCOUNTANT,
   UserRole.CUSTOMER_SUPPORT,
   UserRole.MARKETING,
   UserRole.WAREHOUSE_MANAGER,
   UserRole.INVENTORY_MANAGER,
-  UserRole.DELIVERY_MANAGER
+  UserRole.DELIVERY_MANAGER,
+  UserRole.AREA_MANAGER
+];
+
+export const PLATFORM_GOVERNANCE_ROLES: string[] = [
+  UserRole.ADMIN
 ];
 
 export const SELLER_ROLES: string[] = [
@@ -137,3 +156,90 @@ export const DELIVERY_ROLES: string[] = [
   'COURIER',
   UserRole.DELIVERY_MANAGER
 ];
+
+/**
+ * Least-privilege fallback permission map per administrative sub-role.
+ * When DB RolePermission records are configured for a role, DB permissions take precedence.
+ */
+export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
+  [UserRole.ADMIN]: ['*'],
+  [UserRole.FINANCE_ADMIN]: [
+    'view:finance',
+    'manage:finance',
+    'view:reports',
+    'manage:settlements',
+    'view:orders',
+    'view:vendors'
+  ],
+  [UserRole.ACCOUNTANT]: [
+    'view:finance',
+    'view:reports',
+    'view:orders',
+    'view:vendors'
+  ],
+  [UserRole.OPERATIONS_MANAGER]: [
+    'view:users',
+    'view:vendors',
+    'approve:vendors',
+    'manage:vendors',
+    'view:products',
+    'edit:products',
+    'view:orders',
+    'manage:orders',
+    'manage:delivery',
+    'view:inventory',
+    'view:reports'
+  ],
+  [UserRole.MANAGER]: [
+    'view:users',
+    'view:vendors',
+    'approve:vendors',
+    'view:products',
+    'edit:products',
+    'view:orders',
+    'manage:orders',
+    'view:tickets',
+    'manage:tickets',
+    'view:reports'
+  ],
+  [UserRole.CUSTOMER_SUPPORT]: [
+    'view:users',
+    'view:orders',
+    'view:tickets',
+    'manage:tickets'
+  ],
+  [UserRole.SUPPORT_AGENT]: [
+    'view:users',
+    'view:orders',
+    'view:tickets',
+    'manage:tickets'
+  ],
+  [UserRole.MARKETING]: [
+    'view:products',
+    'manage:marketing',
+    'view:reports'
+  ],
+  [UserRole.WAREHOUSE_MANAGER]: [
+    'view:inventory',
+    'manage:inventory',
+    'transfer:stock',
+    'view:orders',
+    'manage:delivery'
+  ],
+  [UserRole.INVENTORY_MANAGER]: [
+    'view:products',
+    'edit:products',
+    'view:inventory',
+    'manage:inventory',
+    'transfer:stock'
+  ],
+  [UserRole.DELIVERY_MANAGER]: [
+    'view:orders',
+    'manage:orders',
+    'manage:delivery'
+  ],
+  [UserRole.AREA_MANAGER]: [
+    'view:orders',
+    'manage:delivery'
+  ]
+};
