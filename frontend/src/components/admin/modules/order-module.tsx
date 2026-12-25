@@ -21,7 +21,11 @@ import {
   Phone,
   Mail,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  FileText,
+  Download,
+  Printer,
+  Loader2
 } from 'lucide-react';
 import { OrderItem } from '../types';
 
@@ -45,6 +49,62 @@ export default function OrderModule({
   const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [transitionError, setTransitionError] = useState<string | null>(null);
+  const [downloadingOrderId, setDownloadingOrderId] = useState<string | null>(null);
+  const [memoError, setMemoError] = useState<string | null>(null);
+
+  const handleViewMemo = (orderId: string) => {
+    setMemoError(null);
+    window.open(`/admin/orders/${encodeURIComponent(orderId)}/memo`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handlePrintMemo = (orderId: string) => {
+    setMemoError(null);
+    window.open(
+      `/admin/orders/${encodeURIComponent(orderId)}/memo?autoprint=1`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
+  const handleDownloadPdf = async (orderId: string) => {
+    setMemoError(null);
+    const token =
+      typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null;
+    if (!token) {
+      setMemoError('Admin session expired. Please log in again to download the memo PDF.');
+      return;
+    }
+
+    try {
+      setDownloadingOrderId(orderId);
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}/memo/pdf`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        cache: 'no-store'
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || `PDF download failed (${res.status})`);
+      }
+
+      const blob = await res.blob();
+      const safeOrderId = orderId.replace(/[^a-zA-Z0-9_-]/g, '');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Zibonbaba-Memo-${safeOrderId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err: any) {
+      setMemoError(err?.message || 'Failed to download order memo PDF.');
+    } finally {
+      setDownloadingOrderId(null);
+    }
+  };
 
   React.useEffect(() => {
     setStatusFilter(initialStatusFilter);
@@ -238,13 +298,46 @@ export default function OrderModule({
 
                       {/* Actions */}
                       <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => setSelectedOrder(o)}
-                          className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[11px] font-bold transition-colors inline-flex items-center gap-1"
-                        >
-                          <Eye size={13} />
-                          <span>Inspect</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrder(o)}
+                            className="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+                            title="Inspect Order Details"
+                          >
+                            <Eye size={13} />
+                            <span>Inspect</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleViewMemo(o.id)}
+                            className="p-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-amber-50 hover:border-amber-300 text-neutral-700 transition-colors"
+                            title="View Order Memo"
+                          >
+                            <FileText size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadPdf(o.id)}
+                            disabled={downloadingOrderId === o.id}
+                            className="p-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 disabled:opacity-50 text-neutral-700 transition-colors"
+                            title="Download Memo PDF"
+                          >
+                            {downloadingOrderId === o.id ? (
+                              <Loader2 size={13} className="animate-spin" />
+                            ) : (
+                              <Download size={13} />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePrintMemo(o.id)}
+                            className="p-1.5 rounded-lg bg-neutral-900 hover:bg-black text-[#FFC107] transition-colors"
+                            title="Print Memo"
+                          >
+                            <Printer size={13} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -290,6 +383,55 @@ export default function OrderModule({
 
               {/* Body */}
               <div className="p-6 space-y-6">
+                {/* Order Memo / Invoice Quick Actions */}
+                <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-neutral-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <FileText size={13} className="text-amber-600" />
+                      Order Memo / Invoice
+                    </span>
+                    {selectedOrder.memoNumber && (
+                      <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-neutral-200 text-neutral-700">
+                        {selectedOrder.memoNumber}
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleViewMemo(selectedOrder.id)}
+                      className="px-3 py-2 rounded-lg bg-white hover:bg-amber-50 border border-neutral-200 hover:border-amber-300 text-xs font-bold text-neutral-800 inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <FileText size={14} className="text-amber-600" />
+                      <span>View Memo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadPdf(selectedOrder.id)}
+                      disabled={downloadingOrderId === selectedOrder.id}
+                      className="px-3 py-2 rounded-lg bg-white hover:bg-neutral-100 border border-neutral-200 disabled:opacity-50 text-xs font-bold text-neutral-800 inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      {downloadingOrderId === selectedOrder.id ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <Download size={14} />
+                      )}
+                      <span>{downloadingOrderId === selectedOrder.id ? 'Generating...' : 'Download PDF'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handlePrintMemo(selectedOrder.id)}
+                      className="px-3 py-2 rounded-lg bg-neutral-900 hover:bg-black text-[#FFC107] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Printer size={14} />
+                      <span>Print Memo</span>
+                    </button>
+                  </div>
+                  {memoError && (
+                    <p className="text-[11px] font-semibold text-rose-700">{memoError}</p>
+                  )}
+                </div>
+
                 {/* Visual Order Timeline */}
                 <div>
                   <h4 className="text-xs font-bold text-neutral-900 uppercase tracking-wider mb-3">
@@ -382,39 +524,97 @@ export default function OrderModule({
                   </p>
                 </div>
 
+                {/* Order Items Breakdown */}
+                {selectedOrder.itemsList && selectedOrder.itemsList.length > 0 && (
+                  <div className="border border-neutral-200 rounded-xl overflow-hidden bg-white text-xs">
+                    <div className="px-4 py-2.5 bg-neutral-50 border-b border-neutral-200 text-[11px] font-bold text-neutral-600 uppercase tracking-wider">
+                      Order Items ({selectedOrder.itemsList.length})
+                    </div>
+                    <div className="divide-y divide-neutral-100">
+                      {selectedOrder.itemsList.map((it, idx) => (
+                        <div key={`${it.sku}-${idx}`} className="px-4 py-2.5 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-neutral-900 truncate">{it.name}</div>
+                            <div className="text-[10px] font-mono text-neutral-500">
+                              SKU: {it.sku} · Qty: {it.quantity} × ৳{Number(it.price).toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="font-mono font-bold text-neutral-900 shrink-0">
+                            ৳{(Number(it.price) * Number(it.quantity)).toLocaleString()}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Financial Summary */}
                 <div className="border border-neutral-200 rounded-xl p-4 bg-white space-y-2 text-xs">
                   <div className="flex items-center justify-between text-neutral-600">
                     <span>Subtotal</span>
                     <span className="font-semibold">৳{Number(selectedOrder.subTotal ?? selectedOrder.total ?? 0).toLocaleString()}</span>
                   </div>
+                  {Number(selectedOrder.discount ?? 0) > 0 && (
+                    <div className="flex items-center justify-between text-emerald-700">
+                      <span>Discount</span>
+                      <span className="font-semibold">- ৳{Number(selectedOrder.discount).toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-neutral-600">
-                    <span>Shipping Courier Fee</span>
+                    <span>Delivery Charge</span>
                     <span className="font-semibold">৳{Number(selectedOrder.shippingFee ?? 0).toLocaleString()}</span>
                   </div>
+                  {Number(selectedOrder.tax ?? 0) > 0 && (
+                    <div className="flex items-center justify-between text-neutral-600">
+                      <span>Tax / VAT</span>
+                      <span className="font-semibold">৳{Number(selectedOrder.tax).toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-neutral-900 font-black text-sm pt-2 border-t border-neutral-100">
-                    <span>Total Amount Charged</span>
+                    <span>Grand Total</span>
                     <span>৳{selectedOrder.total.toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-1">
+                    <span>Payment ({selectedOrder.paymentMethod})</span>
+                    <span className="font-bold uppercase">{selectedOrder.paymentStatus}</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="p-5 border-t border-neutral-100 bg-neutral-50 flex items-center justify-between">
+            <div className="p-5 border-t border-neutral-100 bg-neutral-50 flex flex-wrap items-center justify-between gap-2">
               <button
+                type="button"
                 onClick={() => setSelectedOrder(null)}
                 className="px-4 py-2 rounded-xl glass-secondary border border-neutral-200 text-xs font-bold text-neutral-700 hover:bg-neutral-100"
               >
                 Close Drawer
               </button>
 
-              <button
-                onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-neutral-900 text-[#FFC107] text-xs font-bold shadow-xs hover:bg-black"
-              >
-                Print Invoice
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPdf(selectedOrder.id)}
+                  disabled={downloadingOrderId === selectedOrder.id}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-neutral-300 text-neutral-800 text-xs font-bold hover:bg-neutral-100 disabled:opacity-50 inline-flex items-center gap-1.5"
+                >
+                  {downloadingOrderId === selectedOrder.id ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Download size={13} />
+                  )}
+                  <span>Download PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePrintMemo(selectedOrder.id)}
+                  className="px-4 py-2 rounded-xl bg-neutral-900 text-[#FFC107] text-xs font-bold shadow-xs hover:bg-black inline-flex items-center gap-1.5"
+                >
+                  <Printer size={13} />
+                  <span>Print Memo</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

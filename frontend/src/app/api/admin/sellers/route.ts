@@ -29,47 +29,66 @@ export async function GET(request: Request) {
       ];
     }
 
-    const stores = await prisma.store.findMany({
-      where: whereClause,
-      include: {
-        owner: {
-          include: {
-            profile: true
+    const [stores, orderSums] = await Promise.all([
+      prisma.store.findMany({
+        where: whereClause,
+        include: {
+          owner: {
+            select: {
+              id: true,
+              email: true,
+              phone: true,
+              status: true,
+              walletBalance: true,
+              profile: { select: { fullName: true } }
+            }
+          },
+          businessProfile: true,
+          _count: {
+            select: {
+              products: true,
+              orders: true,
+              documents: true
+            }
           }
         },
-        _count: {
-          select: {
-            products: true,
-            orders: true
-          }
-        },
-        orders: {
-          select: {
-            total: true,
-            subTotal: true
-          }
-        }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
+        orderBy: { createdAt: 'desc' }
+      }),
+      prisma.order.groupBy({
+        by: ['storeId'],
+        _sum: { total: true }
+      })
+    ]);
+
+    const revenueByStore = new Map<string, number>();
+    for (const row of orderSums) {
+      revenueByStore.set(row.storeId, Number(row._sum.total || 0));
+    }
 
     const formattedSellers = stores.map((s) => {
-      const grossSales = s.orders.reduce((sum, o) => sum + o.total, 0);
+      const grossSales = revenueByStore.get(s.id) || 0;
+      const bp = s.businessProfile;
+      const locationParts = [bp?.area, bp?.upazila, bp?.district, bp?.division].filter(Boolean);
       return {
         id: s.id,
         name: s.name,
-        description: s.description || '',
-        logo: s.logo || 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=120&auto=format&fit=crop',
-        banner: s.banner || '',
+        businessName: bp?.businessName || s.name,
+        description: bp?.businessDescription || s.description || '',
+        logo: bp?.logoUrl || s.logo || '',
+        banner: bp?.bannerUrl || s.banner || '',
         commissionRate: s.commissionRate,
         isApproved: s.isApproved,
+        verificationStatus: bp?.verificationStatus || (s.isApproved ? 'APPROVED' : 'PENDING_REVIEW'),
+        completionPercent: bp?.completionPercent ?? (s.isApproved ? 100 : 25),
+        location: locationParts.length > 0 ? locationParts.join(', ') : bp?.fullAddress || 'Not specified',
+        documentsCount: s._count.documents,
         createdAt: s.createdAt,
         ownerId: s.ownerId,
         owner: {
           id: s.owner.id,
-          email: s.owner.email,
-          phone: s.owner.phone || 'N/A',
-          name: s.owner.profile?.fullName || s.owner.email.split('@')[0],
+          email: bp?.email || s.owner.email,
+          phone: bp?.primaryPhone || s.owner.phone || 'N/A',
+          name: bp?.fullName || s.owner.profile?.fullName || s.owner.email.split('@')[0],
           status: s.owner.status,
           walletBalance: s.owner.walletBalance
         },

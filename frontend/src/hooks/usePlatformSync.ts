@@ -15,24 +15,27 @@ export interface RealtimeSyncEvent {
 }
 
 export function usePlatformSync() {
-  const { isLoggedIn, token, logout, userEmail } = useStore();
+  const { isLoggedIn, token, logout } = useStore();
   const [isConnected, setIsConnected] = useState(false);
   const [lastEvent, setLastEvent] = useState<RealtimeSyncEvent | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const backoffRef = useRef<number>(5000);
 
   const connect = useCallback(() => {
     if (typeof window === 'undefined') return;
+    if (document.visibilityState === 'hidden') return;
+
+    const currentToken = token || localStorage.getItem('zibonbaba_token');
+    // Only open SSE connections for authenticated users (prevents guest serverless connection churn)
+    if (!isLoggedIn || !currentToken) return;
 
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
     }
 
-    const currentToken = token || localStorage.getItem('zibonbaba_token');
-    const url = currentToken
-      ? `/api/realtime/events?token=${encodeURIComponent(currentToken)}`
-      : '/api/realtime/events';
+    const url = `/api/realtime/events?token=${encodeURIComponent(currentToken)}`;
 
     try {
       const es = new EventSource(url);
@@ -40,6 +43,7 @@ export function usePlatformSync() {
 
       es.onopen = () => {
         setIsConnected(true);
+        backoffRef.current = 5000;
       };
 
       es.onerror = () => {
@@ -47,11 +51,13 @@ export function usePlatformSync() {
         es.close();
         eventSourceRef.current = null;
 
-        // Auto-reconnect after 4 seconds
+        // Exponential backoff (5s -> 15s -> 30s -> 60s) to avoid serverless thrashing
+        const delay = backoffRef.current;
+        backoffRef.current = Math.min(60000, delay * 2);
         if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
-        }, 4000);
+        }, delay);
       };
 
       // 1. Handshake
@@ -186,12 +192,28 @@ export function usePlatformSync() {
     } catch (err) {
       console.error('SSE Connection initiation error:', err);
     }
-  }, [token, logout]);
+  }, [isLoggedIn, token, logout]);
 
   useEffect(() => {
     connect();
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        if (!eventSourceRef.current) connect();
+      } else {
+        if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+        if (eventSourceRef.current) {
+          eventSourceRef.current.close();
+          eventSourceRef.current = null;
+          setIsConnected(false);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
       if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
       if (eventSourceRef.current) {
         eventSourceRef.current.close();

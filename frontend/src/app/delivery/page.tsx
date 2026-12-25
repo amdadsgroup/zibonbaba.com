@@ -151,7 +151,7 @@ export default function DeliveryPortalPage() {
     }
   }, [fetchDashboard, fetchOrders, fetchEarnings, fetchProfile]);
 
-  // Real-Time Cross-Portal Synchronization Listener
+  // Single deduplicated Real-Time Synchronization Listener
   useEffect(() => {
     const handleSync = () => {
       fetchDashboard();
@@ -159,11 +159,8 @@ export default function DeliveryPortalPage() {
       fetchEarnings();
     };
 
-    window.addEventListener('zibonbaba:order-sync', handleSync);
     window.addEventListener('zibonbaba:sync', handleSync);
-
     return () => {
-      window.removeEventListener('zibonbaba:order-sync', handleSync);
       window.removeEventListener('zibonbaba:sync', handleSync);
     };
   }, [fetchDashboard, fetchOrders, fetchEarnings]);

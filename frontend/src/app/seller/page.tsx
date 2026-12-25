@@ -1,24 +1,43 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import {
   TrendingUp, Package, ShoppingBag, DollarSign, AlertTriangle, RefreshCw, X, Lock, ShieldAlert, Shield, ShieldCheck,
   Trash2, Edit, Clock, Wallet, Bell, Sparkles, Check, LogOut, Plus, ExternalLink, ArrowRight, Store, Users,
   Upload, Image as ImageIcon, Link as LinkIcon, Camera, CheckCircle2, Loader2, Boxes, FileSpreadsheet, Star
 } from 'lucide-react';
 import Link from 'next/link';
-import ProductImageManager, {
-  GalleryImageEntry,
+import {
+  type GalleryImageEntry,
   normalizeGalleryState
 } from '@/components/shared/product-image-manager';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
-import {
-  SellerInventoryModule,
-  SellerCustomersReviewsModule,
-  SellerReportsModule,
-  SellerNotificationsModule
-} from '@/components/seller/seller-extra-modules';
+
+const ProductImageManager = dynamic(() => import('@/components/shared/product-image-manager'), {
+  ssr: false
+});
+const SellerInventoryModule = dynamic(
+  () => import('@/components/seller/seller-extra-modules').then((m) => m.SellerInventoryModule),
+  { ssr: false }
+);
+const SellerCustomersReviewsModule = dynamic(
+  () => import('@/components/seller/seller-extra-modules').then((m) => m.SellerCustomersReviewsModule),
+  { ssr: false }
+);
+const SellerReportsModule = dynamic(
+  () => import('@/components/seller/seller-extra-modules').then((m) => m.SellerReportsModule),
+  { ssr: false }
+);
+const SellerNotificationsModule = dynamic(
+  () => import('@/components/seller/seller-extra-modules').then((m) => m.SellerNotificationsModule),
+  { ssr: false }
+);
+const SellerBusinessProfileModule = dynamic(
+  () => import('@/components/seller/seller-business-profile'),
+  { ssr: false }
+);
 
 type SellerTab =
   | 'analytics'
@@ -30,6 +49,7 @@ type SellerTab =
   | 'reports'
   | 'notifications'
   | 'staff'
+  | 'profile'
   | 'settings';
 
 interface SellerProduct {
@@ -253,7 +273,9 @@ export default function SellerPortalPage() {
     } catch (_) {}
   }, []);
 
-  // Initial Load
+  // Progressive Initial Load: fetch core store overview first, lazy-load secondary tabs
+  const sellerLoadedTabsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     setIsMounted(true);
     const token = getAuthToken();
@@ -261,32 +283,41 @@ export default function SellerPortalPage() {
       setLoading(true);
       Promise.all([
         fetchStoreProfile(),
-        fetchSellerProducts(),
-        fetchSellerOrders(),
-        fetchSellerWallet(),
         fetchSellerAnalytics(),
-        fetchSellerStaff(),
-        fetchSellerCommissions()
-      ]).finally(() => setLoading(false));
+        fetchSellerOrders(),
+        fetchSellerProducts()
+      ]).finally(() => {
+        sellerLoadedTabsRef.current.add('core');
+        setLoading(false);
+      });
     }
-  }, [fetchStoreProfile, fetchSellerProducts, fetchSellerOrders, fetchSellerWallet, fetchSellerAnalytics, fetchSellerStaff, fetchSellerCommissions]);
+  }, [fetchStoreProfile, fetchSellerAnalytics, fetchSellerOrders, fetchSellerProducts]);
 
-  // Real-Time Cross-Portal Synchronization Listener
+  // Lazy-load secondary seller sections only when their tab is opened
+  useEffect(() => {
+    if (!isMounted || !getAuthToken()) return;
+    const loaded = sellerLoadedTabsRef.current;
+    if ((activeTab === 'wallet' || activeTab === 'reports') && !loaded.has('wallet')) {
+      loaded.add('wallet');
+      fetchSellerWallet();
+      fetchSellerCommissions();
+    } else if (activeTab === 'staff' && !loaded.has('staff')) {
+      loaded.add('staff');
+      fetchSellerStaff();
+    }
+  }, [activeTab, isMounted, fetchSellerWallet, fetchSellerCommissions, fetchSellerStaff]);
+
+  // Single deduplicated Real-Time Synchronization Listener
   useEffect(() => {
     const handleSync = () => {
       fetchSellerOrders();
       fetchSellerProducts();
-      fetchSellerWallet();
+      if (sellerLoadedTabsRef.current.has('wallet')) fetchSellerWallet();
       fetchSellerAnalytics();
     };
 
-    window.addEventListener('zibonbaba:order-sync', handleSync);
-    window.addEventListener('zibonbaba:product-sync', handleSync);
     window.addEventListener('zibonbaba:sync', handleSync);
-
     return () => {
-      window.removeEventListener('zibonbaba:order-sync', handleSync);
-      window.removeEventListener('zibonbaba:product-sync', handleSync);
       window.removeEventListener('zibonbaba:sync', handleSync);
     };
   }, [fetchSellerOrders, fetchSellerProducts, fetchSellerWallet, fetchSellerAnalytics]);
@@ -673,6 +704,7 @@ export default function SellerPortalPage() {
             { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
             { id: 'notifications', label: 'Notifications', icon: Bell },
             { id: 'staff', label: 'Staff', icon: Users },
+            { id: 'profile', label: 'My Business Profile', icon: ShieldCheck },
             { id: 'settings', label: 'Settings', icon: Store }
           ].map(tab => (
             <button
@@ -740,6 +772,7 @@ export default function SellerPortalPage() {
               { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
               { id: 'notifications', label: 'Notifications', icon: Bell },
               { id: 'staff', label: 'Staff Roles', icon: Users },
+              { id: 'profile', label: 'My Business Profile', icon: ShieldCheck },
               { id: 'settings', label: 'Store Settings', icon: Store }
             ].map(tab => (
               <button
@@ -793,6 +826,7 @@ export default function SellerPortalPage() {
               {activeTab === 'reports' && 'Business Reports & CSV Export'}
               {activeTab === 'notifications' && 'Seller Notification Center'}
               {activeTab === 'staff' && 'Store Staff & Roles'}
+              {activeTab === 'profile' && 'My Business Profile'}
               {activeTab === 'settings' && 'Store Configuration'}
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
@@ -1361,6 +1395,11 @@ export default function SellerPortalPage() {
               </form>
             </div>
           </div>
+        )}
+
+        {/* MY BUSINESS PROFILE TAB */}
+        {activeTab === 'profile' && (
+          <SellerBusinessProfileModule onSaved={fetchStoreProfile} />
         )}
 
         {/* SETTINGS TAB */}

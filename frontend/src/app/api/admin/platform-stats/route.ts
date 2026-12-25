@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole } from '@/lib/auth';
+import { getOrSetCache, privateNoStoreHeaders } from '@/lib/cache';
 
 export async function GET(request: Request) {
   const startedAt = Date.now();
@@ -15,7 +16,9 @@ export async function GET(request: Request) {
     const fromParam = searchParams.get('from');
     const toParam = searchParams.get('to');
 
-    const now = new Date();
+    const cacheKey = `admin:platform-stats:${range}:${fromParam || ''}:${toParam || ''}`;
+    const { data: payload, hit } = await getOrSetCache(cacheKey, 15_000, async () => {
+      const now = new Date();
     let periodStart: Date | null = null;
     let periodEnd: Date = now;
 
@@ -212,89 +215,94 @@ export async function GET(request: Request) {
         ? Math.round((totalDelivered / (totalDelivered + totalFailedDelivery)) * 1000) / 10
         : null;
 
-    return NextResponse.json({
-      success: true,
-      timestamp: new Date().toISOString(),
-      overview: {
-        totalUsers,
-        totalCustomers: roleCounts['CUSTOMER'] || 0,
-        activeCustomers,
-        totalVendors: roleCounts['VENDOR_ADMIN'] || 0,
-        totalResellers: roleCounts['RESELLER'] || 0,
-        totalDeliveryMen:
-          (roleCounts['DELIVERY_MAN'] || 0) +
-          (roleCounts['COURIER'] || 0) +
-          (roleCounts['DELIVERY_MANAGER'] || 0),
-        totalStaff:
-          (roleCounts['ADMIN'] || 0) +
-          (roleCounts['MANAGER'] || 0) +
-          (roleCounts['ACCOUNTANT'] || 0) +
-          (roleCounts['CUSTOMER_SUPPORT'] || 0) +
-          (roleCounts['SUPPORT_AGENT'] || 0) +
-          (roleCounts['MARKETING'] || 0) +
-          (roleCounts['WAREHOUSE_MANAGER'] || 0) +
-          (roleCounts['INVENTORY_MANAGER'] || 0) +
-          (roleCounts['FINANCE_ADMIN'] || 0) +
-          (roleCounts['OPERATIONS_MANAGER'] || 0),
-        totalOrders,
-        totalGmv,
-        avgOrderValue,
-        pendingOrders: statusCounts['PENDING'] || 0,
-        confirmedOrders: statusCounts['CONFIRMED'] || 0,
-        processingOrders: statusCounts['PROCESSING'] || 0,
-        shippedOrders: (statusCounts['SHIPPED'] || 0) + (statusCounts['IN_TRANSIT'] || 0),
-        deliveredOrders: statusCounts['DELIVERED'] || 0,
-        cancelledOrders: (statusCounts['CANCELLED'] || 0) + (statusCounts['RETURNED'] || 0),
-        totalProducts,
-        approvedProducts,
-        pendingProducts,
-        lowStockProducts,
-        totalCategories,
-        totalStores,
-        approvedStores,
-        pendingStores,
-        pendingVerifications,
-        openTickets,
-        refundRequestsCount,
-        totalDeliveryRiders: (roleCounts['DELIVERY_MAN'] || 0) + (roleCounts['COURIER'] || 0),
-        totalDeliveryManagers: roleCounts['DELIVERY_MANAGER'] || 0,
-        pendingWithdrawals: pendingWithdrawalsAgg._count.id,
-        pendingWithdrawalsAmount: Number(pendingWithdrawalsAgg._sum.amount || 0),
-        completedPayoutsCount: completedWithdrawalsAgg._count.id,
-        completedPayoutsAmount: Number(completedWithdrawalsAgg._sum.amount || 0),
-        verifiedTransactionsCount: verifiedPaymentsAgg._count.id,
-        verifiedPaymentsTotal: Number(verifiedPaymentsAgg._sum.amount || 0),
-        platformCommission: totalCommissionLedger,
-        sellerEarningsTotal: ledgerByCat['VENDOR_EARNINGS']?.total || 0,
-        deliveryPaymentsTotal: ledgerByCat['DELIVERY_EARNINGS']?.total || 0,
-        hierarchyCommissionTotal: ledgerByCat['HIERARCHY_COMMISSION']?.total || 0,
-        resellerEarningsTotal: ledgerByCat['RESELLER_EARNINGS']?.total || 0,
-        totalWarehouses
-      },
-      period: {
-        range,
-        from: periodStart ? periodStart.toISOString() : null,
-        to: periodEnd.toISOString()
-      },
-      deliveryPerformance: {
-        active: totalActiveDelivery,
-        delivered: totalDelivered,
-        failed: totalFailedDelivery,
-        successRate: deliveryCompletionRate
-      },
-      chartSeries: chartBuckets,
-      breakdown: {
-        roles: roleCounts,
-        orderStatuses: statusCounts,
-        deliveryStatuses: deliveryCounts,
-        ledger: ledgerByCat
-      },
-      system: {
-        database: 'CONNECTED_HEALTHY',
-        engine: 'PostgreSQL',
-        latencyMs: dbLatencyMs
-      },
-      recentLogs: recentAuditLogs
+      return {
+        success: true,
+        timestamp: new Date().toISOString(),
+        overview: {
+          totalUsers,
+          totalCustomers: roleCounts['CUSTOMER'] || 0,
+          activeCustomers,
+          totalVendors: roleCounts['VENDOR_ADMIN'] || 0,
+          totalResellers: roleCounts['RESELLER'] || 0,
+          totalDeliveryMen:
+            (roleCounts['DELIVERY_MAN'] || 0) +
+            (roleCounts['COURIER'] || 0) +
+            (roleCounts['DELIVERY_MANAGER'] || 0),
+          totalStaff:
+            (roleCounts['ADMIN'] || 0) +
+            (roleCounts['MANAGER'] || 0) +
+            (roleCounts['ACCOUNTANT'] || 0) +
+            (roleCounts['CUSTOMER_SUPPORT'] || 0) +
+            (roleCounts['SUPPORT_AGENT'] || 0) +
+            (roleCounts['MARKETING'] || 0) +
+            (roleCounts['WAREHOUSE_MANAGER'] || 0) +
+            (roleCounts['INVENTORY_MANAGER'] || 0) +
+            (roleCounts['FINANCE_ADMIN'] || 0) +
+            (roleCounts['OPERATIONS_MANAGER'] || 0),
+          totalOrders,
+          totalGmv,
+          avgOrderValue,
+          pendingOrders: statusCounts['PENDING'] || 0,
+          confirmedOrders: statusCounts['CONFIRMED'] || 0,
+          processingOrders: statusCounts['PROCESSING'] || 0,
+          shippedOrders: (statusCounts['SHIPPED'] || 0) + (statusCounts['IN_TRANSIT'] || 0),
+          deliveredOrders: statusCounts['DELIVERED'] || 0,
+          cancelledOrders: (statusCounts['CANCELLED'] || 0) + (statusCounts['RETURNED'] || 0),
+          totalProducts,
+          approvedProducts,
+          pendingProducts,
+          lowStockProducts,
+          totalCategories,
+          totalStores,
+          approvedStores,
+          pendingStores,
+          pendingVerifications,
+          openTickets,
+          refundRequestsCount,
+          totalDeliveryRiders: (roleCounts['DELIVERY_MAN'] || 0) + (roleCounts['COURIER'] || 0),
+          totalDeliveryManagers: roleCounts['DELIVERY_MANAGER'] || 0,
+          pendingWithdrawals: pendingWithdrawalsAgg._count.id,
+          pendingWithdrawalsAmount: Number(pendingWithdrawalsAgg._sum.amount || 0),
+          completedPayoutsCount: completedWithdrawalsAgg._count.id,
+          completedPayoutsAmount: Number(completedWithdrawalsAgg._sum.amount || 0),
+          verifiedTransactionsCount: verifiedPaymentsAgg._count.id,
+          verifiedPaymentsTotal: Number(verifiedPaymentsAgg._sum.amount || 0),
+          platformCommission: totalCommissionLedger,
+          sellerEarningsTotal: ledgerByCat['VENDOR_EARNINGS']?.total || 0,
+          deliveryPaymentsTotal: ledgerByCat['DELIVERY_EARNINGS']?.total || 0,
+          hierarchyCommissionTotal: ledgerByCat['HIERARCHY_COMMISSION']?.total || 0,
+          resellerEarningsTotal: ledgerByCat['RESELLER_EARNINGS']?.total || 0,
+          totalWarehouses
+        },
+        period: {
+          range,
+          from: periodStart ? periodStart.toISOString() : null,
+          to: periodEnd.toISOString()
+        },
+        deliveryPerformance: {
+          active: totalActiveDelivery,
+          delivered: totalDelivered,
+          failed: totalFailedDelivery,
+          successRate: deliveryCompletionRate
+        },
+        chartSeries: chartBuckets,
+        breakdown: {
+          roles: roleCounts,
+          orderStatuses: statusCounts,
+          deliveryStatuses: deliveryCounts,
+          ledger: ledgerByCat
+        },
+        system: {
+          database: 'CONNECTED_HEALTHY',
+          engine: 'PostgreSQL',
+          latencyMs: dbLatencyMs
+        },
+        recentLogs: recentAuditLogs
+      };
+    });
+
+    return NextResponse.json(payload, {
+      headers: privateNoStoreHeaders(Date.now() - startedAt, hit)
     });
   } catch (err: any) {
     console.error('Admin Platform Stats Error:', err);

@@ -13,7 +13,7 @@ interface GlassProductCardProps {
   badgeText?: string;
 }
 
-export default function GlassProductCard({
+function GlassProductCard({
   product,
   isWishlisted,
   onToggleWishlist,
@@ -49,6 +49,7 @@ export default function GlassProductCard({
             src={product.image}
             alt={product.name}
             loading="lazy"
+            decoding="async"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
           />
@@ -137,3 +138,5 @@ export default function GlassProductCard({
     </article>
   );
 }
+
+export default React.memo(GlassProductCard);

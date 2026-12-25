@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
+import { invalidatePublicCatalogCache } from '@/lib/cache';
 
 const BANNERS_KEY = 'HOMEPAGE_BANNERS';
 const CAMPAIGNS_KEY = 'MARKETING_CAMPAIGNS';
@@ -79,6 +80,7 @@ export async function POST(request: Request) {
       const created = await prisma.coupon.create({
         data: { code, discount, expiry, active: true }
       });
+      invalidatePublicCatalogCache();
       await logAdminAction(auth.user?.id || null, `COUPON_CREATED: ${code} (${discount}%)`);
       return NextResponse.json({ success: true, coupon: created }, { status: 201 });
     }
@@ -132,6 +134,7 @@ export async function POST(request: Request) {
           updatedById: auth.user?.id || null
         }
       });
+      invalidatePublicCatalogCache();
       await logAdminAction(auth.user?.id || null, `HOMEPAGE_BANNER_CREATED: "${title}" (${placement})`);
       return NextResponse.json({ success: true, banner: newBanner }, { status: 201 });
     }
@@ -263,6 +266,7 @@ export async function PUT(request: Request) {
       }
     });
 
+    invalidatePublicCatalogCache();
     await logAdminAction(auth.user?.id || null, `HOMEPAGE_BANNER_UPDATED: "${updatedBanner.title}" (${updatedBanner.id})`);
     return NextResponse.json({ success: true, banner: updatedBanner });
   } catch (err: any) {
@@ -287,6 +291,7 @@ export async function DELETE(request: Request) {
 
     if (type === 'COUPON') {
       await prisma.coupon.delete({ where: { id } });
+      invalidatePublicCatalogCache();
       await logAdminAction(auth.user?.id || null, `COUPON_DELETED: ${id}`);
       return NextResponse.json({ success: true });
     }
@@ -303,6 +308,7 @@ export async function DELETE(request: Request) {
       create: { key, value: JSON.stringify(next), group: 'GENERAL', updatedById: auth.user?.id || null },
       update: { value: JSON.stringify(next), updatedById: auth.user?.id || null }
     });
+    invalidatePublicCatalogCache();
     await logAdminAction(auth.user?.id || null, `${type}_DELETED: ${id}`);
     return NextResponse.json({ success: true });
   } catch (err: any) {

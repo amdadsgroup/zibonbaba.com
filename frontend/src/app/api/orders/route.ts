@@ -6,6 +6,8 @@ import { sendNotification } from '@/lib/services/eventBus';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { communicationService } from '@/lib/services/communicationService';
 import { resolveProductImages } from '@/lib/services/productImageService';
+import { ensureOrderMemo } from '@/lib/services/orderMemoService';
+import { invalidatePublicCatalogCache, privateNoStoreHeaders } from '@/lib/cache';
 
 export async function POST(req: Request) {
   // 1. Rate limiting check
@@ -17,9 +19,66 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { items, shippingAddress, paymentMethod, idempotencyKey } = body;
+    const {
+      items,
+      shippingAddress,
+      paymentMethod,
+      paymentMethodConfigId,
+      manualPayment,
+      idempotencyKey
+    } = body;
     if (!items || items.length === 0) {
       return NextResponse.json({ error: 'Shopping cart items cannot be empty.' }, { status: 400 });
+    }
+
+    // Resolve dynamic payment method configuration if provided
+    let resolvedMethodConfig: any = null;
+    if (paymentMethodConfigId) {
+      resolvedMethodConfig = await prisma.paymentMethodConfig.findUnique({
+        where: { id: String(paymentMethodConfigId) }
+      });
+      if (!resolvedMethodConfig || !resolvedMethodConfig.isActive) {
+        return NextResponse.json(
+          { error: 'Selected payment method is no longer active. Please choose another payment method.' },
+          { status: 400 }
+        );
+      }
+    } else if (paymentMethod) {
+      resolvedMethodConfig = await prisma.paymentMethodConfig.findFirst({
+        where: {
+          isActive: true,
+          OR: [
+            { code: { equals: String(paymentMethod), mode: 'insensitive' } },
+            { provider: { equals: String(paymentMethod), mode: 'insensitive' } },
+            { type: { equals: String(paymentMethod).toUpperCase() } }
+          ]
+        },
+        orderBy: { displayOrder: 'asc' }
+      });
+    }
+
+    // Validate duplicate Transaction ID upfront if customer submitted manual payment at checkout
+    const submittedTxnId = manualPayment?.transactionId
+      ? String(manualPayment.transactionId).trim()
+      : '';
+    const submittedSender = manualPayment?.senderAccountNumber
+      ? String(manualPayment.senderAccountNumber).trim()
+      : '';
+    const submittedAmount = manualPayment?.amountSent ? Number(manualPayment.amountSent) : null;
+
+    if (submittedTxnId) {
+      const existingTxn = await prisma.manualPaymentSubmission.findFirst({
+        where: {
+          transactionId: { equals: submittedTxnId, mode: 'insensitive' },
+          status: { in: ['SUBMITTED', 'UNDER_VERIFICATION', 'APPROVED'] }
+        }
+      });
+      if (existingTxn) {
+        return NextResponse.json(
+          { error: 'This Transaction ID has already been used for another order.' },
+          { status: 409 }
+        );
+      }
     }
 
     const customerId = user.id;
@@ -131,6 +190,75 @@ export async function POST(req: Request) {
           }
         });
 
+        // Record Payment & Snapshot (Manual or COD) strictly inside transaction — NEVER auto-paid
+        const isCod =
+          resolvedMethodConfig?.type === 'COD' ||
+          (!resolvedMethodConfig && String(paymentMethod || 'COD').toUpperCase() === 'COD');
+        const effectiveMethod = resolvedMethodConfig
+          ? resolvedMethodConfig.provider.toUpperCase()
+          : String(paymentMethod || 'COD').toUpperCase();
+        const effectiveProvider = resolvedMethodConfig?.name || effectiveMethod;
+
+        const createdPayment = await tx.payment.create({
+          data: {
+            idempotencyKey: `ORD-PAY-${order.id}`,
+            orderId: order.id,
+            userId: customerId,
+            method: effectiveMethod,
+            provider: effectiveProvider,
+            amount: total,
+            currency: 'BDT',
+            status: 'PENDING',
+            verifiedServerSide: false
+          }
+        });
+
+        if (isCod) {
+          await tx.codCollectionRecord.create({
+            data: {
+              orderId: order.id,
+              amountDue: total,
+              amountCollected: 0,
+              collectionStatus: 'PENDING'
+            }
+          });
+        } else if (resolvedMethodConfig && resolvedMethodConfig.type === 'MANUAL') {
+          const hasSubmission = Boolean(submittedTxnId && submittedSender);
+          const sub = await tx.manualPaymentSubmission.create({
+            data: {
+              orderId: order.id,
+              paymentId: createdPayment.id,
+              userId: customerId,
+              paymentMethodConfigId: resolvedMethodConfig.id,
+              snapshotMethodName: resolvedMethodConfig.name,
+              snapshotProvider: resolvedMethodConfig.provider,
+              snapshotAccountNumber: resolvedMethodConfig.accountNumber,
+              snapshotAccountType: resolvedMethodConfig.accountType,
+              snapshotAccountHolder: resolvedMethodConfig.accountHolderName,
+              snapshotOrderAmount: total,
+              paymentReference: `ZB-PAY-${order.id.slice(0, 8).toUpperCase()}`,
+              senderAccountNumber: hasSubmission ? submittedSender : null,
+              transactionId: hasSubmission ? submittedTxnId : null,
+              amountSent: hasSubmission && submittedAmount && submittedAmount > 0 ? submittedAmount : hasSubmission ? total : null,
+              status: hasSubmission ? 'SUBMITTED' : 'AWAITING_PAYMENT',
+              submittedAt: hasSubmission ? new Date() : null
+            }
+          });
+
+          if (hasSubmission) {
+            await tx.paymentVerificationLog.create({
+              data: {
+                submissionId: sub.id,
+                previousStatus: 'AWAITING_PAYMENT',
+                newStatus: 'SUBMITTED',
+                verifiedById: customerId,
+                verifiedByName: user.email,
+                internalNotes: 'Customer submitted manual payment details at checkout.'
+              }
+            });
+          }
+        }
+
         ordersList.push(order);
       }
 
@@ -154,6 +282,13 @@ export async function POST(req: Request) {
         });
       } catch (pickupErr) {
         console.warn('DeliveryPickupTask sync notice:', pickupErr);
+      }
+
+      // 0b. Ensure unique Order Memo record exists automatically on order creation
+      try {
+        await ensureOrderMemo(order.id, customerId);
+      } catch (memoErr) {
+        console.warn('OrderMemo auto-generation notice:', memoErr);
       }
 
       // 1. Notify Customer
@@ -190,6 +325,8 @@ export async function POST(req: Request) {
       ).catch(() => {});
     }
 
+    invalidatePublicCatalogCache();
+
     return NextResponse.json({
       success: true,
       orders: createdOrders,
@@ -205,31 +342,36 @@ export async function POST(req: Request) {
 }
 
 export async function GET(req: Request) {
+  const startedAt = Date.now();
   const user = await getAuthUser(req);
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
+    const { searchParams } = new URL(req.url);
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '50', 10) || 50));
     const role = user.role;
     let dbOrders;
 
     if (role === 'ADMIN' || role === 'MANAGER') {
       dbOrders = await prisma.order.findMany({
+        take: limit,
         include: {
-          customer: { include: { profile: true } },
-          store: true,
+          customer: { select: { email: true, profile: { select: { fullName: true } } } },
+          store: { select: { name: true } },
           items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
       });
     } else if (role === 'VENDOR_ADMIN' || role === 'SELLER') {
-      const store = await prisma.store.findFirst({ where: { ownerId: user.id } });
-      if (!store) return NextResponse.json({ orders: [] });
+      const store = await prisma.store.findFirst({ where: { ownerId: user.id }, select: { id: true } });
+      if (!store) return NextResponse.json({ orders: [] }, { headers: privateNoStoreHeaders(Date.now() - startedAt) });
 
       dbOrders = await prisma.order.findMany({
         where: { storeId: store.id },
+        take: limit,
         include: {
-          customer: { include: { profile: true } },
-          store: true,
+          customer: { select: { email: true, profile: { select: { fullName: true } } } },
+          store: { select: { name: true } },
           items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
@@ -237,8 +379,9 @@ export async function GET(req: Request) {
     } else {
       dbOrders = await prisma.order.findMany({
         where: { customerId: user.id },
+        take: limit,
         include: {
-          store: true,
+          store: { select: { name: true } },
           items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
@@ -279,7 +422,10 @@ export async function GET(req: Request) {
       };
     });
 
-    return NextResponse.json({ orders: formattedOrders });
+    return NextResponse.json(
+      { orders: formattedOrders },
+      { headers: privateNoStoreHeaders(Date.now() - startedAt) }
+    );
   } catch (err: any) {
     console.error('Orders GET API Error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -248,7 +248,6 @@ function NotificationsDropdown({ onClose }: { onClose: () => void }) {
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname() || '/';
-  const [dbCategories, setDbCategories] = useState<Array<{ id: string; name: string; slug: string; productCount: number }>>([]);
   const {
     cart,
     wishlist,
@@ -258,6 +257,8 @@ export default function Navbar() {
     selectedCategory,
     setSelectedCategory,
     categories,
+    dbCategories,
+    fetchCategories,
     username,
     userEmail,
     isLoggedIn,
@@ -274,13 +275,8 @@ export default function Navbar() {
   useEffect(() => {
     setIsMounted(true);
     syncAuthFromStorage();
-    fetch('/api/categories')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data?.categories)) setDbCategories(data.categories);
-      })
-      .catch(() => {});
-  }, [syncAuthFromStorage]);
+    fetchCategories();
+  }, [syncAuthFromStorage, fetchCategories]);
 
   const t = translations[language];
 
@@ -314,13 +310,15 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Poll for notifications every 10 seconds to maintain real-time sync across devices
+  // Gentle 60s fallback refresh for notifications only when tab is visible (SSE handles real-time)
   useEffect(() => {
     if (isLoggedIn) {
       fetchNotifications();
       const interval = setInterval(() => {
-        fetchNotifications();
-      }, 10000);
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          fetchNotifications();
+        }
+      }, 60000);
       return () => clearInterval(interval);
     }
   }, [isLoggedIn, fetchNotifications]);

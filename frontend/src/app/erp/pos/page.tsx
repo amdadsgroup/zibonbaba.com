@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useStore } from '@/store/useStore';
 import { ShoppingCart, Search, Trash2, Printer, CheckCircle } from 'lucide-react';
 
 export default function PosRegisterPage() {
   const {
     products,
+    fetchProducts,
+    fetchWarehousesAndBranches,
+    fetchCrmCustomers,
     posCart,
     addToPosCart,
     removeFromPosCart,
@@ -22,6 +25,12 @@ export default function PosRegisterPage() {
     categories,
     username,
   } = useStore();
+
+  useEffect(() => {
+    if (products.length === 0) fetchProducts();
+    if (branches.length === 0) fetchWarehousesAndBranches();
+    if (crmCustomers.length === 0) fetchCrmCustomers();
+  }, [products.length, branches.length, crmCustomers.length, fetchProducts, fetchWarehousesAndBranches, fetchCrmCustomers]);
 
   const [barcodeInput, setBarcodeInput] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState('');

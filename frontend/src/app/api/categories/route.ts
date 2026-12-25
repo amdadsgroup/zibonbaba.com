@@ -1,30 +1,35 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, logAdminAction } from '@/lib/auth';
+import { getOrSetCache, invalidatePublicCatalogCache, publicCacheHeaders } from '@/lib/cache';
 
 export async function GET() {
+  const startedAt = Date.now();
   try {
-    const categories = await prisma.category.findMany({
-      include: {
-        _count: {
-          select: { products: { where: { status: 'PUBLISHED', store: { isApproved: true } } } }
-        }
-      },
-      orderBy: { name: 'asc' }
+    const { data: formatted, hit } = await getOrSetCache('categories:all', 60_000, async () => {
+      const categories = await prisma.category.findMany({
+        include: {
+          _count: {
+            select: { products: { where: { status: 'PUBLISHED', store: { isApproved: true } } } }
+          }
+        },
+        orderBy: { name: 'asc' }
+      });
+
+      return categories.map((c) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        productCount: c._count.products,
+        createdAt: c.createdAt
+      }));
     });
 
-    const formatted = categories.map(c => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      productCount: c._count.products,
-      createdAt: c.createdAt
-    }));
-
-    return NextResponse.json({
-      success: true,
-      categories: formatted
-    });
+    const dur = Date.now() - startedAt;
+    return NextResponse.json(
+      { success: true, categories: formatted },
+      { headers: publicCacheHeaders(60, 300, hit, dur) }
+    );
   } catch (err: any) {
     console.error('Get Categories Error:', err);
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
@@ -72,6 +77,7 @@ export async function POST(request: Request) {
       }
     });
 
+    invalidatePublicCatalogCache();
     await logAdminAction(auth.user?.id || null, `Created category "${newCategory.name}"`);
 
     return NextResponse.json({
@@ -115,6 +121,7 @@ export async function DELETE(request: Request) {
     }
 
     await prisma.category.delete({ where: { id } });
+    invalidatePublicCatalogCache();
 
     await logAdminAction(auth.user?.id || null, `Deleted category "${category.name}"`);
 

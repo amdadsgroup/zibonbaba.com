@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -10,16 +11,31 @@ import {
   Building2, MapPin, Phone, Mail, Eye, Sparkles, ChevronRight, BarChart3,
   Sliders, ArrowDownRight, Layers, HelpCircle, Share2, FileSpreadsheet, Bell
 } from 'lucide-react';
-import {
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
-  BarChart, Bar
-} from 'recharts';
 import { useStore } from '@/store/useStore';
-import {
-  ResellerReferralsModule,
-  ResellerReportsModule,
-  ResellerNotificationsModule
-} from '@/components/reseller/reseller-extra-modules';
+
+const ChartFallback = () => (
+  <div className="h-full w-full rounded-2xl bg-slate-100/80 animate-pulse" />
+);
+const ResellerTrendsAreaChart = dynamic(
+  () => import('@/components/reseller/reseller-charts').then((m) => m.ResellerTrendsAreaChart),
+  { ssr: false, loading: () => <ChartFallback /> }
+);
+const ResellerTimelineBarChart = dynamic(
+  () => import('@/components/reseller/reseller-charts').then((m) => m.ResellerTimelineBarChart),
+  { ssr: false, loading: () => <ChartFallback /> }
+);
+const ResellerReferralsModule = dynamic(
+  () => import('@/components/reseller/reseller-extra-modules').then((m) => m.ResellerReferralsModule),
+  { ssr: false }
+);
+const ResellerReportsModule = dynamic(
+  () => import('@/components/reseller/reseller-extra-modules').then((m) => m.ResellerReportsModule),
+  { ssr: false }
+);
+const ResellerNotificationsModule = dynamic(
+  () => import('@/components/reseller/reseller-extra-modules').then((m) => m.ResellerNotificationsModule),
+  { ssr: false }
+);
 
 type ResellerTab =
   | 'dashboard'
@@ -193,45 +209,32 @@ export default function ResellerPortalPage() {
     } catch (_) {}
   }, [analyticsRange]);
 
-  // Master Initial Load
+  // Initial Load: fetch dashboard overview first; secondary tabs load lazily on switch
   useEffect(() => {
     setIsMounted(true);
     const token = getAuthToken();
     if (token) {
-      Promise.all([
-        fetchDashboard(),
-        fetchProducts(),
-        fetchOrders(),
-        fetchCustomers(),
-        fetchWallet(),
-        fetchWithdrawals(),
-        fetchAnalytics()
-      ]).finally(() => setLoading(false));
+      fetchDashboard().finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
-  }, [fetchDashboard, fetchProducts, fetchOrders, fetchCustomers, fetchWallet, fetchWithdrawals, fetchAnalytics]);
+  }, [fetchDashboard]);
 
-  // Real-Time Cross-Portal Synchronization Listener
+  // Single deduplicated Real-Time Synchronization Listener
   useEffect(() => {
     const handleSync = () => {
       fetchDashboard();
-      fetchOrders();
-      fetchProducts();
-      fetchWallet();
-      fetchAnalytics();
+      if (activeTab === 'orders') fetchOrders();
+      if (activeTab === 'products') fetchProducts();
+      if (activeTab === 'wallet') fetchWallet();
+      if (activeTab === 'analytics') fetchAnalytics();
     };
 
-    window.addEventListener('zibonbaba:order-sync', handleSync);
-    window.addEventListener('zibonbaba:product-sync', handleSync);
     window.addEventListener('zibonbaba:sync', handleSync);
-
     return () => {
-      window.removeEventListener('zibonbaba:order-sync', handleSync);
-      window.removeEventListener('zibonbaba:product-sync', handleSync);
       window.removeEventListener('zibonbaba:sync', handleSync);
     };
-  }, [fetchDashboard, fetchOrders, fetchProducts, fetchWallet, fetchAnalytics]);
+  }, [activeTab, fetchDashboard, fetchOrders, fetchProducts, fetchWallet, fetchAnalytics]);
 
   // Handle Tab changes
   const handleTabChange = (tab: ResellerTab) => {
@@ -697,26 +700,7 @@ export default function ResellerPortalPage() {
 
                 <div className="h-64 w-full">
                   {dashboardData?.monthlyTrends && dashboardData.monthlyTrends.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={dashboardData.monthlyTrends}>
-                        <defs>
-                          <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#FFC107" stopOpacity={0.4} />
-                            <stop offset="95%" stopColor="#FFC107" stopOpacity={0.0} />
-                          </linearGradient>
-                          <linearGradient id="colorProfit" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#34D399" stopOpacity={0.4} />
-                            <stop offset="95%" stopColor="#34D399" stopOpacity={0.0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.5} />
-                        <XAxis dataKey="month" stroke="#9CA3AF" fontSize={11} />
-                        <YAxis stroke="#9CA3AF" fontSize={11} />
-                        <Tooltip contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', color: '#fff' }} />
-                        <Area type="monotone" dataKey="sales" stroke="#FFC107" strokeWidth={2} fillOpacity={1} fill="url(#colorSales)" name="Sales (৳)" />
-                        <Area type="monotone" dataKey="profit" stroke="#34D399" strokeWidth={2} fillOpacity={1} fill="url(#colorProfit)" name="Profit (৳)" />
-                      </AreaChart>
-                    </ResponsiveContainer>
+                    <ResellerTrendsAreaChart data={dashboardData.monthlyTrends} />
                   ) : (
                     <div className="h-full flex items-center justify-center text-gray-500 text-xs">
                       No sales history recorded yet. Place customer orders to view trends!
@@ -1303,16 +1287,7 @@ export default function ResellerPortalPage() {
                 <h4 className="text-xs font-black text-[#1F2937] uppercase tracking-wider">Revenue & Profit Timeline</h4>
                 <div className="h-64 w-full">
                   {analyticsData?.timeline && analyticsData.timeline.length > 0 ? (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={analyticsData.timeline}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.5} />
-                        <XAxis dataKey="date" stroke="#9CA3AF" fontSize={10} />
-                        <YAxis stroke="#9CA3AF" fontSize={10} />
-                        <Tooltip contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '12px', color: '#fff' }} />
-                        <Bar dataKey="sales" fill="#FFC107" name="Sales (৳)" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="profit" fill="#34D399" name="Profit (৳)" radius={[4, 4, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <ResellerTimelineBarChart data={analyticsData.timeline} />
                   ) : (
                     <div className="h-full flex items-center justify-center text-gray-500 text-xs">
                       No data recorded for this time period.

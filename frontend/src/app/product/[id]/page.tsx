@@ -1,19 +1,21 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore, Product } from '@/store/useStore';
 import { Star, ShieldAlert, CheckCircle, ShoppingCart, ArrowLeft, Send, ChevronLeft, ChevronRight, Package, ZoomIn, X } from 'lucide-react';
 import Link from 'next/link';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import MobileProductPage from '@/components/mobile-product-page';
+
+const MobileProductPage = dynamic(() => import('@/components/mobile-product-page'), { ssr: false });
 
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = typeof params?.id === 'string' ? params.id : Array.isArray(params?.id) ? params.id[0] : '';
 
-  const { products, addToCart, fetchProducts } = useStore();
+  const { products, addToCart } = useStore();
   const [liveProduct, setLiveProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -31,23 +33,28 @@ export default function ProductDetailPage() {
   const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
-    if (products.length === 0) {
-      fetchProducts();
-    }
-    if (id) {
-      setLoading(true);
-      Promise.all([
-        fetch(`/api/products/${id}`).then(res => res.ok ? res.json() : null).catch(() => null),
-        fetch(`/api/products/${id}/reviews`).then(res => res.ok ? res.json() : null).catch(() => null)
-      ])
-        .then(([prodData, revData]) => {
-          if (prodData?.product) setLiveProduct(prodData.product);
-          if (Array.isArray(revData?.reviews)) setReviews(revData.reviews);
-          if (revData?.averageRating !== undefined) setAvgRating(revData.averageRating);
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [id, fetchProducts, products.length]);
+    if (!id) return;
+    let active = true;
+    const controller = new AbortController();
+    setLoading(true);
+    Promise.all([
+      fetch(`/api/products/${id}`, { signal: controller.signal }).then(res => res.ok ? res.json() : null).catch(() => null),
+      fetch(`/api/products/${id}/reviews`, { signal: controller.signal }).then(res => res.ok ? res.json() : null).catch(() => null)
+    ])
+      .then(([prodData, revData]) => {
+        if (!active) return;
+        if (prodData?.product) setLiveProduct(prodData.product);
+        if (Array.isArray(revData?.reviews)) setReviews(revData.reviews);
+        if (revData?.averageRating !== undefined) setAvgRating(revData.averageRating);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [id]);
 
   const product = liveProduct || products.find((p) => p.id === id);
 
@@ -91,21 +98,29 @@ export default function ProductDetailPage() {
   };
 
   if (!product) {
+    if (loading) {
+      return (
+        <div className="max-w-[1440px] mx-auto py-10 px-4 lg:px-8 space-y-8 animate-pulse">
+          <div className="h-4 w-36 bg-slate-200 rounded" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-primary p-6 lg:p-10 rounded-2xl border border-neutral-light">
+            <div className="aspect-square bg-slate-200/70 rounded-xl" />
+            <div className="space-y-4">
+              <div className="h-5 w-44 bg-slate-200 rounded-full" />
+              <div className="h-8 w-3/4 bg-slate-200 rounded" />
+              <div className="h-10 w-36 bg-slate-200 rounded" />
+              <div className="h-24 w-full bg-slate-200/70 rounded-xl" />
+              <div className="h-12 w-full bg-slate-200 rounded-xl" />
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center space-y-4">
-        {loading ? (
-          <>
-            <div className="w-12 h-12 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-sm font-bold text-slate-400">Loading product details...</p>
-          </>
-        ) : (
-          <>
-            <p className="text-base font-bold text-slate-700">Product not found or unavailable.</p>
-            <Link href="/" className="text-xs text-amber-500 font-bold hover:underline">
-              Return to Marketplace
-            </Link>
-          </>
-        )}
+        <p className="text-base font-bold text-slate-700">Product not found or unavailable.</p>
+        <Link href="/" className="text-xs text-amber-500 font-bold hover:underline">
+          Return to Marketplace
+        </Link>
       </div>
     );
   }
@@ -150,6 +165,8 @@ export default function ProductDetailPage() {
                 <img
                   src={mainImg}
                   alt={product.name || 'Product'}
+                  fetchPriority="high"
+                  decoding="async"
                   onClick={() => setZoomOpen(true)}
                   className="object-contain w-full h-full transition-all duration-300 cursor-zoom-in"
                 />
@@ -209,7 +226,7 @@ export default function ProductDetailPage() {
                     mainImg === img ? 'border-amber-500 shadow-sm' : 'border-neutral-light hover:border-amber-300 opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={`${product.name} view ${idx + 1}`} className="object-contain w-full h-full" />
+                  <img src={img} alt={`${product.name} view ${idx + 1}`} loading="lazy" decoding="async" className="object-contain w-full h-full" />
                 </button>
               ))}
             </div>

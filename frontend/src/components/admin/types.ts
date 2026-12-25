@@ -73,15 +73,21 @@ export interface VendorItem {
   id: string;
   name: string;
   storeName: string;
+  businessName?: string;
   ownerName: string;
   email: string;
   phone: string;
+  logo?: string;
+  location?: string;
+  completionPercent?: number;
+  verificationStatus?: string;
+  documentsCount?: number;
   productsCount: number;
   ordersCount: number;
   revenue: number;
   rating: number;
   commissionRate: number;
-  status: 'APPROVED' | 'PENDING' | 'UNDER_REVIEW' | 'REJECTED' | 'SUSPENDED';
+  status: 'APPROVED' | 'PENDING' | 'UNDER_REVIEW' | 'REJECTED' | 'SUSPENDED' | 'INFO_REQUESTED';
   isApproved: boolean;
   createdAt: string;
   documents?: {
@@ -167,6 +173,7 @@ export interface BrandItem {
 
 export interface OrderItem {
   id: string;
+  memoNumber?: string | null;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
@@ -175,6 +182,8 @@ export interface OrderItem {
   itemsCount: number;
   total: number;
   subTotal: number;
+  tax?: number;
+  discount?: number;
   shippingFee: number;
   paymentMethod: string;
   paymentStatus: 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED';

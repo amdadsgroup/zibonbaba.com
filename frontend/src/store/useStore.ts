@@ -109,7 +109,10 @@ export interface StoreState {
   // Marketplace Catalog
   products: Product[];
   categories: string[];
+  dbCategories: Array<{ id: string; name: string; slug: string; productCount: number }>;
   banners: any[];
+  featuredStores: Array<{ id: string; name: string; logo: string | null; description: string; productCount: number }>;
+  homepageLoaded: boolean;
   searchQuery: string;
   selectedCategory: string;
   setSearchQuery: (query: string) => void;
@@ -119,6 +122,7 @@ export interface StoreState {
   deleteProduct: (id: string) => Promise<void>;
   fetchProducts: () => Promise<void>;
   fetchHomepage: () => Promise<void>;
+  fetchCategories: () => Promise<void>;
 
   // Customer Shopping
   cart: CartItem[];
@@ -130,7 +134,18 @@ export interface StoreState {
   toggleWishlist: (productId: string) => Promise<void>;
   fetchWishlist: () => Promise<void>;
   clearCart: () => void;
-  checkout: (address: string, paymentMethod: string) => Promise<any | null>;
+  checkout: (
+    address: string,
+    paymentMethod: string,
+    options?: {
+      paymentMethodConfigId?: string;
+      manualPayment?: {
+        senderAccountNumber?: string;
+        transactionId?: string;
+        amountSent?: number;
+      };
+    }
+  ) => Promise<any | null>;
   orders: Order[];
   fetchOrders: () => Promise<void>;
   updateOrderStatus: (orderId: string, status: string) => Promise<void>;
@@ -206,6 +221,10 @@ const getHeaders = () => {
 
 let isFetchingHomepageInProgress = false;
 let lastHomepageFetchTimestamp = 0;
+let isFetchingCategoriesInProgress = false;
+let lastCategoriesFetchTimestamp = 0;
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+let activeProductsAbortController: AbortController | null = null;
 
 export const useStore = create<StoreState>((set, get) => {
   // Restore session from localStorage if a token exists
@@ -248,16 +267,14 @@ export const useStore = create<StoreState>((set, get) => {
     }
   }
 
-  // Auto-initiate user data fetches on store creation (Client-side only)
+  // Only fetch customer wishlist lazily on client boot (avoid firing ERP/orders on every storefront page)
   if (typeof window !== 'undefined') {
     setTimeout(() => {
-      if (get().isLoggedIn) {
-        get().fetchOrders();
-        get().fetchWarehousesAndBranches();
-        get().fetchCrmCustomers();
-        get().fetchWishlist();
+      const state = get();
+      if (state.isLoggedIn && state.role === 'customer') {
+        state.fetchWishlist();
       }
-    }, 150);
+    }, 250);
   }
 
   return {
@@ -336,12 +353,10 @@ export const useStore = create<StoreState>((set, get) => {
           token: data.accessToken
         });
 
-        // Trigger safe background fetches
-        try { get().fetchOrders(); } catch (_) {}
-        try { get().fetchWarehousesAndBranches(); } catch (_) {}
-        try { get().fetchCrmCustomers(); } catch (_) {}
-        try { get().fetchProducts(); } catch (_) {}
-        try { get().fetchWishlist(); } catch (_) {}
+        // Trigger lightweight role-appropriate background fetches only
+        if (frontendRole === 'customer') {
+          try { get().fetchWishlist(); } catch (_) {}
+        }
 
         return true;
       } catch (err) {
@@ -411,13 +426,19 @@ export const useStore = create<StoreState>((set, get) => {
     // Catalog (strictly database-driven — zero hardcoded demo products)
     products: [],
     categories: ['All'],
+    dbCategories: [],
     banners: [],
+    featuredStores: [],
+    homepageLoaded: false,
     searchQuery: '',
     selectedCategory: 'All',
 
     setSearchQuery: (searchQuery) => {
       set({ searchQuery });
-      get().fetchProducts();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        get().fetchProducts();
+      }, 280);
     },
 
     setSelectedCategory: (selectedCategory) => {
@@ -427,24 +448,33 @@ export const useStore = create<StoreState>((set, get) => {
 
     fetchProducts: async () => {
       try {
+        if (activeProductsAbortController) {
+          activeProductsAbortController.abort();
+        }
+        const controller = new AbortController();
+        activeProductsAbortController = controller;
+
         const { searchQuery, selectedCategory } = get();
         const params = new URLSearchParams();
         if (searchQuery) params.append('query', searchQuery);
         if (selectedCategory && selectedCategory !== 'All') params.append('category', selectedCategory);
 
-        const res = await fetch(`${API_BASE}/products?${params.toString()}`);
+        const res = await fetch(`${API_BASE}/products?${params.toString()}`, {
+          signal: controller.signal
+        });
         const data = await res.json();
         if (res.ok && data.products) {
           set({ products: data.products });
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
         console.error('Catalog fetch error:', err);
       }
     },
 
     fetchHomepage: async () => {
       const now = Date.now();
-      if (isFetchingHomepageInProgress || (now - lastHomepageFetchTimestamp < 10000)) {
+      if (isFetchingHomepageInProgress || (get().homepageLoaded && now - lastHomepageFetchTimestamp < 30000)) {
         return;
       }
       isFetchingHomepageInProgress = true;
@@ -454,15 +484,40 @@ export const useStore = create<StoreState>((set, get) => {
         if (res.ok) {
           lastHomepageFetchTimestamp = Date.now();
           set({
-            banners: data.banners && data.banners.length > 0 ? data.banners : get().banners,
+            banners: Array.isArray(data.banners) ? data.banners : get().banners,
             categories: data.categories && data.categories.length > 0 ? data.categories : get().categories,
-            products: data.products && data.products.length > 0 ? data.products : get().products
+            products: Array.isArray(data.products) ? data.products : get().products,
+            featuredStores: Array.isArray(data.featuredStores) ? data.featuredStores : get().featuredStores,
+            homepageLoaded: true
           });
         }
       } catch (err) {
         console.error('Homepage fetch error:', err);
       } finally {
         isFetchingHomepageInProgress = false;
+      }
+    },
+
+    fetchCategories: async () => {
+      const now = Date.now();
+      if (
+        isFetchingCategoriesInProgress ||
+        (get().dbCategories.length > 0 && now - lastCategoriesFetchTimestamp < 60000)
+      ) {
+        return;
+      }
+      isFetchingCategoriesInProgress = true;
+      try {
+        const res = await fetch(`${API_BASE}/categories`);
+        const data = await res.json();
+        if (res.ok && Array.isArray(data.categories)) {
+          lastCategoriesFetchTimestamp = Date.now();
+          set({ dbCategories: data.categories });
+        }
+      } catch (err) {
+        console.error('Categories fetch error:', err);
+      } finally {
+        isFetchingCategoriesInProgress = false;
       }
     },
 
@@ -654,7 +709,7 @@ export const useStore = create<StoreState>((set, get) => {
       }
     },
 
-    checkout: async (address, paymentMethod) => {
+    checkout: async (address, paymentMethod, options) => {
       const state = get();
       if (!state.isLoggedIn) {
         alert('Please sign in to checkout.');
@@ -671,7 +726,11 @@ export const useStore = create<StoreState>((set, get) => {
           body: JSON.stringify({
             items: cart,
             shippingAddress: address,
-            paymentMethod
+            paymentMethod,
+            ...(options?.paymentMethodConfigId
+              ? { paymentMethodConfigId: options.paymentMethodConfigId }
+              : {}),
+            ...(options?.manualPayment ? { manualPayment: options.manualPayment } : {})
           })
         });
         const data = await res.json();
@@ -796,16 +855,20 @@ export const useStore = create<StoreState>((set, get) => {
 
     fetchWarehousesAndBranches: async () => {
       try {
-        const whRes = await fetch(`${API_BASE}/erp/warehouses`, { headers: getHeaders() });
-        const whData = await whRes.json();
+        const headers = getHeaders();
+        const [whRes, brRes] = await Promise.all([
+          fetch(`${API_BASE}/erp/warehouses`, { headers }),
+          fetch(`${API_BASE}/erp/branches`, { headers })
+        ]);
+        const [whData, brData] = await Promise.all([
+          whRes.ok ? whRes.json() : null,
+          brRes.ok ? brRes.json() : null
+        ]);
 
-        const brRes = await fetch(`${API_BASE}/erp/branches`, { headers: getHeaders() });
-        const brData = await brRes.json();
-
-        if (whRes.ok && whData.warehouses) {
+        if (whData?.warehouses) {
           set({ warehouses: whData.warehouses });
         }
-        if (brRes.ok && brData.branches) {
+        if (brData?.branches) {
           set({ branches: brData.branches });
         }
       } catch (err) {
@@ -983,19 +1046,11 @@ export const useStore = create<StoreState>((set, get) => {
 
     initNotificationWebSocket: (userId) => {
       if (typeof window === 'undefined') return () => {};
+      // Only open a standalone WebSocket when NEXT_PUBLIC_WS_URL is explicitly configured
+      const wsHost = process.env.NEXT_PUBLIC_WS_URL;
+      if (!wsHost) return () => {};
 
-      console.log(`🔌 Initializing WebSocket client connection for User: ${userId}`);
-      const wsProtocol = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss' : 'ws';
-      let wsHost = process.env.NEXT_PUBLIC_WS_URL;
-      if (!wsHost && typeof window !== 'undefined') {
-        const hostname = window.location.hostname;
-        if (hostname !== 'localhost' && hostname !== '127.0.0.1' && !hostname.endsWith('.vercel.app')) {
-          wsHost = `${hostname}:5000`;
-        }
-      }
-      if (!wsHost) {
-        wsHost = 'localhost:5000';
-      }
+      const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
       const socket = new WebSocket(`${wsProtocol}://${wsHost}/?userId=${userId}`);
 
       socket.onopen = () => {

@@ -45,6 +45,8 @@ backend/.env.local
 logs/
 
 # Temporary directories & DB backups
+.private-storage/
+frontend/.private-storage/
 supabase/.temp/
 tmp_gh_check/
 prisma/backups/

@@ -39,7 +39,11 @@ export async function GET(request: Request) {
               id: true,
               email: true,
               phone: true,
-              profile: { select: { fullName: true } }
+              profile: { select: { fullName: true } },
+              addresses: {
+                orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
+                take: 1
+              }
             }
           },
           store: {
@@ -52,6 +56,32 @@ export async function GET(request: Request) {
             select: {
               id: true,
               name: true
+            }
+          },
+          payments: {
+            orderBy: { createdAt: 'desc' }
+          },
+          resellerOrder: {
+            select: {
+              customerName: true,
+              customerPhone: true,
+              shippingAddress: true,
+              district: true,
+              upazila: true,
+              deliveryFee: true
+            }
+          },
+          deliveryAssignment: {
+            select: {
+              deliveryFee: true,
+              codAmount: true,
+              codCollected: true
+            }
+          },
+          memo: {
+            select: {
+              memoNumber: true,
+              generatedAt: true
             }
           },
           items: {
@@ -75,34 +105,84 @@ export async function GET(request: Request) {
       })
     ]);
 
-    const formattedOrders = orders.map(o => ({
-      id: o.id,
-      customer: {
-        id: o.customer?.id || 'guest',
-        name: o.customer?.profile?.fullName || o.customer?.email?.split('@')[0] || 'Guest Customer',
-        email: o.customer?.email || 'N/A',
-        phone: o.customer?.phone || 'N/A'
-      },
-      store: {
-        id: o.store?.id,
-        name: o.store?.name || 'Zibonbaba Direct'
-      },
-      branch: o.branch?.name || 'Main Fulfillment Hub',
-      source: o.source,
-      subTotal: o.subTotal,
-      tax: o.tax,
-      discount: o.discount,
-      total: o.total,
-      status: o.status,
-      items: o.items.map(item => ({
-        id: item.id,
-        name: item.variant?.product?.name || 'Product Item',
-        sku: item.variant?.sku || 'SKU',
-        quantity: item.quantity,
-        price: item.price
-      })),
-      createdAt: o.createdAt
-    }));
+    const formattedOrders = orders.map(o => {
+      const addr = o.customer?.addresses?.[0];
+      const formattedCustomerAddr = addr
+        ? [addr.addressLine1, addr.addressLine2, addr.city, addr.state, addr.postalCode, addr.country]
+            .filter(Boolean)
+            .join(', ')
+        : null;
+      const resellerAddr = o.resellerOrder
+        ? [o.resellerOrder.shippingAddress, o.resellerOrder.upazila, o.resellerOrder.district]
+            .filter(Boolean)
+            .join(', ')
+        : null;
+
+      const residual = Math.round((o.total - (o.subTotal - o.discount + o.tax) + Number.EPSILON) * 100) / 100;
+      const shippingFee =
+        o.resellerOrder?.deliveryFee && o.resellerOrder.deliveryFee > 0
+          ? o.resellerOrder.deliveryFee
+          : o.deliveryAssignment?.deliveryFee && o.deliveryAssignment.deliveryFee > 0 && residual >= o.deliveryAssignment.deliveryFee
+            ? o.deliveryAssignment.deliveryFee
+            : residual > 0
+              ? residual
+              : 0;
+
+      const primaryPayment =
+        o.payments.find(p => p.status === 'VERIFIED' || p.status === 'PAID') || o.payments[0] || null;
+      const verifiedPaid = o.payments
+        .filter(p => p.status === 'VERIFIED' || p.status === 'PAID')
+        .reduce((sum, p) => sum + Number(p.amount), 0);
+      const effectivePaid =
+        verifiedPaid > 0
+          ? verifiedPaid
+          : o.deliveryAssignment?.codCollected
+            ? Number(o.deliveryAssignment.codAmount || o.total)
+            : 0;
+
+      let paymentStatus: 'PAID' | 'PENDING' | 'FAILED' | 'REFUNDED' = 'PENDING';
+      if (o.status === 'REFUNDED') paymentStatus = 'REFUNDED';
+      else if (effectivePaid >= o.total && o.total > 0) paymentStatus = 'PAID';
+      else if (primaryPayment?.status === 'FAILED') paymentStatus = 'FAILED';
+
+      return {
+        id: o.id,
+        memoNumber: o.memo?.memoNumber || null,
+        customer: {
+          id: o.customer?.id || 'guest',
+          name:
+            o.resellerOrder?.customerName ||
+            o.customer?.profile?.fullName ||
+            o.customer?.email?.split('@')[0] ||
+            'Guest Customer',
+          email: o.customer?.email || 'N/A',
+          phone: o.resellerOrder?.customerPhone || o.customer?.phone || addr?.phone || 'N/A'
+        },
+        shippingAddress: resellerAddr || formattedCustomerAddr || 'Not provided',
+        store: {
+          id: o.store?.id,
+          name: o.store?.name || 'Zibonbaba Direct'
+        },
+        branch: o.branch?.name || 'Main Fulfillment Hub',
+        source: o.source,
+        subTotal: o.subTotal,
+        tax: o.tax,
+        discount: o.discount,
+        shippingFee,
+        total: o.total,
+        paymentMethod: primaryPayment?.method || 'COD',
+        paymentStatus,
+        status: o.status,
+        items: o.items.map(item => ({
+          id: item.id,
+          name: item.variant?.product?.name || 'Product Item',
+          sku: item.variant?.sku || 'SKU',
+          quantity: item.quantity,
+          price: item.price
+        })),
+        createdAt: o.createdAt
+      };
+    });
 
     return NextResponse.json({
       success: true,

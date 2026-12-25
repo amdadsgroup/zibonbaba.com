@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import MobileDashboard from '@/components/mobile-dashboard';
+
+const MobileDashboard = dynamic(() => import('@/components/mobile-dashboard'), { ssr: false });
 import {
   Package,
   Heart,
@@ -38,7 +40,7 @@ function CustomerDashboardContent() {
   const router = useRouter();
   const tabParam = searchParams.get('tab') as DashTab | null;
 
-  const { orders, wishlist, products, toggleWishlist, addToCart, username, isLoggedIn, token, logout, language } = useStore();
+  const { orders, fetchOrders, wishlist, products, toggleWishlist, addToCart, username, isLoggedIn, token, logout, language } = useStore();
   const { isMobile, isMounted } = useIsMobile();
 
   const [activeTab, setActiveTab] = useState<DashTab>('overview');
@@ -68,9 +70,10 @@ function CustomerDashboardContent() {
     };
   }, [token]);
 
-  // Load real profile details from API
+  // Load real profile details & orders in parallel (no redundant /api/me/addresses fetch)
   useEffect(() => {
     if (!isLoggedIn) return;
+    fetchOrders();
 
     fetch('/api/me/profile', { headers: getHeaders() })
       .then(res => res.ok ? res.json() : null)
@@ -81,26 +84,14 @@ function CustomerDashboardContent() {
           setProfileName(name);
           setProfileEmail(u.email || '');
           setProfilePhone(u.phone || '');
-          if (u.addresses && u.addresses.length > 0) {
+          if (Array.isArray(u.addresses) && u.addresses.length > 0) {
             setAddresses(u.addresses);
             setProfileAddr(u.addresses[0].addressLine1 || '');
           }
         }
       })
       .catch(() => {});
-
-    fetch('/api/me/addresses', { headers: getHeaders() })
-      .then(res => res.ok ? res.json() : null)
-      .then(data => {
-        if (data?.addresses) {
-          setAddresses(data.addresses);
-          if (data.addresses.length > 0 && !profileAddr) {
-            setProfileAddr(data.addresses[0].addressLine1 || '');
-          }
-        }
-      })
-      .catch(() => {});
-  }, [isLoggedIn, getHeaders, username]);
+  }, [isLoggedIn, getHeaders, username, fetchOrders]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();

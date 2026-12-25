@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
@@ -8,11 +9,13 @@ import { useIsMobile } from '@/hooks/useIsMobile';
 import PWARegister from '@/components/pwa-register';
 import MobileHeader from '@/components/mobile-header';
 import MobileBottomNavigation from '@/components/mobile-bottom-navigation';
-import CommandPalette from '@/components/command-palette';
 import { PlatformSyncProvider } from '@/components/providers/platform-sync-provider';
+import WebVitalsReporter from '@/components/web-vitals-reporter';
 import { useStore } from '@/store/useStore';
 import { Bell, X } from 'lucide-react';
 import { getDashboardForRole, isCustomerInterfaceRoute, shouldHideStorefrontHeader } from '@/utils/roleRoutes';
+
+const CommandPalette = dynamic(() => import('@/components/command-palette'), { ssr: false });
 
 export default function LayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -81,6 +84,7 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
 
   return (
     <>
+      <WebVitalsReporter />
       <CommandPalette />
       {/* Real-time floating Notification Toast */}
       {toast && (

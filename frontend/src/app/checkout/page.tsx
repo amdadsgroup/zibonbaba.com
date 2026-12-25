@@ -2,9 +2,24 @@
 
 import React, { useState, useEffect } from 'react';
 import { useStore } from '@/store/useStore';
-import { CheckCircle, Truck, ShoppingBag, CreditCard, ShieldCheck, ArrowLeft, Lock, AlertCircle, Loader2 } from 'lucide-react';
+import { CheckCircle, Truck, ShoppingBag, CreditCard, ShieldCheck, ArrowLeft, Lock, AlertCircle, Loader2, Copy, Check } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import OrderPaymentStatusCard from '@/components/customer/order-payment-status-card';
+
+interface ActivePaymentMethod {
+  id: string;
+  code: string;
+  name: string;
+  provider: string;
+  type: 'MANUAL' | 'COD';
+  accountNumber: string | null;
+  accountHolderName: string | null;
+  accountType: string | null;
+  instructions: string | null;
+  logoUrl: string | null;
+  isDefault: boolean;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -15,13 +30,32 @@ export default function CheckoutPage() {
   const [phone, setPhone] = useState('');
   const [fullName, setFullName] = useState('');
   const [city, setCity] = useState('Dhaka');
-  const [paymentMethod, setPaymentMethod] = useState('CARD');
+  const [availableMethods, setAvailableMethods] = useState<ActivePaymentMethod[]>([]);
+  const [methodsLoading, setMethodsLoading] = useState(true);
+  const [selectedMethodId, setSelectedMethodId] = useState<string>('');
+  const [copiedAcc, setCopiedAcc] = useState(false);
+  const [manualSender, setManualSender] = useState('');
+  const [manualTxnId, setManualTxnId] = useState('');
+  const [manualAmountSent, setManualAmountSent] = useState('');
   const [createdOrder, setCreatedOrder] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setIsMounted(true);
+    // Load active payment methods dynamically from backend
+    fetch('/api/payment-methods', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data?.methods) && data.methods.length > 0) {
+          setAvailableMethods(data.methods);
+          const def = data.methods.find((m: ActivePaymentMethod) => m.isDefault) || data.methods[0];
+          setSelectedMethodId(def.id);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setMethodsLoading(false));
+
     // Preload user profile if logged in
     if (isLoggedIn) {
       setFullName(username || '');
@@ -51,6 +85,9 @@ export default function CheckoutPage() {
   const shipping = subtotal > 0 ? (subtotal > 2000 ? 0 : 60.00) : 0;
   const total = subtotal + tax + shipping;
 
+  const selectedMethod = availableMethods.find((m) => m.id === selectedMethodId) || null;
+  const paymentMethod = selectedMethod ? selectedMethod.provider : 'COD';
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!address.trim() || !phone.trim()) {
@@ -63,12 +100,36 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!selectedMethod) {
+      setError('Please select an active payment method.');
+      return;
+    }
+
+    if (
+      selectedMethod.type === 'MANUAL' &&
+      ((manualSender.trim() && !manualTxnId.trim()) || (!manualSender.trim() && manualTxnId.trim()))
+    ) {
+      setError('Please enter both Sender Account Number and Transaction ID, or leave both blank to submit right after placing your order.');
+      return;
+    }
+
     setError('');
     setLoading(true);
 
     try {
       const fullShippingDetails = `${fullName ? fullName + ' - ' : ''}${address}, ${city} (Phone: ${phone})`;
-      const order = await checkout(fullShippingDetails, paymentMethod);
+      const order = await checkout(fullShippingDetails, selectedMethod.provider, {
+        paymentMethodConfigId: selectedMethod.id,
+        ...(selectedMethod.type === 'MANUAL' && manualSender.trim() && manualTxnId.trim()
+          ? {
+              manualPayment: {
+                senderAccountNumber: manualSender.trim(),
+                transactionId: manualTxnId.trim(),
+                amountSent: manualAmountSent ? Number(manualAmountSent) : total
+              }
+            }
+          : {})
+      });
       if (order) {
         setCreatedOrder(order);
       }
@@ -114,10 +175,14 @@ export default function CheckoutPage() {
             <span className="text-slate-700 uppercase">{createdOrder.paymentMethod || paymentMethod}</span>
           </div>
           <div className="flex justify-between items-center text-xs font-black text-slate-900 pt-1">
-            <span>Total Paid:</span>
+            <span>Order Total:</span>
             <span className="text-base text-slate-900 font-extrabold">৳{(createdOrder.total || total).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
         </div>
+
+        {createdOrder.id && (
+          <OrderPaymentStatusCard orderId={createdOrder.id} />
+        )}
 
         <div className="flex flex-col gap-2.5 pt-2">
           <Link
@@ -266,44 +331,171 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Method */}
+            {/* Dynamic Payment Method Selection */}
             <div className="glass-primary p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
               <h2 className="text-xs font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-3 flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center">2</span>
-                Payment Method & Gateway
+                Payment Method
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { id: 'CARD', label: 'Credit / Debit Card', desc: 'Visa, MasterCard, Amex', badge: 'Instant' },
-                  { id: 'MOBILE', label: 'MFS (bKash/Nagad)', desc: 'Mobile Financial Services', badge: 'Popular' },
-                  { id: 'COD', label: 'Cash on Delivery', desc: 'Pay when courier arrives', badge: 'Standard' }
-                ].map((pay) => (
-                  <label
-                    key={pay.id}
-                    className={`p-4 rounded-xl border-2 cursor-pointer flex flex-col justify-between min-h-[95px] transition-all relative ${
-                      paymentMethod === pay.id
-                        ? 'border-amber-500 bg-amber-500/5 shadow-xs'
-                        : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      value={pay.id}
-                      checked={paymentMethod === pay.id}
-                      onChange={() => setPaymentMethod(pay.id)}
-                      className="sr-only"
-                    />
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-slate-900">{pay.label}</span>
-                      <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${paymentMethod === pay.id ? 'bg-amber-500 text-slate-950' : 'bg-slate-100 text-slate-500'}`}>
-                        {pay.badge}
+
+              {methodsLoading ? (
+                <div className="py-6 flex items-center justify-center gap-2 text-xs text-slate-500">
+                  <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
+                  <span>Loading active payment methods...</span>
+                </div>
+              ) : availableMethods.length === 0 ? (
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+                  No active payment methods are currently available. Please contact support.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {availableMethods.map((m) => {
+                    const isSelected = selectedMethodId === m.id;
+                    return (
+                      <label
+                        key={m.id}
+                        className={`p-4 rounded-xl border-2 cursor-pointer flex flex-col justify-between min-h-[96px] transition-all relative ${
+                          isSelected
+                            ? 'border-amber-500 bg-amber-500/5 shadow-xs'
+                            : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="payment"
+                          value={m.id}
+                          checked={isSelected}
+                          onChange={() => setSelectedMethodId(m.id)}
+                          className="sr-only"
+                        />
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {m.logoUrl ? (
+                              <img
+                                src={m.logoUrl}
+                                alt={m.name}
+                                className="w-7 h-7 rounded-lg object-contain border border-slate-200 bg-white p-0.5 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 font-black text-[9px] flex items-center justify-center shrink-0">
+                                {m.provider.slice(0, 3).toUpperCase()}
+                              </div>
+                            )}
+                            <span className="text-xs font-extrabold text-slate-900 truncate">
+                              {m.name}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded shrink-0 ${
+                              isSelected
+                                ? 'bg-amber-500 text-slate-950'
+                                : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            {m.type === 'COD' ? 'COD' : m.accountType || 'Manual'}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-slate-500 mt-2 line-clamp-2">
+                          {m.provider}
+                          {m.instructions ? ` — ${m.instructions}` : ''}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Manual Payment Instructions & Optional Immediate Submission */}
+              {selectedMethod && selectedMethod.type === 'MANUAL' && (
+                <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
+                    <div>
+                      <div className="font-black text-slate-900">
+                        {selectedMethod.provider} — {selectedMethod.name}
+                      </div>
+                      <div className="text-[11px] text-slate-600">
+                        Account Type: <strong>{selectedMethod.accountType || 'Manual'}</strong>
+                        {selectedMethod.accountHolderName
+                          ? ` · Holder: ${selectedMethod.accountHolderName}`
+                          : ''}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-500 block">Payable Amount</span>
+                      <span className="font-mono font-black text-sm text-slate-900">
+                        ৳{total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-500 mt-2">{pay.desc}</span>
-                  </label>
-                ))}
-              </div>
+                  </div>
+
+                  {selectedMethod.accountNumber && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-white border border-amber-200">
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                          Receiving Account Number
+                        </span>
+                        <span className="font-mono font-black text-base text-slate-900">
+                          {selectedMethod.accountNumber}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(selectedMethod.accountNumber || '').catch(() => {});
+                          setCopiedAcc(true);
+                          setTimeout(() => setCopiedAcc(false), 1800);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-[#FFC107] font-bold text-[11px] inline-flex items-center gap-1"
+                      >
+                        {copiedAcc ? <Check size={12} /> : <Copy size={12} />}
+                        <span>{copiedAcc ? 'Copied!' : 'Copy Number'}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {selectedMethod.instructions && (
+                    <p className="text-[11px] text-slate-700 leading-relaxed">
+                      <strong>Instructions:</strong> {selectedMethod.instructions}
+                    </p>
+                  )}
+
+                  <div className="pt-1 space-y-2">
+                    <p className="text-[11px] font-semibold text-amber-900">
+                      Already sent the payment? Enter your details below (or place the order first and submit them from your order screen). Payment remains pending until verified by our team.
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Sender Account / Phone"
+                        value={manualSender}
+                        onChange={(e) => setManualSender(e.target.value)}
+                        className="p-2.5 rounded-xl bg-white border border-amber-200 font-mono text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Transaction ID (TrxID)"
+                        value={manualTxnId}
+                        onChange={(e) => setManualTxnId(e.target.value)}
+                        className="p-2.5 rounded-xl bg-white border border-amber-200 font-mono text-xs"
+                      />
+                      <input
+                        type="number"
+                        step="0.01"
+                        placeholder={`Amount (৳${total.toFixed(2)})`}
+                        value={manualAmountSent}
+                        onChange={(e) => setManualAmountSent(e.target.value)}
+                        className="p-2.5 rounded-xl bg-white border border-amber-200 font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedMethod && selectedMethod.type === 'COD' && selectedMethod.instructions && (
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                  <strong>Cash on Delivery:</strong> {selectedMethod.instructions}
+                </div>
+              )}
             </div>
           </div>
 

@@ -80,6 +80,9 @@ model User {
   ocrRecords          OcrExtractionRecord[]
   identityAccessLogs  IdentityAccessLog[] @relation("IdentityAccessor")
   deliveryAreaManager DeliveryArea[]      @relation("AreaManager")
+
+  @@index([role, status])
+  @@index([createdAt])
 }
 
 model Session {
@@ -199,6 +202,8 @@ model Address {
   country    String  @default("Bangladesh")
   isDefault  Boolean @default(false)
   createdAt  DateTime @default(now())
+
+  @@index([userId, isDefault, createdAt])
 }
 
 // =============================================================================
@@ -215,6 +220,9 @@ model VerificationRequest {
   reviewNote String?
   reviewedAt DateTime?
   createdAt  DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
 }
 
 // =============================================================================
@@ -255,6 +263,9 @@ model Notification {
   isArchived     Boolean  @default(false)
   isAcknowledged Boolean  @default(false)
   createdAt      DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([userId, isArchived, createdAt])
 }
 
 model NotificationPreference {
@@ -296,6 +307,9 @@ model SupportTicket {
   messages    TicketMessage[]
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([creatorId])
 }
 
 model TicketMessage {
@@ -322,6 +336,8 @@ model WalletTransaction {
   reference   String?
   balance     Float    // balance after transaction
   createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model LoyaltyTransaction {
@@ -371,7 +387,13 @@ model Store {
   expenses       Expense[]
   commissionHistory VendorCommissionHistory[]
   pickupTasks       DeliveryPickupTask[]
+  businessProfile   SellerBusinessProfile?
+  documents         SellerDocument[]
+  verificationHistory SellerVerificationHistory[]
   createdAt      DateTime    @default(now())
+
+  @@index([isApproved, createdAt])
+  @@index([ownerId])
 }
 
 model Category {
@@ -399,6 +421,9 @@ model Product {
   updatedAt   DateTime         @updatedAt
 
   @@index([storeId, categoryId])
+  @@index([status, createdAt])
+  @@index([categoryId, status, createdAt])
+  @@index([storeId, status, createdAt])
 }
 
 model ProductImage {
@@ -433,6 +458,7 @@ model ProductVariant {
   createdAt  DateTime    @default(now())
 
   @@index([sku])
+  @@index([productId])
 }
 
 model Warehouse {
@@ -496,10 +522,17 @@ model Order {
   commissionRecords  HierarchyCommissionRecord[]
   referralAttribution ReferralAttribution?
   payments           Payment[]
+  manualPaymentSubmissions ManualPaymentSubmission[]
+  codCollection      CodCollectionRecord?
+  memo               OrderMemo?
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @default(now()) @updatedAt
 
   @@index([customerId, storeId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([storeId, createdAt])
+  @@index([customerId, createdAt])
 }
 
 model OrderItem {
@@ -510,6 +543,9 @@ model OrderItem {
   variant   ProductVariant @relation(fields: [variantId], references: [id])
   quantity  Int
   price     Float
+
+  @@index([orderId])
+  @@index([variantId])
 }
 
 model CRMClient {
@@ -563,6 +599,8 @@ model Coupon {
   expiry    String   // ISO date string
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
+
+  @@index([active, createdAt])
 }
 
 // =============================================================================
@@ -1287,6 +1325,8 @@ model Review {
   avatar     String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([productId, isApproved, createdAt])
 }
 
 model Payment {
@@ -1352,6 +1392,248 @@ model DeliveryStatusHistory {
   createdAt            DateTime           @default(now())
 
   @@index([deliveryAssignmentId])
+  @@index([createdAt])
+}
+
+// =============================================================================
+// ORDER MEMO / INVOICE RECORDS
+// =============================================================================
+
+model OrderMemo {
+  id               String    @id @default(uuid())
+  memoNumber       String    @unique
+  orderId          String    @unique
+  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  generatedById    String?
+  generatedAt      DateTime  @default(now())
+  lastPrintedAt    DateTime?
+  lastDownloadedAt DateTime?
+  downloadCount    Int       @default(0)
+  printCount       Int       @default(0)
+  snapshotJson     String?
+  updatedAt        DateTime  @updatedAt
+
+  @@index([memoNumber])
+  @@index([orderId])
+}
+
+// =============================================================================
+// DYNAMIC PAYMENT METHODS, MANUAL SUBMISSIONS & COD COLLECTIONS
+// =============================================================================
+
+model PaymentMethodConfig {
+  id                String   @id @default(uuid())
+  code              String   @unique
+  name              String
+  provider          String   // e.g. bKash, Nagad, Rocket, Bank Transfer, COD, or any custom provider
+  type              String   @default("MANUAL") // MANUAL | COD
+  accountNumber     String?
+  accountHolderName String?
+  accountType       String?  // Personal | Merchant | Agent | Bank Account | Cash
+  instructions      String?
+  logoUrl           String?
+  isActive          Boolean  @default(true)
+  isDefault         Boolean  @default(false)
+  displayOrder      Int      @default(0)
+  metadataJson      String?
+  createdById       String?
+  updatedById       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  submissions       ManualPaymentSubmission[]
+
+  @@index([isActive, displayOrder])
+  @@index([type])
+  @@index([provider])
+}
+
+model ManualPaymentSubmission {
+  id                    String               @id @default(uuid())
+  orderId               String
+  order                 Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  paymentId             String?
+  userId                String?
+  paymentMethodConfigId String?
+  paymentMethodConfig   PaymentMethodConfig? @relation(fields: [paymentMethodConfigId], references: [id], onDelete: SetNull)
+
+  // Immutable snapshot of payment configuration at order/submission time
+  snapshotMethodName    String
+  snapshotProvider      String
+  snapshotAccountNumber String?
+  snapshotAccountType   String?
+  snapshotAccountHolder String?
+  snapshotOrderAmount   Decimal              @db.Decimal(14, 2)
+  paymentReference      String
+
+  // Customer manual payment submission details
+  senderAccountNumber   String?
+  transactionId         String?
+  amountSent            Decimal?             @db.Decimal(14, 2)
+  status                String               @default("AWAITING_PAYMENT")
+  // AWAITING_PAYMENT | SUBMITTED | UNDER_VERIFICATION | APPROVED | REJECTED
+  rejectionReason       String?
+  internalNotes         String?
+  verifiedById          String?
+  verifiedByName        String?
+  verifiedAt            DateTime?
+  submittedAt           DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+
+  verificationLogs      PaymentVerificationLog[]
+
+  @@index([orderId])
+  @@index([transactionId])
+  @@index([status])
+  @@index([snapshotProvider])
+}
+
+model PaymentVerificationLog {
+  id             String                  @id @default(uuid())
+  submissionId   String
+  submission     ManualPaymentSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  previousStatus String
+  newStatus      String
+  verifiedById   String?
+  verifiedByName String?
+  internalNotes  String?
+  createdAt      DateTime                @default(now())
+
+  @@index([submissionId])
+  @@index([createdAt])
+}
+
+model CodCollectionRecord {
+  id                   String    @id @default(uuid())
+  orderId              String    @unique
+  order                Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  deliveryAssignmentId String?
+  amountDue            Decimal   @db.Decimal(14, 2)
+  amountCollected      Decimal   @default(0.00) @db.Decimal(14, 2)
+  collectionStatus     String    @default("PENDING") // PENDING | PARTIAL | COLLECTED | RECONCILED
+  collectedAt          DateTime?
+  collectedById        String?
+  collectedByName      String?
+  notes                String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([collectionStatus])
+  @@index([collectedById])
+}
+
+// =============================================================================
+// COMPLETE SELLER BUSINESS PROFILE & PRIVATE VERIFICATION DOCUMENTS
+// =============================================================================
+
+model SellerBusinessProfile {
+  id                     String    @id @default(uuid())
+  storeId                String    @unique
+  store                  Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  userId                 String
+
+  // A. Personal Information
+  fullName               String?
+  primaryPhone           String?
+  alternativePhone       String?
+  email                  String?
+  whatsappNumber         String?
+
+  // B. Business Information
+  businessName           String?
+  businessType           String?   // Sole Proprietorship | Partnership | Private Limited | Individual Seller | Wholesaler
+  businessCategory       String?
+  businessDescription    String?
+  registeredBusinessName String?
+  website                String?
+
+  // C. Business Branding
+  logoUrl                String?
+  coverImageUrl          String?
+  bannerUrl              String?
+  businessImagesJson     String?   // JSON string array of image URLs
+
+  // D. Business Location
+  country                String    @default("Bangladesh")
+  division               String?
+  district               String?
+  upazila                String?
+  area                   String?
+  fullAddress            String?
+  postalCode             String?
+  googleMapsUrl          String?
+
+  // F. Store Information
+  storeContactPhone      String?
+  storeContactEmail      String?
+  storeAddress           String?
+  businessHours          String?
+  productCategoriesJson  String?   // JSON string array
+  storePolicies          String?
+
+  // G. Private Seller Payout Information (never exposed publicly)
+  payoutMethod           String?   // bKash | Nagad | Rocket | Bank Transfer
+  payoutAccountName      String?
+  payoutAccountNumber    String?
+  payoutBankName         String?
+  payoutBankBranch       String?
+
+  // Verification & Completion
+  verificationStatus     String    @default("INCOMPLETE")
+  // INCOMPLETE | PENDING_REVIEW | APPROVED | REJECTED | INFO_REQUESTED | SUSPENDED
+  reviewNote             String?
+  reviewedById           String?
+  reviewedAt             DateTime?
+  completionPercent      Int       @default(0)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  documents              SellerDocument[]
+
+  @@index([userId])
+  @@index([verificationStatus])
+  @@index([district])
+}
+
+model SellerDocument {
+  id               String                 @id @default(uuid())
+  storeId          String
+  store            Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  profileId        String?
+  profile          SellerBusinessProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  documentType     String                 // TRADE_LICENSE | BUSINESS_REGISTRATION | IDENTITY_DOCUMENT | OTHER
+  title            String?
+  fileName         String
+  storageKey       String                 // Private storage key (never public URL)
+  mimeType         String
+  fileSize         Int
+  status           String                 @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewNote       String?
+  uploadedById     String
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  @@index([storeId])
+  @@index([documentType])
+  @@index([status])
+}
+
+model SellerVerificationHistory {
+  id             String   @id @default(uuid())
+  storeId        String
+  store          Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  previousStatus String
+  newStatus      String
+  action         String   // APPROVE | REJECT | REQUEST_INFO | SUSPEND | REACTIVATE | EDIT
+  note           String?
+  changedById    String?
+  changedByName  String?
+  createdAt      DateTime @default(now())
+
+  @@index([storeId])
   @@index([createdAt])
 }
 

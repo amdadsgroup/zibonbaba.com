@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { Truck, Check, Package, MapPin, Compass, Search } from 'lucide-react';
+import OrderPaymentStatusCard from '@/components/customer/order-payment-status-card';
 
 function TrackingPageContent() {
   const { orders } = useStore();
@@ -172,6 +173,12 @@ function TrackingPageContent() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {activeOrder?.id && (
+        <div className="max-w-3xl mx-auto">
+          <OrderPaymentStatusCard orderId={activeOrder.id} />
         </div>
       )}
     </div>

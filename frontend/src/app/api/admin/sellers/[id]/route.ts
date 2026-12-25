@@ -23,8 +23,16 @@ export async function GET(
             addresses: true
           }
         },
+        businessProfile: true,
+        documents: {
+          orderBy: { createdAt: 'desc' }
+        },
+        verificationHistory: {
+          orderBy: { createdAt: 'desc' },
+          take: 30
+        },
         products: {
-          take: 20,
+          take: 25,
           orderBy: { createdAt: 'desc' },
           include: {
             category: true,
@@ -34,10 +42,11 @@ export async function GET(
           }
         },
         orders: {
-          take: 20,
+          take: 25,
           orderBy: { createdAt: 'desc' },
           include: {
-            items: true
+            items: true,
+            customer: { select: { email: true, profile: { select: { fullName: true } } } }
           }
         },
         warehouses: true,
@@ -55,9 +64,17 @@ export async function GET(
       return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
     }
 
+    const { ensureSellerBusinessProfile, calculateSellerProfileCompletion } = await import(
+      '@/lib/services/sellerProfileService'
+    );
+    const businessProfile = store.businessProfile || (await ensureSellerBusinessProfile(store.id));
+    const completion = calculateSellerProfileCompletion(businessProfile, store, store.documents);
+
     return NextResponse.json({
       success: true,
-      store
+      store,
+      businessProfile,
+      completion
     });
   } catch (err: any) {
     console.error('Admin Get Seller Detail Error:', err);
@@ -77,16 +94,32 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
-    const { name, description, commissionRate, isApproved, ownerName, ownerPhone, ownerStatus } = body;
+    const {
+      name,
+      description,
+      commissionRate,
+      isApproved,
+      ownerName,
+      ownerPhone,
+      ownerStatus,
+      moderationAction,
+      note,
+      profileUpdates
+    } = body;
 
     const existingStore = await prisma.store.findUnique({
       where: { id },
-      include: { owner: true }
+      include: { owner: true, businessProfile: true }
     });
 
     if (!existingStore) {
       return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
     }
+
+    const actionUpper = moderationAction ? String(moderationAction).toUpperCase() : null;
+    const prevStatus =
+      existingStore.businessProfile?.verificationStatus ||
+      (existingStore.isApproved ? 'APPROVED' : 'PENDING_REVIEW');
 
     let updateData: any = {};
     if (name) updateData.name = name.trim();
@@ -94,13 +127,92 @@ export async function PATCH(
     if (commissionRate !== undefined) updateData.commissionRate = parseFloat(commissionRate);
     if (isApproved !== undefined) updateData.isApproved = Boolean(isApproved);
 
+    let nextVerificationStatus: string | undefined;
+    let nextOwnerStatus: string | undefined = ownerStatus ? ownerStatus.toUpperCase() : undefined;
+
+    if (actionUpper === 'APPROVE' || actionUpper === 'REACTIVATE') {
+      updateData.isApproved = true;
+      nextVerificationStatus = 'APPROVED';
+      nextOwnerStatus = 'ACTIVE';
+    } else if (actionUpper === 'REJECT') {
+      updateData.isApproved = false;
+      nextVerificationStatus = 'REJECTED';
+    } else if (actionUpper === 'REQUEST_INFO') {
+      updateData.isApproved = false;
+      nextVerificationStatus = 'INFO_REQUESTED';
+    } else if (actionUpper === 'SUSPEND') {
+      updateData.isApproved = false;
+      nextVerificationStatus = 'SUSPENDED';
+      nextOwnerStatus = 'SUSPENDED';
+    }
+
     const updatedStore = await prisma.store.update({
       where: { id },
       data: updateData,
       include: {
-        owner: { include: { profile: true } }
+        owner: { include: { profile: true } },
+        businessProfile: true
       }
     });
+
+    // Update SellerBusinessProfile verification status & optional admin edits
+    if (nextVerificationStatus || (profileUpdates && typeof profileUpdates === 'object')) {
+      const { ensureSellerBusinessProfile } = await import('@/lib/services/sellerProfileService');
+      const ensured = await ensureSellerBusinessProfile(id);
+      if (ensured) {
+        const bpData: Record<string, any> = {};
+        if (nextVerificationStatus) {
+          bpData.verificationStatus = nextVerificationStatus;
+          bpData.reviewNote = note ? String(note).trim() : null;
+          bpData.reviewedById = auth.user?.id || null;
+          bpData.reviewedAt = new Date();
+        }
+        if (profileUpdates && typeof profileUpdates === 'object') {
+          const allowedAdminEditFields = [
+            'fullName',
+            'primaryPhone',
+            'alternativePhone',
+            'whatsappNumber',
+            'businessName',
+            'businessType',
+            'businessCategory',
+            'businessDescription',
+            'division',
+            'district',
+            'upazila',
+            'area',
+            'fullAddress',
+            'storeContactPhone',
+            'storeContactEmail',
+            'businessHours'
+          ];
+          for (const key of allowedAdminEditFields) {
+            if (profileUpdates[key] !== undefined) {
+              bpData[key] = profileUpdates[key] ? String(profileUpdates[key]).trim() : null;
+            }
+          }
+        }
+        await prisma.sellerBusinessProfile.update({
+          where: { id: ensured.id },
+          data: bpData
+        });
+      }
+    }
+
+    // Record SellerVerificationHistory audit entry
+    if (actionUpper || profileUpdates) {
+      await prisma.sellerVerificationHistory.create({
+        data: {
+          storeId: id,
+          previousStatus: prevStatus,
+          newStatus: nextVerificationStatus || prevStatus,
+          action: actionUpper || 'EDIT',
+          note: note ? String(note).trim() : null,
+          changedById: auth.user?.id || null,
+          changedByName: auth.user?.fullName || auth.user?.email || 'Admin'
+        }
+      });
+    }
 
     // Record isolated vendor commission rate history when rate changes
     if (
@@ -120,12 +232,12 @@ export async function PATCH(
     }
 
     // Update owner details if provided
-    if (existingStore.ownerId && (ownerName || ownerPhone !== undefined || ownerStatus)) {
+    if (existingStore.ownerId && (ownerName || ownerPhone !== undefined || nextOwnerStatus)) {
       await prisma.user.update({
         where: { id: existingStore.ownerId },
         data: {
           phone: ownerPhone !== undefined ? ownerPhone : undefined,
-          status: ownerStatus ? ownerStatus.toUpperCase() : undefined,
+          status: nextOwnerStatus || undefined,
           profile: ownerName
             ? {
                 upsert: {
@@ -140,7 +252,7 @@ export async function PATCH(
 
     await logAdminAction(
       auth.user?.id || null,
-      `Updated vendor store ${updatedStore.name} [Approval: ${updatedStore.isApproved}, Commission: ${updatedStore.commissionRate}%]`
+      `SELLER_${actionUpper || 'UPDATED'}: Store=${updatedStore.name} [Approval: ${updatedStore.isApproved}, Status: ${nextVerificationStatus || prevStatus}]`
     );
 
     return NextResponse.json({

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -21,19 +22,12 @@ import {
 } from 'lucide-react';
 import { useStore, Product } from '@/store/useStore';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import MobileCategoryPage from '@/components/mobile-category-page';
-import MobileCart from '@/components/mobile-cart';
-import MobileDashboard from '@/components/mobile-dashboard';
 import GlassProductCard from '@/components/marketplace/glass-product-card';
 import { CUSTOMER_CARE } from '@/lib/constants/customerCare';
 
-interface FeaturedStore {
-  id: string;
-  name: string;
-  logo: string | null;
-  description: string;
-  productCount: number;
-}
+const MobileCategoryPage = dynamic(() => import('@/components/mobile-category-page'), { ssr: false });
+const MobileCart = dynamic(() => import('@/components/mobile-cart'), { ssr: false });
+const MobileDashboard = dynamic(() => import('@/components/mobile-dashboard'), { ssr: false });
 
 export default function HomePage() {
   const {
@@ -49,6 +43,8 @@ export default function HomePage() {
     setSelectedCategory,
     mobileTab,
     banners,
+    featuredStores,
+    homepageLoaded,
     fetchHomepage,
     language,
     isLoggedIn
@@ -59,25 +55,12 @@ export default function HomePage() {
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<'trending' | 'new-arrivals' | 'all'>('trending');
-  const [featuredStores, setFeaturedStores] = useState<FeaturedStore[]>([]);
   const [maxPrice, setMaxPrice] = useState<number>(200000);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Fetch homepage data & real approved featured stores
+  // Single deduplicated fetch for banners, categories, products, and featured stores
   useEffect(() => {
     fetchHomepage();
-    let active = true;
-    fetch('/api/homepage')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && Array.isArray(data?.featuredStores)) {
-          setFeaturedStores(data.featuredStores);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
   }, [fetchHomepage]);
 
   // Role isolation redirect for non-customer roles
@@ -196,6 +179,8 @@ export default function HomePage() {
                   key={activeBanner.id || activeSlide}
                   src={activeBanner.desktopImage || activeBanner.image}
                   alt={activeBanner.title}
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full h-full object-cover object-center sm:object-right transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </picture>
@@ -304,6 +289,8 @@ export default function HomePage() {
                         <img
                           src={cardImg}
                           alt={card.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-right transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       </picture>
@@ -569,7 +556,23 @@ export default function HomePage() {
             </div>
           )}
 
-          {tabProducts.length === 0 ? (
+          {!homepageLoaded && products.length === 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Loading products">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="glass-primary rounded-2xl overflow-hidden animate-pulse">
+                  <div className="aspect-[4/3] w-full bg-slate-200/70" />
+                  <div className="p-3.5 sm:p-4 space-y-2.5">
+                    <div className="h-3 w-24 bg-slate-200/80 rounded" />
+                    <div className="h-4 w-3/4 bg-slate-200/80 rounded" />
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="h-5 w-16 bg-slate-200/80 rounded" />
+                      <div className="h-8 w-16 bg-slate-200/80 rounded-xl" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : tabProducts.length === 0 ? (
             <div className="glass-primary rounded-2xl p-12 text-center space-y-3">
               <Package className="w-10 h-10 text-amber-500 mx-auto" />
               <p className="text-base font-bold text-[#1F2937]">
@@ -637,7 +640,7 @@ export default function HomePage() {
                 >
                   <div className="w-12 h-12 rounded-2xl bg-[#FFC107]/20 border border-[#FFC107]/40 flex items-center justify-center font-black text-amber-800 text-lg shrink-0 overflow-hidden">
                     {shop.logo ? (
-                      <img src={shop.logo} alt={shop.name} className="w-full h-full object-cover" />
+                      <img src={shop.logo} alt={shop.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     ) : (
                       shop.name.charAt(0).toUpperCase()
                     )}

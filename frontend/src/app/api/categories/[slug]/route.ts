@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { resolveProductImages } from '@/lib/services/productImageService';
+import { getOrSetCache, publicCacheHeaders } from '@/lib/cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,80 +9,84 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  const startedAt = Date.now();
   try {
     const { slug } = await params;
     const cleanSlug = decodeURIComponent(slug || '').trim().toLowerCase();
 
-    const category = await prisma.category.findFirst({
-      where: {
-        OR: [
-          { slug: cleanSlug },
-          { name: { equals: cleanSlug.replace(/-/g, ' '), mode: 'insensitive' } }
-        ]
-      }
-    });
+    const { data, hit } = await getOrSetCache(`category:${cleanSlug}`, 30_000, async () => {
+      const category = await prisma.category.findFirst({
+        where: {
+          OR: [
+            { slug: cleanSlug },
+            { name: { equals: cleanSlug.replace(/-/g, ' '), mode: 'insensitive' } }
+          ]
+        }
+      });
 
-    if (!category) {
-      return NextResponse.json(
-        { error: 'Category not found or no longer active.' },
-        { status: 404 }
-      );
-    }
+      if (!category) return null;
 
-    const dbProducts = await prisma.product.findMany({
-      where: {
-        categoryId: category.id,
-        status: 'PUBLISHED',
-        store: { isApproved: true }
-      },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        store: { select: { id: true, name: true } },
-        variants: {
-          take: 1,
-          select: {
-            sku: true,
-            attributes: true,
-            inventory: { select: { quantity: true } }
+      const dbProducts = await prisma.product.findMany({
+        where: {
+          categoryId: category.id,
+          status: 'PUBLISHED',
+          store: { isApproved: true }
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 60,
+        select: {
+          id: true,
+          name: true,
+          basePrice: true,
+          description: true,
+          store: { select: { id: true, name: true } },
+          images: {
+            orderBy: { sortOrder: 'asc' },
+            select: {
+              id: true,
+              imageUrl: true,
+              altText: true,
+              sortOrder: true,
+              isPrimary: true,
+              sourceType: true
+            }
+          },
+          variants: {
+            take: 1,
+            select: {
+              sku: true,
+              attributes: true,
+              inventory: { select: { quantity: true } }
+            }
           }
         }
-      }
-    });
+      });
 
-    const products = dbProducts.map((p) => {
-      const mainVariant = p.variants[0];
-      const totalStock = p.variants.reduce(
-        (sum, v) => sum + v.inventory.reduce((s, inv) => s + inv.quantity, 0),
-        0
-      );
-      let image = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
-      try {
-        if (mainVariant?.attributes) {
-          const parsed =
-            typeof mainVariant.attributes === 'string'
-              ? JSON.parse(mainVariant.attributes)
-              : mainVariant.attributes;
-          if (parsed?.image) image = parsed.image;
-          else if (Array.isArray(parsed?.images) && parsed.images[0]) image = parsed.images[0];
-        }
-      } catch (_) {}
+      const products = dbProducts.map((p) => {
+        const mainVariant = p.variants[0];
+        const totalStock = p.variants.reduce(
+          (sum, v) => sum + v.inventory.reduce((s, inv) => s + inv.quantity, 0),
+          0
+        );
+        const resolved = resolveProductImages(p);
+
+        return {
+          id: p.id,
+          name: p.name,
+          price: p.basePrice,
+          category: category.name,
+          rating: null,
+          image: resolved.primaryImage,
+          images: resolved.images,
+          gallery: resolved.gallery,
+          sku: mainVariant?.sku || 'SKU-NONE',
+          stock: totalStock,
+          vendor: p.store?.name || 'Verified Seller',
+          description: p.description || ''
+        };
+      });
 
       return {
-        id: p.id,
-        name: p.name,
-        price: p.basePrice,
-        category: category.name,
-        rating: null,
-        image,
-        sku: mainVariant?.sku || 'SKU-NONE',
-        stock: totalStock,
-        vendor: p.store?.name || 'Verified Seller',
-        description: p.description || ''
-      };
-    });
-
-    return NextResponse.json(
-      {
         category: {
           id: category.id,
           name: category.name,
@@ -88,9 +94,20 @@ export async function GET(
           productCount: products.length
         },
         products
-      },
-      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
-    );
+      };
+    });
+
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Category not found or no longer active.' },
+        { status: 404 }
+      );
+    }
+
+    const dur = Date.now() - startedAt;
+    return NextResponse.json(data, {
+      headers: publicCacheHeaders(30, 120, hit, dur)
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Internal Server Error' }, { status: 500 });
   }

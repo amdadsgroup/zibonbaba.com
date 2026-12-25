@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { isNonCustomerRole } from '@/utils/roleRoutes';
@@ -20,33 +21,102 @@ import {
   AdminUserItem,
   AuditLogItem
 } from '@/components/admin/types';
-
-// Admin Modules
-import DashboardModule, { ChartBucket } from '@/components/admin/modules/dashboard-module';
-import VendorModule from '@/components/admin/modules/vendor-module';
-import CustomerModule from '@/components/admin/modules/customer-module';
-import { ResellerModule } from '@/components/admin/modules/reseller-module';
-import { DeliveryMenModule } from '@/components/admin/modules/delivery-men-module';
-import ProductModule from '@/components/admin/modules/product-module';
-import ProductApprovalModule from '@/components/admin/modules/product-approval-module';
-import CategoryModule from '@/components/admin/modules/category-module';
-import BrandModule from '@/components/admin/modules/brand-module';
-import OrderModule from '@/components/admin/modules/order-module';
-import CommissionModule from '@/components/admin/modules/commission-module';
-import PaymentModule from '@/components/admin/modules/payment-module';
-import ReviewModule from '@/components/admin/modules/review-module';
-import MarketingModule from '@/components/admin/modules/marketing-module';
-import { AdminUsersModule } from '@/components/admin/modules/admin-users-module';
-import { RBACModule } from '@/components/admin/modules/rbac-module';
-import { ReportsModule } from '@/components/admin/modules/reports-module';
-import { AuditModule } from '@/components/admin/modules/audit-module';
-import { SecurityModule } from '@/components/admin/modules/security-module';
-import { NotificationModule } from '@/components/admin/modules/notification-module';
-import { SettingsModule } from '@/components/admin/modules/settings-module';
-import { SupportModule } from '@/components/admin/modules/support-module';
-import { CmsModule } from '@/components/admin/modules/cms-module';
-
+import type { ChartBucket } from '@/components/admin/modules/dashboard-module';
 import { Loader2 } from 'lucide-react';
+
+const ModuleSkeleton = () => (
+  <div className="space-y-4 animate-pulse p-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="h-28 rounded-2xl bg-white/70 border border-slate-200/70" />
+      ))}
+    </div>
+    <div className="h-72 rounded-2xl bg-white/70 border border-slate-200/70" />
+  </div>
+);
+
+// Route/Tab-Based Dynamic Imports — only the active admin module's JS is downloaded!
+const DashboardModule = dynamic(() => import('@/components/admin/modules/dashboard-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const VendorModule = dynamic(() => import('@/components/admin/modules/vendor-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const CustomerModule = dynamic(() => import('@/components/admin/modules/customer-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const ResellerModule = dynamic(
+  () => import('@/components/admin/modules/reseller-module').then((m) => m.ResellerModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const DeliveryMenModule = dynamic(
+  () => import('@/components/admin/modules/delivery-men-module').then((m) => m.DeliveryMenModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const ProductModule = dynamic(() => import('@/components/admin/modules/product-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const ProductApprovalModule = dynamic(
+  () => import('@/components/admin/modules/product-approval-module'),
+  { loading: () => <ModuleSkeleton /> }
+);
+const CategoryModule = dynamic(() => import('@/components/admin/modules/category-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const BrandModule = dynamic(() => import('@/components/admin/modules/brand-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const OrderModule = dynamic(() => import('@/components/admin/modules/order-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const CommissionModule = dynamic(() => import('@/components/admin/modules/commission-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const PaymentModule = dynamic(() => import('@/components/admin/modules/payment-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const ReviewModule = dynamic(() => import('@/components/admin/modules/review-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const MarketingModule = dynamic(() => import('@/components/admin/modules/marketing-module'), {
+  loading: () => <ModuleSkeleton />
+});
+const AdminUsersModule = dynamic(
+  () => import('@/components/admin/modules/admin-users-module').then((m) => m.AdminUsersModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const RBACModule = dynamic(
+  () => import('@/components/admin/modules/rbac-module').then((m) => m.RBACModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const ReportsModule = dynamic(
+  () => import('@/components/admin/modules/reports-module').then((m) => m.ReportsModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const AuditModule = dynamic(
+  () => import('@/components/admin/modules/audit-module').then((m) => m.AuditModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const SecurityModule = dynamic(
+  () => import('@/components/admin/modules/security-module').then((m) => m.SecurityModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const NotificationModule = dynamic(
+  () => import('@/components/admin/modules/notification-module').then((m) => m.NotificationModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const SettingsModule = dynamic(
+  () => import('@/components/admin/modules/settings-module').then((m) => m.SettingsModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const SupportModule = dynamic(
+  () => import('@/components/admin/modules/support-module').then((m) => m.SupportModule),
+  { loading: () => <ModuleSkeleton /> }
+);
+const CmsModule = dynamic(
+  () => import('@/components/admin/modules/cms-module').then((m) => m.CmsModule),
+  { loading: () => <ModuleSkeleton /> }
+);
 
 function AdminContent() {
   const router = useRouter();
@@ -139,205 +209,331 @@ function AdminContent() {
     };
   }, [token]);
 
-  // 2. Fetch Live Backend Data
-  const fetchData = useCallback(async () => {
-    const activeToken =
-      token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
-    if (!activeToken) return;
+  const loadedSectionsRef = useRef<Set<string>>(new Set());
 
+  const getActiveToken = useCallback(() => {
+    return token || (typeof window !== 'undefined' ? localStorage.getItem('zibonbaba_token') : null);
+  }, [token]);
+
+  // 2a. Fetch Platform Overview Stats (independent of heavy module tables)
+  const fetchStats = useCallback(async () => {
+    const activeToken = getActiveToken();
+    if (!activeToken) return;
     const headers = { Authorization: `Bearer ${activeToken}` };
 
+    const statsParams = new URLSearchParams({ range: dateRange });
+    if (dateRange === 'custom' && customDateFrom) statsParams.set('from', customDateFrom);
+    if (dateRange === 'custom' && customDateTo) statsParams.set('to', customDateTo);
+
     try {
-      setLoading(true);
-      setFetchError(null);
-
-      const statsParams = new URLSearchParams({ range: dateRange });
-      if (dateRange === 'custom' && customDateFrom) statsParams.set('from', customDateFrom);
-      if (dateRange === 'custom' && customDateTo) statsParams.set('to', customDateTo);
-
-      const [
-        statsRes,
-        permsRes,
-        sellersRes,
-        usersRes,
-        productsRes,
-        ordersRes,
-        categoriesRes,
-        brandsRes,
-        logsRes
-      ] = await Promise.allSettled([
-        fetch(`/api/admin/platform-stats?${statsParams.toString()}`, { headers }).then(async (r) => ({
-          ok: r.ok,
-          data: await r.json().catch(() => null)
-        })),
-        fetch('/api/admin/me/permissions', { headers }).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/admin/sellers', { headers }).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/admin/users?limit=200', { headers }).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/admin/products', { headers }).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/admin/orders', { headers }).then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/categories').then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/brands').then((r) => (r.ok ? r.json() : null)),
-        fetch('/api/admin/audit-logs', { headers }).then((r) => (r.ok ? r.json() : null))
-      ]);
-
-      if (permsRes.status === 'fulfilled' && Array.isArray(permsRes.value?.permissions)) {
-        setUserPermissions(permsRes.value.permissions);
-      }
-
-      if (statsRes.status === 'fulfilled') {
-        if (statsRes.value.ok && statsRes.value.data?.overview) {
-          setPlatformOverview(statsRes.value.data.overview);
-          setChartSeries(statsRes.value.data.chartSeries || []);
-          setDeliveryPerformance(statsRes.value.data.deliveryPerformance || null);
-        } else if (!statsRes.value.ok) {
-          setFetchError(statsRes.value.data?.error || 'Unable to load platform overview statistics.');
-        }
+      const res = await fetch(`/api/admin/platform-stats?${statsParams.toString()}`, { headers });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.overview) {
+        setPlatformOverview(data.overview);
+        setChartSeries(data.chartSeries || []);
+        setDeliveryPerformance(data.deliveryPerformance || null);
+        setFetchError(null);
       } else {
-        setFetchError('Network error communicating with platform statistics API.');
+        setFetchError(data?.error || 'Unable to load platform overview statistics.');
       }
+    } catch {
+      setFetchError('Network error communicating with platform statistics API.');
+    }
+  }, [getActiveToken, dateRange, customDateFrom, customDateTo]);
 
-      if (sellersRes.status === 'fulfilled' && Array.isArray(sellersRes.value?.sellers)) {
-        const mappedVendors: VendorItem[] = sellersRes.value.sellers.map((s: any) => ({
-          id: s.id,
-          name: s.owner?.profile?.fullName || s.name,
-          storeName: s.name,
-          ownerName: s.owner?.profile?.fullName || s.owner?.email || 'Store Owner',
-          email: s.owner?.email || 'N/A',
-          phone: s.owner?.phone || s.phone || 'N/A',
-          productsCount: s._count?.products || 0,
-          ordersCount: s._count?.orders || 0,
-          revenue: s.orders?.reduce((acc: number, curr: any) => acc + (curr.total || 0), 0) || 0,
-          rating: s.rating || 0,
-          commissionRate: parseFloat(String(s.commissionRate ?? '10')),
-          status: s.isApproved ? 'APPROVED' : 'PENDING',
-          isApproved: !!s.isApproved,
-          createdAt: s.createdAt || ''
-        }));
-        setVendors(mappedVendors);
-      }
+  // 2b. Tab-Scoped Lazy Module Data Loader (loads only what the active module needs)
+  const fetchModuleData = useCallback(
+    async (mod: AdminModule, force = false) => {
+      const activeToken = getActiveToken();
+      if (!activeToken) return;
+      const headers = { Authorization: `Bearer ${activeToken}` };
+      const loaded = loadedSectionsRef.current;
 
-      if (usersRes.status === 'fulfilled' && Array.isArray(usersRes.value?.users)) {
-        const allUsers = usersRes.value.users;
-        const custs: CustomerItem[] = allUsers
-          .filter((u: any) => u.role === 'CUSTOMER')
-          .map((u: any) => ({
-            id: u.id,
-            name: u.name || u.email?.split('@')[0] || 'Customer',
-            email: u.email,
-            phone: u.phone || 'N/A',
-            ordersCount: u.ordersCount || 0,
-            totalSpent: 0,
-            status: u.status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED',
-            walletBalance: u.walletBalance || 0,
-            loyaltyPoints: u.loyaltyPoints || 0,
-            joinedDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : ''
-          }));
-        setCustomers(custs);
+      const tasks: Promise<void>[] = [];
 
-        const staff: AdminUserItem[] = allUsers
-          .filter((u: any) => isNonCustomerRole(u.role))
-          .map((u: any) => ({
-            id: u.id,
-            name: u.name || u.email?.split('@')[0] || 'Administrator',
-            email: u.email,
-            phone: u.phone || 'N/A',
-            role: normalizeRole(u.role),
-            status: u.status || 'ACTIVE',
-            lastLogin: u.lastLoginAt || undefined,
-            createdAt: u.createdAt || ''
-          }));
-        setAdminUsers(staff);
-      }
+      const needPermissions = force || !loaded.has('permissions');
+      const needSellers =
+        ['dashboard', 'vendors', 'stores', 'commissions', 'reports'].includes(mod) &&
+        (force || !loaded.has('sellers'));
+      const needOrders =
+        ['dashboard', 'orders', 'refunds', 'reports'].includes(mod) &&
+        (force || !loaded.has('orders'));
+      const needUsers =
+        ['customers', 'admin-users', 'reports'].includes(mod) && (force || !loaded.has('users'));
+      const needProducts =
+        ['products', 'product-approval', 'reports'].includes(mod) &&
+        (force || !loaded.has('products'));
+      const needCategories =
+        [
+          'products',
+          'categories',
+          'brands',
+          'commissions',
+          'campaigns',
+          'coupons',
+          'flash-sales',
+          'banners'
+        ].includes(mod) && (force || !loaded.has('categories'));
+      const needBrands = mod === 'brands' && (force || !loaded.has('brands'));
+      const needLogs = mod === 'audit' && (force || !loaded.has('logs'));
 
-      if (productsRes.status === 'fulfilled' && Array.isArray(productsRes.value?.products)) {
-        const mappedProducts: ProductItem[] = productsRes.value.products.map((p: any) => ({
-          id: p.id,
-          name: p.name,
-          sku: p.sku || `ZB-${p.id.slice(0, 6).toUpperCase()}`,
-          vendorName: p.vendorName || 'Verified Seller',
-          storeId: p.storeId,
-          categoryName: p.categoryName || 'General',
-          price: p.price || 0,
-          stock: p.stock || 0,
-          salesCount: p.salesCount || 0,
-          status: p.status || 'PENDING_APPROVAL',
-          image: p.image || '',
-          images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
-          gallery: Array.isArray(p.gallery) ? p.gallery : [],
-          imageCount: p.imageCount ?? (Array.isArray(p.gallery) ? p.gallery.length : p.image ? 1 : 0),
-          description: p.description || '',
-          createdAt: p.createdAt || '',
-          rejectionReason: p.rejectionReason
-        }));
-        setProducts(mappedProducts);
-      }
-
-      if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value?.orders)) {
-        const mappedOrders: OrderItem[] = ordersRes.value.orders.map((o: any) => ({
-          id: o.id,
-          customerName: o.customer?.name || o.customer?.email || 'Guest Customer',
-          customerEmail: o.customer?.email || 'N/A',
-          customerPhone: o.customer?.phone || 'N/A',
-          shippingAddress: o.shippingAddress || 'N/A',
-          storeName: o.store?.name || 'Zibonbaba',
-          itemsCount: o.items?.length || 0,
-          total: o.total || 0,
-          subTotal: o.subTotal || o.total || 0,
-          shippingFee: o.shippingFee || 0,
-          paymentMethod: o.paymentMethod || 'COD',
-          paymentStatus: o.paymentStatus || 'PENDING',
-          status: o.status || 'PENDING',
-          createdAt: o.createdAt || ''
-        }));
-        setOrders(mappedOrders);
-      }
-
-      if (categoriesRes.status === 'fulfilled' && Array.isArray(categoriesRes.value?.categories)) {
-        setCategories(categoriesRes.value.categories);
-      }
-
-      if (brandsRes.status === 'fulfilled' && Array.isArray(brandsRes.value?.brands)) {
-        setBrands(
-          brandsRes.value.brands.map((b: any) => ({
-            id: b.id,
-            name: b.name,
-            slug: b.slug || b.id,
-            logo: b.logo || '',
-            description: b.description || '',
-            productCount: b.productCount || 0,
-            status: 'ACTIVE' as const
-          }))
+      if (needPermissions) {
+        tasks.push(
+          fetch('/api/admin/me/permissions', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.permissions)) {
+                setUserPermissions(data.permissions);
+                loaded.add('permissions');
+              }
+            })
+            .catch(() => {})
         );
       }
 
-      if (logsRes.status === 'fulfilled' && Array.isArray(logsRes.value?.logs)) {
-        setAuditLogs(logsRes.value.logs);
+      if (needSellers) {
+        tasks.push(
+          fetch('/api/admin/sellers', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.sellers)) {
+                const mappedVendors: VendorItem[] = data.sellers.map((s: any) => ({
+                  id: s.id,
+                  name: s.owner?.name || s.owner?.profile?.fullName || s.name,
+                  storeName: s.name,
+                  businessName: s.businessName || s.name,
+                  ownerName: s.owner?.name || s.owner?.profile?.fullName || s.owner?.email || 'Store Owner',
+                  email: s.owner?.email || 'N/A',
+                  phone: s.owner?.phone || s.phone || 'N/A',
+                  logo: s.logo || '',
+                  location: s.location || 'Not specified',
+                  completionPercent: s.completionPercent ?? 0,
+                  verificationStatus: s.verificationStatus || (s.isApproved ? 'APPROVED' : 'PENDING_REVIEW'),
+                  documentsCount: s.documentsCount ?? 0,
+                  productsCount: s.productsCount ?? s._count?.products ?? 0,
+                  ordersCount: s.ordersCount ?? s._count?.orders ?? 0,
+                  revenue: s.grossSales ?? s.orders?.reduce((acc: number, curr: any) => acc + (curr.total || 0), 0) ?? 0,
+                  rating: s.rating || 0,
+                  commissionRate: parseFloat(String(s.commissionRate ?? '10')),
+                  status: (s.verificationStatus || (s.isApproved ? 'APPROVED' : 'PENDING')) as any,
+                  isApproved: !!s.isApproved,
+                  createdAt: s.createdAt || ''
+                }));
+                setVendors(mappedVendors);
+                loaded.add('sellers');
+              }
+            })
+            .catch(() => {})
+        );
       }
-    } catch (err: any) {
-      console.error('Error fetching admin data:', err);
-      setFetchError(err?.message || 'Unexpected error fetching admin data.');
-    } finally {
-      setLoading(false);
-    }
-  }, [token, dateRange, customDateFrom, customDateTo]);
 
+      if (needUsers) {
+        tasks.push(
+          fetch('/api/admin/users?limit=200', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.users)) {
+                const allUsers = data.users;
+                setCustomers(
+                  allUsers
+                    .filter((u: any) => u.role === 'CUSTOMER')
+                    .map((u: any) => ({
+                      id: u.id,
+                      name: u.name || u.email?.split('@')[0] || 'Customer',
+                      email: u.email,
+                      phone: u.phone || 'N/A',
+                      ordersCount: u.ordersCount || 0,
+                      totalSpent: 0,
+                      status: u.status === 'ACTIVE' ? 'ACTIVE' : 'DISABLED',
+                      walletBalance: u.walletBalance || 0,
+                      loyaltyPoints: u.loyaltyPoints || 0,
+                      joinedDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : ''
+                    }))
+                );
+                setAdminUsers(
+                  allUsers
+                    .filter((u: any) => isNonCustomerRole(u.role))
+                    .map((u: any) => ({
+                      id: u.id,
+                      name: u.name || u.email?.split('@')[0] || 'Administrator',
+                      email: u.email,
+                      phone: u.phone || 'N/A',
+                      role: normalizeRole(u.role),
+                      status: u.status || 'ACTIVE',
+                      lastLogin: u.lastLoginAt || undefined,
+                      createdAt: u.createdAt || ''
+                    }))
+                );
+                loaded.add('users');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (needProducts) {
+        tasks.push(
+          fetch('/api/admin/products', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.products)) {
+                setProducts(
+                  data.products.map((p: any) => ({
+                    id: p.id,
+                    name: p.name,
+                    sku: p.sku || `ZB-${p.id.slice(0, 6).toUpperCase()}`,
+                    vendorName: p.vendorName || 'Verified Seller',
+                    storeId: p.storeId,
+                    categoryName: p.categoryName || 'General',
+                    price: p.price || 0,
+                    stock: p.stock || 0,
+                    salesCount: p.salesCount || 0,
+                    status: p.status || 'PENDING_APPROVAL',
+                    image: p.image || '',
+                    images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
+                    gallery: Array.isArray(p.gallery) ? p.gallery : [],
+                    imageCount: p.imageCount ?? (Array.isArray(p.gallery) ? p.gallery.length : p.image ? 1 : 0),
+                    description: p.description || '',
+                    createdAt: p.createdAt || '',
+                    rejectionReason: p.rejectionReason
+                  }))
+                );
+                loaded.add('products');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (needOrders) {
+        tasks.push(
+          fetch('/api/admin/orders', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.orders)) {
+                setOrders(
+                  data.orders.map((o: any) => ({
+                    id: o.id,
+                    memoNumber: o.memoNumber || null,
+                    customerName: o.customer?.name || o.customer?.email || 'Guest Customer',
+                    customerEmail: o.customer?.email || 'N/A',
+                    customerPhone: o.customer?.phone || 'N/A',
+                    shippingAddress: o.shippingAddress || 'Not provided',
+                    storeName: o.store?.name || 'Zibonbaba',
+                    itemsCount: o.items?.length || 0,
+                    total: o.total || 0,
+                    subTotal: o.subTotal || o.total || 0,
+                    tax: o.tax || 0,
+                    discount: o.discount || 0,
+                    shippingFee: o.shippingFee || 0,
+                    paymentMethod: o.paymentMethod || 'COD',
+                    paymentStatus: o.paymentStatus || 'PENDING',
+                    status: o.status || 'PENDING',
+                    createdAt: o.createdAt || '',
+                    itemsList: Array.isArray(o.items) ? o.items : []
+                  }))
+                );
+                loaded.add('orders');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (needCategories) {
+        tasks.push(
+          fetch('/api/categories')
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.categories)) {
+                setCategories(data.categories);
+                loaded.add('categories');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (needBrands) {
+        tasks.push(
+          fetch('/api/brands')
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.brands)) {
+                setBrands(
+                  data.brands.map((b: any) => ({
+                    id: b.id,
+                    name: b.name,
+                    slug: b.slug || b.id,
+                    logo: b.logo || '',
+                    description: b.description || '',
+                    productCount: b.productCount || 0,
+                    status: 'ACTIVE' as const
+                  }))
+                );
+                loaded.add('brands');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (needLogs) {
+        tasks.push(
+          fetch('/api/admin/audit-logs', { headers })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (Array.isArray(data?.logs)) {
+                setAuditLogs(data.logs);
+                loaded.add('logs');
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      if (tasks.length > 0) {
+        setLoading(true);
+        try {
+          await Promise.allSettled(tasks);
+        } finally {
+          setLoading(false);
+        }
+      }
+    },
+    [getActiveToken]
+  );
+
+  // Explicit refresh helper after mutations or retry
+  const fetchData = useCallback(async () => {
+    await Promise.all([fetchStats(), fetchModuleData(activeModule, true)]);
+  }, [fetchStats, fetchModuleData, activeModule]);
+
+  // Re-fetch only stats when date range changes (no redundant sellers/orders/users/products fetches)
   useEffect(() => {
     if (authChecked) {
-      fetchData();
+      fetchStats();
     }
-  }, [authChecked, fetchData]);
+  }, [authChecked, fetchStats]);
 
+  // Lazily load only the active module's data
   useEffect(() => {
-    const handleSync = () => fetchData();
-    window.addEventListener('zibonbaba:order-sync', handleSync);
-    window.addEventListener('zibonbaba:product-sync', handleSync);
+    if (authChecked) {
+      fetchModuleData(activeModule, false);
+    }
+  }, [authChecked, activeModule, fetchModuleData]);
+
+  // Single deduplicated sync listener
+  useEffect(() => {
+    const handleSync = () => {
+      fetchStats();
+      fetchModuleData(activeModule, true);
+    };
     window.addEventListener('zibonbaba:sync', handleSync);
     return () => {
-      window.removeEventListener('zibonbaba:order-sync', handleSync);
-      window.removeEventListener('zibonbaba:product-sync', handleSync);
       window.removeEventListener('zibonbaba:sync', handleSync);
     };
-  }, [fetchData]);
+  }, [fetchStats, fetchModuleData, activeModule]);
 
   // Genuine Database KPI Stats (Zero Fake Fallbacks)
   const kpiStats: KPIStats = {

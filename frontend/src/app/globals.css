@@ -340,3 +340,66 @@ html, body {
 .animate-in-scale {
   animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* ============================================================================
+   A4 PRINTER-FRIENDLY ORDER MEMO / INVOICE PRINT STYLES
+   ============================================================================ */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .skip-to-content,
+  nav,
+  aside {
+    display: none !important;
+  }
+
+  #zibonbaba-order-memo {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  #zibonbaba-order-memo table {
+    page-break-inside: auto;
+    border-collapse: collapse !important;
+  }
+
+  #zibonbaba-order-memo thead {
+    display: table-header-group;
+  }
+
+  #zibonbaba-order-memo tfoot {
+    display: table-footer-group;
+  }
+
+  #zibonbaba-order-memo tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  #zibonbaba-order-memo section {
+    page-break-inside: auto;
+  }
+}

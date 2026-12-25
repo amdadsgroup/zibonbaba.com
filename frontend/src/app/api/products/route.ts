@@ -6,92 +6,110 @@ import {
   resolveProductImages,
   syncProductImages
 } from '@/lib/services/productImageService';
+import { getOrSetCache, invalidatePublicCatalogCache, publicCacheHeaders } from '@/lib/cache';
 
 export async function GET(request: Request) {
+  const startedAt = Date.now();
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get('query');
-  const category = searchParams.get('category');
+  const query = (searchParams.get('query') || '').trim();
+  const category = (searchParams.get('category') || '').trim();
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '48', 10) || 48));
 
   try {
     const minVal = minPrice ? parseFloat(minPrice) : 0;
     const maxVal = maxPrice ? parseFloat(maxPrice) : 999999;
 
-    let whereClause: any = {
-      status: 'PUBLISHED',
-      store: { isApproved: true },
-      basePrice: { gte: minVal, lte: maxVal }
-    };
+    const cacheKey = `products:q=${query.toLowerCase()}:c=${category}:min=${minVal}:max=${maxVal}:p=${page}:l=${limit}`;
 
-    if (category && category !== 'All') {
-      whereClause.category = {
-        name: category
+    const { data, hit } = await getOrSetCache(cacheKey, 30_000, async () => {
+      const whereClause: any = {
+        status: 'PUBLISHED',
+        store: { isApproved: true },
+        basePrice: { gte: minVal, lte: maxVal }
       };
-    }
 
-    if (query) {
-      whereClause.OR = [
-        { name: { contains: query } },
-        { description: { contains: query } }
-      ];
-    }
+      if (category && category !== 'All') {
+        whereClause.category = {
+          name: category
+        };
+      }
 
-    const dbProducts = await prisma.product.findMany({
-      where: whereClause,
-      take: 48,
-      select: {
-        id: true,
-        name: true,
-        basePrice: true,
-        description: true,
-        store: { select: { name: true } },
-        category: { select: { name: true } },
-        images: { orderBy: { sortOrder: 'asc' } },
-        variants: {
-          select: {
-            sku: true,
-            attributes: true,
-            inventory: { select: { quantity: true } }
+      if (query) {
+        whereClause.OR = [
+          { name: { contains: query, mode: 'insensitive' } },
+          { description: { contains: query, mode: 'insensitive' } }
+        ];
+      }
+
+      const dbProducts = await prisma.product.findMany({
+        where: whereClause,
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        skip: (page - 1) * limit,
+        select: {
+          id: true,
+          name: true,
+          basePrice: true,
+          description: true,
+          store: { select: { name: true } },
+          category: { select: { name: true } },
+          images: {
+            orderBy: { sortOrder: 'asc' },
+            select: {
+              id: true,
+              imageUrl: true,
+              altText: true,
+              sortOrder: true,
+              isPrimary: true,
+              sourceType: true
+            }
+          },
+          variants: {
+            select: {
+              sku: true,
+              attributes: true,
+              inventory: { select: { quantity: true } }
+            }
           }
         }
-      }
+      });
+
+      const formattedProducts = dbProducts.map((p) => {
+        const totalStock = p.variants.reduce((total, v) => {
+          return total + v.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
+        }, 0);
+
+        const mainVariant = p.variants[0];
+        const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
+        const resolved = resolveProductImages(p);
+
+        return {
+          id: p.id,
+          name: p.name,
+          price: p.basePrice,
+          category: p.category?.name || 'Uncategorized',
+          rating: null,
+          image: resolved.primaryImage,
+          images: resolved.images,
+          gallery: resolved.gallery,
+          sku,
+          stock: totalStock,
+          vendor: p.store?.name || 'Verified Seller',
+          description: p.description || ''
+        };
+      });
+
+      return { products: formattedProducts, page, limit };
     });
 
-    const formattedProducts = dbProducts.map((p) => {
-      const totalStock = p.variants.reduce((total, v) => {
-        return total + v.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
-      }, 0);
-
-      const mainVariant = p.variants[0];
-      const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
-      const resolved = resolveProductImages(p);
-
-      return {
-        id: p.id,
-        name: p.name,
-        price: p.basePrice,
-        category: p.category?.name || 'Uncategorized',
-        rating: null,
-        image: resolved.primaryImage,
-        images: resolved.images,
-        gallery: resolved.gallery,
-        sku,
-        stock: totalStock,
-        vendor: p.store?.name || 'Verified Seller',
-        description: p.description || ''
-      };
+    const dur = Date.now() - startedAt;
+    return NextResponse.json(data, {
+      status: 200,
+      headers: publicCacheHeaders(30, 120, hit, dur)
     });
-
-    return NextResponse.json(
-      { products: formattedProducts },
-      {
-        status: 200,
-        headers: {
-          'Cache-Control': 'no-store, max-age=0'
-        }
-      }
-    );
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
@@ -174,6 +192,7 @@ export async function POST(request: Request) {
       return prod;
     });
 
+    invalidatePublicCatalogCache();
     return NextResponse.json({ message: 'SKU published successfully.', product: newProduct }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

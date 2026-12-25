@@ -6,65 +6,76 @@ import {
   resolveProductImages,
   syncProductImages
 } from '@/lib/services/productImageService';
+import { getOrSetCache, invalidatePublicCatalogCache, publicCacheHeaders } from '@/lib/cache';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const startedAt = Date.now();
   try {
     const { id } = await params;
-    const [product, reviewAgg] = await Promise.all([
-      prisma.product.findUnique({
-        where: { id },
-        include: {
-          store: true,
-          category: true,
-          images: { orderBy: { sortOrder: 'asc' } },
-          variants: {
-            include: {
-              inventory: true
+    const { data, hit } = await getOrSetCache(`product:${id}`, 30_000, async () => {
+      const [product, reviewAgg] = await Promise.all([
+        prisma.product.findUnique({
+          where: { id },
+          include: {
+            store: { select: { id: true, name: true } },
+            category: { select: { id: true, name: true } },
+            images: { orderBy: { sortOrder: 'asc' } },
+            variants: {
+              select: {
+                id: true,
+                sku: true,
+                attributes: true,
+                price: true,
+                inventory: { select: { quantity: true } }
+              }
             }
           }
-        }
-      }),
-      prisma.review.aggregate({
-        where: { productId: id },
-        _avg: { rating: true },
-        _count: { id: true }
-      })
-    ]);
+        }),
+        prisma.review.aggregate({
+          where: { productId: id },
+          _avg: { rating: true },
+          _count: { id: true }
+        })
+      ]);
 
-    if (!product) {
+      if (!product) return null;
+
+      const totalStock = product.variants.reduce((total, v) => {
+        return total + v.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
+      }, 0);
+
+      const mainVariant = product.variants[0];
+      const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
+      const resolved = resolveProductImages(product);
+
+      return {
+        id: product.id,
+        name: product.name,
+        price: product.basePrice,
+        category: product.category?.name || 'Uncategorized',
+        categoryId: product.categoryId,
+        status: product.status,
+        rating: reviewAgg._avg.rating ? Number(reviewAgg._avg.rating.toFixed(1)) : null,
+        reviewCount: reviewAgg._count.id,
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery,
+        sku,
+        stock: totalStock,
+        vendor: product.store?.name || 'Verified Seller',
+        storeId: product.storeId,
+        description: product.description || ''
+      };
+    });
+
+    if (!data) {
       return NextResponse.json({ error: 'Product not found.' }, { status: 404 });
     }
 
-    const totalStock = product.variants.reduce((total, v) => {
-      return total + v.inventory.reduce((sum, inv) => sum + inv.quantity, 0);
-    }, 0);
-
-    const mainVariant = product.variants[0];
-    const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
-    const resolved = resolveProductImages(product);
-
-    const formattedProduct = {
-      id: product.id,
-      name: product.name,
-      price: product.basePrice,
-      category: product.category?.name || 'Uncategorized',
-      categoryId: product.categoryId,
-      status: product.status,
-      rating: reviewAgg._avg.rating ? Number(reviewAgg._avg.rating.toFixed(1)) : null,
-      reviewCount: reviewAgg._count.id,
-      image: resolved.primaryImage,
-      images: resolved.images,
-      gallery: resolved.gallery,
-      sku,
-      stock: totalStock,
-      vendor: product.store?.name || 'Verified Seller',
-      storeId: product.storeId,
-      description: product.description || ''
-    };
-
+    const dur = Date.now() - startedAt;
     return NextResponse.json(
-      { product: formattedProduct },
-      { status: 200, headers: { 'Cache-Control': 'no-store, max-age=0' } }
+      { product: data },
+      { status: 200, headers: publicCacheHeaders(30, 120, hit, dur) }
     );
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -211,6 +222,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       }
     } catch (_) {}
 
+    invalidatePublicCatalogCache();
     const resolved = updatedProduct ? resolveProductImages(updatedProduct) : { primaryImage: '', images: [], gallery: [] };
 
     return NextResponse.json(
@@ -274,6 +286,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     }
 
     await prisma.product.delete({ where: { id } });
+    invalidatePublicCatalogCache();
 
     await logAdminAction(user.id, `Deleted product [${existingProduct.name}]`);
 

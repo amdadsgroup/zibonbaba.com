@@ -8,6 +8,24 @@ import {
   UserRole,
   normalizeRole
 } from '@/lib/constants/roles';
+import { deleteCached, getCached, invalidateCachePrefix, setCached } from '@/lib/cache';
+
+const AUTH_USER_CACHE_TTL_MS = 15_000; // 15s short-lived status cache (invalidated immediately on status/role mutations)
+const ROLE_PERMS_CACHE_TTL_MS = 30_000; // 30s short-lived RBAC cache
+
+export function invalidateAuthUserCache(userId?: string): void {
+  if (userId) {
+    deleteCached(`auth:user:${userId}`);
+    invalidateCachePrefix(`auth:perms:${userId}:`);
+  } else {
+    invalidateCachePrefix('auth:');
+  }
+}
+
+export function invalidateRolePermsCache(): void {
+  invalidateCachePrefix('auth:role:');
+  invalidateCachePrefix('auth:perms:');
+}
 
 const JWT_SECRET =
   process.env.JWT_SECRET ||
@@ -77,13 +95,19 @@ export async function getAuthUser(req?: Request): Promise<AuthUser | null> {
   try {
     const decoded = jwt.verify(token, getJwtSecret()) as any;
     if (decoded && decoded.id && decoded.email) {
-      // Check database to ensure user is not suspended or deleted
-      const dbUser = await prisma.user.findUnique({
-        where: { id: decoded.id },
-        select: { id: true, email: true, role: true, status: true }
-      });
+      const cacheKey = `auth:user:${decoded.id}`;
+      let dbUser = getCached<{ id: string; email: string; role: string; status: string }>(cacheKey);
 
-      if (!dbUser) return null;
+      if (!dbUser) {
+        // Check database to ensure user is not suspended or deleted
+        const fetched = await prisma.user.findUnique({
+          where: { id: decoded.id },
+          select: { id: true, email: true, role: true, status: true }
+        });
+        if (!fetched) return null;
+        dbUser = fetched;
+        setCached(cacheKey, dbUser, AUTH_USER_CACHE_TTL_MS);
+      }
 
       const userStatus = dbUser.status ? dbUser.status.toUpperCase() : 'ACTIVE';
       if (
@@ -120,6 +144,10 @@ export async function getEffectivePermissions(userId: string, roleName: string):
     return ['*'];
   }
 
+  const cacheKey = `auth:perms:${userId}:${normalizedRole}`;
+  const cached = getCached<string[]>(cacheKey);
+  if (cached) return cached;
+
   try {
     const [roleRecord, userRoles] = await Promise.all([
       prisma.role.findUnique({
@@ -144,6 +172,7 @@ export async function getEffectivePermissions(userId: string, roleName: string):
     }
     for (const ur of userRoles) {
       if (ur.role.name === UserRole.ADMIN) {
+        setCached(cacheKey, ['*'], ROLE_PERMS_CACHE_TTL_MS);
         return ['*'];
       }
       for (const rp of ur.role.permissions) {
@@ -152,13 +181,17 @@ export async function getEffectivePermissions(userId: string, roleName: string):
     }
 
     if (dbKeys.size > 0) {
-      return Array.from(dbKeys);
+      const result = Array.from(dbKeys);
+      setCached(cacheKey, result, ROLE_PERMS_CACHE_TTL_MS);
+      return result;
     }
   } catch (err) {
     console.error('Permission lookup fallback:', err);
   }
 
-  return ROLE_DEFAULT_PERMISSIONS[normalizedRole] || [];
+  const fallback = ROLE_DEFAULT_PERMISSIONS[normalizedRole] || [];
+  setCached(cacheKey, fallback, ROLE_PERMS_CACHE_TTL_MS);
+  return fallback;
 }
 
 /**
@@ -225,13 +258,19 @@ export async function requireAdminPermission(
     return { user, error: null, status: 200 };
   }
 
-  // Enforce role activation status in DB for non-ADMIN roles
+  // Enforce role activation status in DB for non-ADMIN roles (cached 30s)
   try {
-    const dbRole = await prisma.role.findUnique({
-      where: { name: normalizedRole },
-      select: { isActive: true }
-    });
-    if (dbRole && dbRole.isActive === false) {
+    const roleActiveKey = `auth:role:active:${normalizedRole}`;
+    let isActive = getCached<boolean>(roleActiveKey);
+    if (isActive === undefined) {
+      const dbRole = await prisma.role.findUnique({
+        where: { name: normalizedRole },
+        select: { isActive: true }
+      });
+      isActive = dbRole ? dbRole.isActive !== false : true;
+      setCached(roleActiveKey, isActive, ROLE_PERMS_CACHE_TTL_MS);
+    }
+    if (isActive === false) {
       return {
         user,
         error: `Access Denied. Role '${normalizedRole}' is currently deactivated.`,
