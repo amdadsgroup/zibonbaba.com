@@ -19,15 +19,16 @@ export type AdminModule =
   | 'flash-sales'
   | 'banners'
   | 'notifications'
+  | 'support'
+  | 'cms'
   | 'reports'
   | 'admin-users'
   | 'roles'
   | 'audit'
   | 'security'
-  | 'settings'
-  | 'future';
+  | 'settings';
 
-export type DateRange = 'today' | 'yesterday' | '7d' | '30d' | 'this_month' | 'custom';
+export type DateRange = 'today' | 'yesterday' | '7d' | '30d' | 'this_month' | 'year' | 'custom';
 
 export interface KPIStats {
   totalRevenue: number;
@@ -41,12 +42,22 @@ export interface KPIStats {
   pendingVendors: number;
   totalResellers: number;
   totalDeliveryMen: number;
+  totalDeliveryRiders?: number;
+  totalDeliveryManagers?: number;
   totalStaff: number;
   totalProducts: number;
+  approvedProducts?: number;
   pendingProducts: number;
+  lowStockProducts?: number;
+  openTickets?: number;
+  refundRequestsCount?: number;
   pendingWithdrawals: number;
+  pendingWithdrawalsAmount?: number;
   pendingVerifications: number;
   platformCommission: number;
+  sellerEarningsTotal?: number;
+  resellerEarningsTotal?: number;
+  deliveryPaymentsTotal?: number;
   commissionGrowth: number;
   orderStatusCounts: {
     pending: number;

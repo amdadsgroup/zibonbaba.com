@@ -48,8 +48,6 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
   const [codMaxLimit, setCodMaxLimit] = useState('20000');
   const [sslcommerzEnabled, setSslcommerzEnabled] = useState(true);
   const [sslcommerzSandbox, setSslcommerzSandbox] = useState(true);
-  const [sslStoreId, setSslStoreId] = useState('zibonbaba_sandbox');
-  const [sslStorePass, setSslStorePass] = useState('••••••••••••');
   const [bkashEnabled, setBkashEnabled] = useState(true);
   const [bkashSandbox, setBkashSandbox] = useState(true);
 
@@ -489,26 +487,11 @@ export function SettingsModule({ onSaveSettings }: SettingsModuleProps) {
                     />
                   </div>
                   {sslcommerzEnabled && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">Store ID</label>
-                        <input
-                          type="text"
-                          value={sslStoreId}
-                          onChange={(e) => setSslStoreId(e.target.value)}
-                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">Store Password</label>
-                        <input
-                          type="password"
-                          value={sslStorePass}
-                          onChange={(e) => setSslStorePass(e.target.value)}
-                          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg font-mono"
-                        />
-                      </div>
-                      <div className="md:col-span-2 flex items-center gap-2">
+                    <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                        Gateway merchant credentials (`SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASS`) are managed securely via server environment variables and are never exposed in the browser.
+                      </p>
+                      <div className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           id="sslSandbox"

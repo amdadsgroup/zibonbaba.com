@@ -155,30 +155,33 @@ export default function DashboardModule({
       target: 'reports' as AdminModule
     },
     {
-      title: 'Verified Payments',
-      value: `৳${verifiedPaymentsTotal.toLocaleString()}`,
-      sub: `${verifiedTransactionsCount} verified transaction(s)`,
-      icon: ShieldCheck,
-      target: 'payments' as AdminModule
-    },
-    {
-      title: 'Platform Commission',
+      title: 'Platform Revenue',
       value: `৳${safeStats.platformCommission.toLocaleString()}`,
-      sub: `৳${completedPayoutsAmount.toLocaleString()} payouts completed`,
+      sub: `Verified payments: ৳${verifiedPaymentsTotal.toLocaleString()} (${verifiedTransactionsCount})`,
       icon: Percent,
       target: 'commissions' as AdminModule
     },
     {
-      title: 'Pending Approvals',
+      title: 'Ecosystem Payouts & Earnings',
+      value: `৳${Number(safeStats.sellerEarningsTotal || 0).toLocaleString()}`,
+      sub: `Resellers ৳${Number(safeStats.resellerEarningsTotal || 0).toLocaleString()} · Delivery ৳${Number(safeStats.deliveryPaymentsTotal || 0).toLocaleString()}`,
+      icon: ShieldCheck,
+      target: 'payments' as AdminModule
+    },
+    {
+      title: 'Pending Tasks & Alerts',
       value: (
         safeStats.pendingVendors +
         safeStats.pendingProducts +
         safeStats.pendingVerifications +
-        safeStats.pendingWithdrawals
+        safeStats.pendingWithdrawals +
+        (safeStats.lowStockProducts || 0) +
+        (safeStats.openTickets || 0) +
+        (safeStats.refundRequestsCount || 0)
       ).toLocaleString(),
-      sub: `${safeStats.pendingWithdrawals} withdrawals · ${safeStats.pendingVerifications} KYC`,
+      sub: `${safeStats.lowStockProducts || 0} low stock · ${safeStats.openTickets || 0} tickets · ${safeStats.refundRequestsCount || 0} refunds`,
       icon: Clock,
-      target: 'product-approval' as AdminModule
+      target: 'support' as AdminModule
     }
   ];
 

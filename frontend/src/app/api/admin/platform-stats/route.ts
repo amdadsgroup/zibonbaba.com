@@ -10,6 +10,50 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
 
+    const { searchParams } = new URL(request.url);
+    const range = (searchParams.get('range') || '30d').toLowerCase();
+    const fromParam = searchParams.get('from');
+    const toParam = searchParams.get('to');
+
+    const now = new Date();
+    let periodStart: Date | null = null;
+    let periodEnd: Date = now;
+
+    if (range === 'today') {
+      periodStart = new Date(now);
+      periodStart.setHours(0, 0, 0, 0);
+    } else if (range === 'yesterday') {
+      periodStart = new Date(now);
+      periodStart.setDate(periodStart.getDate() - 1);
+      periodStart.setHours(0, 0, 0, 0);
+      periodEnd = new Date(periodStart);
+      periodEnd.setHours(23, 59, 59, 999);
+    } else if (range === '7d') {
+      periodStart = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+      periodStart.setHours(0, 0, 0, 0);
+    } else if (range === '30d') {
+      periodStart = new Date(now.getTime() - 29 * 24 * 60 * 60 * 1000);
+      periodStart.setHours(0, 0, 0, 0);
+    } else if (range === 'this_month') {
+      periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (range === 'year') {
+      periodStart = new Date(now.getFullYear(), 0, 1);
+    } else if (range === 'custom' && fromParam) {
+      const parsedFrom = new Date(fromParam);
+      if (!isNaN(parsedFrom.getTime())) periodStart = parsedFrom;
+      if (toParam) {
+        const parsedTo = new Date(toParam);
+        if (!isNaN(parsedTo.getTime())) {
+          parsedTo.setHours(23, 59, 59, 999);
+          periodEnd = parsedTo;
+        }
+      }
+    }
+
+    const orderDateFilter = periodStart
+      ? { createdAt: { gte: periodStart, lte: periodEnd } }
+      : {};
+
     const sevenDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
     sevenDaysAgo.setHours(0, 0, 0, 0);
 
@@ -24,11 +68,14 @@ export async function GET(request: Request) {
       totalProducts,
       approvedProducts,
       pendingProducts,
+      lowStockProducts,
       totalCategories,
       totalStores,
       approvedStores,
       pendingStores,
       pendingVerifications,
+      openTickets,
+      refundRequestsCount,
       totalWarehouses,
       verifiedPaymentsAgg,
       pendingWithdrawalsAgg,
@@ -40,29 +87,33 @@ export async function GET(request: Request) {
       prisma.user.count(),
       prisma.user.count({ where: { role: 'CUSTOMER', status: 'ACTIVE' } }),
       prisma.user.groupBy({ by: ['role'], _count: { id: true } }),
-      prisma.order.count(),
+      prisma.order.count({ where: orderDateFilter }),
       prisma.order.aggregate({
+        where: orderDateFilter,
         _sum: { total: true },
         _avg: { total: true },
         _count: { id: true }
       }),
-      prisma.order.groupBy({ by: ['status'], _count: { id: true } }),
+      prisma.order.groupBy({ by: ['status'], where: orderDateFilter, _count: { id: true } }),
       prisma.order.findMany({
-        where: { createdAt: { gte: sevenDaysAgo } },
+        where: { createdAt: { gte: periodStart && periodStart > sevenDaysAgo ? periodStart : sevenDaysAgo, lte: periodEnd } },
         select: { createdAt: true, total: true },
         orderBy: { createdAt: 'asc' }
       }),
       prisma.product.count(),
       prisma.product.count({ where: { status: 'PUBLISHED' } }),
       prisma.product.count({ where: { status: 'PENDING_APPROVAL' } }),
+      prisma.inventory.count({ where: { quantity: { lte: 5 } } }),
       prisma.category.count(),
       prisma.store.count(),
       prisma.store.count({ where: { isApproved: true } }),
       prisma.store.count({ where: { isApproved: false } }),
       prisma.verificationRequest.count({ where: { status: 'PENDING' } }),
+      prisma.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+      prisma.order.count({ where: { ...orderDateFilter, status: { in: ['RETURNED', 'REFUNDED'] } } }),
       prisma.warehouse.count(),
       prisma.payment.aggregate({
-        where: { status: 'VERIFIED' },
+        where: { status: 'VERIFIED', ...orderDateFilter },
         _sum: { amount: true },
         _count: { id: true }
       }),
@@ -79,6 +130,7 @@ export async function GET(request: Request) {
       prisma.deliveryAssignment.groupBy({ by: ['status'], _count: { id: true } }),
       prisma.financialLedgerEntry.groupBy({
         by: ['ledgerCategory'],
+        where: orderDateFilter,
         _sum: { amount: true },
         _count: { id: true }
       }),
@@ -196,11 +248,16 @@ export async function GET(request: Request) {
         totalProducts,
         approvedProducts,
         pendingProducts,
+        lowStockProducts,
         totalCategories,
         totalStores,
         approvedStores,
         pendingStores,
         pendingVerifications,
+        openTickets,
+        refundRequestsCount,
+        totalDeliveryRiders: (roleCounts['DELIVERY_MAN'] || 0) + (roleCounts['COURIER'] || 0),
+        totalDeliveryManagers: roleCounts['DELIVERY_MANAGER'] || 0,
         pendingWithdrawals: pendingWithdrawalsAgg._count.id,
         pendingWithdrawalsAmount: Number(pendingWithdrawalsAgg._sum.amount || 0),
         completedPayoutsCount: completedWithdrawalsAgg._count.id,
@@ -208,9 +265,16 @@ export async function GET(request: Request) {
         verifiedTransactionsCount: verifiedPaymentsAgg._count.id,
         verifiedPaymentsTotal: Number(verifiedPaymentsAgg._sum.amount || 0),
         platformCommission: totalCommissionLedger,
+        sellerEarningsTotal: ledgerByCat['VENDOR_EARNINGS']?.total || 0,
+        deliveryPaymentsTotal: ledgerByCat['DELIVERY_EARNINGS']?.total || 0,
         hierarchyCommissionTotal: ledgerByCat['HIERARCHY_COMMISSION']?.total || 0,
         resellerEarningsTotal: ledgerByCat['RESELLER_EARNINGS']?.total || 0,
         totalWarehouses
+      },
+      period: {
+        range,
+        from: periodStart ? periodStart.toISOString() : null,
+        to: periodEnd.toISOString()
       },
       deliveryPerformance: {
         active: totalActiveDelivery,

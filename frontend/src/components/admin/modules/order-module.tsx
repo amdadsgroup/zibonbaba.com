@@ -28,6 +28,7 @@ import { OrderItem } from '../types';
 interface OrderModuleProps {
   orders: OrderItem[];
   isLoading: boolean;
+  initialStatusFilter?: string;
   onUpdateStatus: (orderId: string, status: string) => Promise<void>;
   onRefresh: () => void;
 }
@@ -35,13 +36,19 @@ interface OrderModuleProps {
 export default function OrderModule({
   orders,
   isLoading,
+  initialStatusFilter = 'ALL',
   onUpdateStatus,
   onRefresh
 }: OrderModuleProps) {
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter);
   const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [transitionError, setTransitionError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setStatusFilter(initialStatusFilter);
+  }, [initialStatusFilter]);
 
   const filteredOrders = orders.filter((o) => {
     const matchesSearch =
@@ -60,9 +67,12 @@ export default function OrderModule({
   const handleStatusChange = async (newStatus: string) => {
     if (!selectedOrder) return;
     setIsUpdating(true);
+    setTransitionError(null);
     try {
       await onUpdateStatus(selectedOrder.id, newStatus);
       setSelectedOrder({ ...selectedOrder, status: newStatus as any });
+    } catch (err: any) {
+      setTransitionError(err?.message || 'Status transition rejected by server validation.');
     } finally {
       setIsUpdating(false);
     }
@@ -125,7 +135,7 @@ export default function OrderModule({
 
         {/* Status Filter Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto p-1 bg-neutral-100 rounded-xl text-xs font-bold text-neutral-600 shrink-0">
-          {['ALL', 'PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'].map((st) => (
+          {['ALL', 'PENDING', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'RETURNED', 'REFUNDED'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
@@ -328,9 +338,14 @@ export default function OrderModule({
                       <option value="SHIPPED">SHIPPED (Handed to courier rider)</option>
                       <option value="DELIVERED">DELIVERED (Customer received goods)</option>
                       <option value="CANCELLED">CANCELLED (Order aborted)</option>
+                      <option value="RETURNED">RETURNED (Item returned by customer)</option>
+                      <option value="REFUNDED">REFUNDED (Payment refunded)</option>
                     </select>
                     {isUpdating && <span className="text-xs text-amber-700 font-bold">Updating...</span>}
                   </div>
+                  {transitionError && (
+                    <p className="text-[11px] font-semibold text-rose-700 mt-2">{transitionError}</p>
+                  )}
                 </div>
 
                 {/* Customer & Shipping Details */}
@@ -342,7 +357,7 @@ export default function OrderModule({
                     <div className="font-bold text-neutral-900">{selectedOrder.customerName}</div>
                     <div className="text-[11px] text-neutral-500">{selectedOrder.customerEmail}</div>
                     <div className="text-[11px] text-neutral-500 font-mono mt-1">
-                      {selectedOrder.customerPhone || '01700-000000'}
+                      {selectedOrder.customerPhone || 'Not provided'}
                     </div>
                   </div>
 
@@ -363,7 +378,7 @@ export default function OrderModule({
                     Delivery Address
                   </span>
                   <p className="font-semibold text-neutral-800">
-                    {selectedOrder.shippingAddress || 'Gulshan-2, Dhaka-1212, Bangladesh'}
+                    {selectedOrder.shippingAddress || 'Not provided'}
                   </p>
                 </div>
 
@@ -371,11 +386,11 @@ export default function OrderModule({
                 <div className="border border-neutral-200 rounded-xl p-4 bg-white space-y-2 text-xs">
                   <div className="flex items-center justify-between text-neutral-600">
                     <span>Subtotal</span>
-                    <span className="font-semibold">৳{(selectedOrder.total - 60).toLocaleString()}</span>
+                    <span className="font-semibold">৳{Number(selectedOrder.subTotal ?? selectedOrder.total ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between text-neutral-600">
                     <span>Shipping Courier Fee</span>
-                    <span className="font-semibold">৳60</span>
+                    <span className="font-semibold">৳{Number(selectedOrder.shippingFee ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between text-neutral-900 font-black text-sm pt-2 border-t border-neutral-100">
                     <span>Total Amount Charged</span>

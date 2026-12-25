@@ -23,59 +23,88 @@ interface ReportsModuleProps {
   vendors?: VendorItem[];
   customers?: CustomerItem[];
   products?: ProductItem[];
+  platformCommission?: number;
+  sellerEarnings?: number;
 }
 
 export function ReportsModule({
   orders = [],
   vendors = [],
   customers = [],
-  products = []
+  products = [],
+  platformCommission = 0,
+  sellerEarnings = 0
 }: ReportsModuleProps) {
   const [reportType, setReportType] = useState<'sales' | 'vendors' | 'products' | 'customers'>('sales');
-  const [dateRange, setDateRange] = useState<DateRange>('30d');
   const [isExporting, setIsExporting] = useState(false);
 
-  // Calculations
+  // Genuine Database Calculations (no invented fixed commission assumptions)
   const totalSalesVolume = orders.reduce((acc, curr) => acc + (curr.total || 0), 0);
-  const totalCommission = totalSalesVolume * 0.08; // 8% avg rate
-  const vendorPayouts = totalSalesVolume - totalCommission;
+  const totalCommission = Number(platformCommission || 0);
+  const vendorPayouts = Number(sellerEarnings || 0);
   const avgOrderValue = orders.length > 0 ? totalSalesVolume / orders.length : 0;
+
+  const buildRows = (): { headers: string[]; rows: Array<Array<string | number>> } => {
+    if (reportType === 'sales') {
+      return {
+        headers: ['Order ID', 'Customer', 'Store', 'Amount (BDT)', 'Payment', 'Status', 'Date'],
+        rows: orders.map((o) => [o.id, o.customerName, o.storeName, o.total, o.paymentMethod, o.status, o.createdAt])
+      };
+    }
+    if (reportType === 'vendors') {
+      return {
+        headers: ['Store Name', 'Owner', 'Revenue (BDT)', 'Orders', 'Rating', 'Status'],
+        rows: vendors.map((v) => [v.storeName, v.ownerName, v.revenue, v.ordersCount, v.rating || 'N/A', v.status])
+      };
+    }
+    if (reportType === 'products') {
+      return {
+        headers: ['SKU', 'Product Name', 'Vendor', 'Price (BDT)', 'Stock', 'Sales', 'Status'],
+        rows: products.map((p) => [p.sku, p.name, p.vendorName, p.price, p.stock, p.salesCount, p.status])
+      };
+    }
+    return {
+      headers: ['Customer Name', 'Email', 'Phone', 'Orders', 'Total Spent (BDT)', 'Status'],
+      rows: customers.map((c) => [c.name, c.email, c.phone, c.ordersCount, c.totalSpent, c.status])
+    };
+  };
 
   const handleExportCSV = () => {
     setIsExporting(true);
-    let csvContent = "data:text/csv;charset=utf-8,";
-
-    if (reportType === 'sales') {
-      csvContent += "Order ID,Customer,Store,Amount,Status,Date\n";
-      orders.forEach(o => {
-        csvContent += `"${o.id}","${o.customerName}","${o.storeName}",${o.total},"${o.status}","${o.createdAt}"\n`;
-      });
-    } else if (reportType === 'vendors') {
-      csvContent += "Store Name,Owner,Revenue,Orders Count,Rating,Status\n";
-      vendors.forEach(v => {
-        csvContent += `"${v.storeName}","${v.ownerName}",${v.revenue},${v.ordersCount},${v.rating},"${v.status}"\n`;
-      });
-    } else if (reportType === 'products') {
-      csvContent += "SKU,Product Name,Vendor,Price,Stock,Sales,Status\n";
-      products.forEach(p => {
-        csvContent += `"${p.sku}","${p.name}","${p.vendorName}",${p.price},${p.stock},${p.salesCount},"${p.status}"\n`;
-      });
-    } else {
-      csvContent += "Customer Name,Email,Phone,Orders Count,Total Spent,Status\n";
-      customers.forEach(c => {
-        csvContent += `"${c.name}","${c.email}","${c.phone}",${c.ordersCount},${c.totalSpent},"${c.status}"\n`;
-      });
-    }
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `zibonbaba_${reportType}_report_${new Date().toISOString().slice(0,10)}.csv`);
+    const { headers, rows } = buildRows();
+    const escapeCell = (val: string | number) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const csv = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `zibonbaba_${reportType}_report_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setTimeout(() => setIsExporting(false), 500);
+  };
 
-    setTimeout(() => setIsExporting(false), 1000);
+  const handleExportExcel = () => {
+    setIsExporting(true);
+    const { headers, rows } = buildRows();
+    const htmlTable =
+      `<table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+      rows
+        .map((r) => `<tr>${r.map((c) => `<td>${String(c ?? '').replace(/</g, '&lt;')}</td>`).join('')}</tr>`)
+        .join('') +
+      '</tbody></table>';
+    const blob = new Blob([htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `zibonbaba_${reportType}_report_${new Date().toISOString().slice(0, 10)}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    setTimeout(() => setIsExporting(false), 500);
   };
 
   const handlePrint = () => {
@@ -94,12 +123,19 @@ export function ReportsModule({
             Audit-grade performance metrics, settlement sheets, and CSV exports for Zibonbaba.com
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handlePrint}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 glass-secondary border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"
           >
-            <Printer className="w-3.5 h-3.5" /> Print Statement
+            <Printer className="w-3.5 h-3.5" /> Print / PDF
+          </button>
+          <button
+            onClick={handleExportExcel}
+            disabled={isExporting}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors shadow-sm disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" /> Export Excel
           </button>
           <button
             onClick={handleExportCSV}
@@ -262,7 +298,9 @@ export function ReportsModule({
                     <td className="py-2.5 px-4 text-slate-600">{v.ownerName}</td>
                     <td className="py-2.5 px-4 text-right font-bold text-emerald-600">৳{v.revenue?.toLocaleString()}</td>
                     <td className="py-2.5 px-4 text-right font-medium">{v.ordersCount}</td>
-                    <td className="py-2.5 px-4 text-amber-500 font-bold">{v.rating || 5.0} ★</td>
+                    <td className="py-2.5 px-4 text-amber-600 font-bold">
+                      {v.rating ? `${v.rating} ★` : 'No ratings'}
+                    </td>
                     <td className="py-2.5 px-4">
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-800">
                         {v.status}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import {
   Users,
   UserPlus,
@@ -928,9 +929,17 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
                 <h3 className="text-base font-black text-slate-900">{inspectingUser.name || inspectingUser.email}</h3>
                 <p className="text-slate-500 font-mono">{inspectingUser.id}</p>
               </div>
-              <button onClick={() => setInspectingUser(null)} className="p-1.5 rounded-lg hover:bg-slate-100">
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/admin/users/${inspectingUser.id}`}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#FFC107] hover:bg-[#FFB800] text-neutral-900 font-bold text-[11px]"
+                >
+                  Full Profile →
+                </Link>
+                <button onClick={() => setInspectingUser(null)} className="p-1.5 rounded-lg hover:bg-slate-100">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

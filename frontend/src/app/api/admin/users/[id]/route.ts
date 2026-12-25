@@ -15,23 +15,56 @@ export async function GET(
 
     const { id } = await params;
 
-    const user = await prisma.user.findUnique({
-      where: { id },
-      include: {
-        profile: true,
-        stores: true,
-        orders: {
-          take: 10,
-          orderBy: { createdAt: 'desc' },
-          include: { items: true }
-        },
-        loginHistory: {
-          take: 10,
-          orderBy: { createdAt: 'desc' }
-        },
-        addresses: true
-      }
-    });
+    const [user, auditLogs, tickets, referralAttributions] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id },
+        include: {
+          profile: true,
+          stores: {
+            include: { _count: { select: { products: true, orders: true } } }
+          },
+          orders: {
+            take: 15,
+            orderBy: { createdAt: 'desc' },
+            include: { items: true, store: { select: { name: true } } }
+          },
+          walletTransactions: {
+            take: 15,
+            orderBy: { createdAt: 'desc' }
+          },
+          sessions: {
+            take: 10,
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, ipAddress: true, userAgent: true, expiresAt: true, createdAt: true }
+          },
+          loginHistory: {
+            take: 15,
+            orderBy: { createdAt: 'desc' }
+          },
+          userRoles: {
+            include: { role: { include: { permissions: { include: { permission: true } } } } }
+          },
+          resellerProfile: true,
+          deliveryProfile: true,
+          addresses: true
+        }
+      }),
+      prisma.auditLog.findMany({
+        where: { userId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 20
+      }),
+      prisma.supportTicket.findMany({
+        where: { creatorId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 10
+      }),
+      prisma.referralAttribution.findMany({
+        where: { referrerUserId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 15
+      })
+    ]);
 
     if (!user) {
       return NextResponse.json({ error: 'User not found.' }, { status: 404 });
@@ -45,13 +78,31 @@ export async function GET(
         phone: user.phone,
         role: user.role === 'SUPER_ADMIN' ? 'ADMIN' : user.role,
         status: user.status,
-        name: user.profile?.fullName,
+        name: user.profile?.fullName || user.email.split('@')[0],
+        bio: user.profile?.bio || null,
+        referralCode: user.referralCode || null,
+        emailVerifiedAt: user.emailVerifiedAt,
+        lastLoginAt: user.lastLoginAt,
+        suspendedAt: user.suspendedAt,
+        suspendedReason: user.suspendedReason,
         walletBalance: user.walletBalance,
         loyaltyPoints: user.loyaltyPoints,
         stores: user.stores,
         orders: user.orders,
+        walletTransactions: user.walletTransactions,
+        sessions: user.sessions,
         loginHistory: user.loginHistory,
+        userRoles: user.userRoles.map((ur) => ({
+          roleId: ur.roleId,
+          roleName: ur.role.name,
+          permissions: ur.role.permissions.map((p) => p.permission.key)
+        })),
+        resellerProfile: user.resellerProfile,
+        deliveryProfile: user.deliveryProfile,
         addresses: user.addresses,
+        tickets,
+        referrals: referralAttributions,
+        auditLogs,
         createdAt: user.createdAt
       }
     });

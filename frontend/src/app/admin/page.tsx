@@ -43,7 +43,8 @@ import { AuditModule } from '@/components/admin/modules/audit-module';
 import { SecurityModule } from '@/components/admin/modules/security-module';
 import { NotificationModule } from '@/components/admin/modules/notification-module';
 import { SettingsModule } from '@/components/admin/modules/settings-module';
-import { FuturePreviewModule } from '@/components/admin/modules/future-preview-module';
+import { SupportModule } from '@/components/admin/modules/support-module';
+import { CmsModule } from '@/components/admin/modules/cms-module';
 
 import { Loader2 } from 'lucide-react';
 
@@ -56,6 +57,9 @@ function AdminContent() {
 
   const [activeModule, setActiveModule] = useState<AdminModule>(tabParam);
   const [dateRange, setDateRange] = useState<DateRange>('30d');
+  const [customDateFrom, setCustomDateFrom] = useState('');
+  const [customDateTo, setCustomDateTo] = useState('');
+  const [userPermissions, setUserPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -147,8 +151,13 @@ function AdminContent() {
       setLoading(true);
       setFetchError(null);
 
+      const statsParams = new URLSearchParams({ range: dateRange });
+      if (dateRange === 'custom' && customDateFrom) statsParams.set('from', customDateFrom);
+      if (dateRange === 'custom' && customDateTo) statsParams.set('to', customDateTo);
+
       const [
         statsRes,
+        permsRes,
         sellersRes,
         usersRes,
         productsRes,
@@ -157,10 +166,11 @@ function AdminContent() {
         brandsRes,
         logsRes
       ] = await Promise.allSettled([
-        fetch('/api/admin/platform-stats', { headers }).then(async (r) => ({
+        fetch(`/api/admin/platform-stats?${statsParams.toString()}`, { headers }).then(async (r) => ({
           ok: r.ok,
           data: await r.json().catch(() => null)
         })),
+        fetch('/api/admin/me/permissions', { headers }).then((r) => (r.ok ? r.json() : null)),
         fetch('/api/admin/sellers', { headers }).then((r) => (r.ok ? r.json() : null)),
         fetch('/api/admin/users?limit=200', { headers }).then((r) => (r.ok ? r.json() : null)),
         fetch('/api/admin/products', { headers }).then((r) => (r.ok ? r.json() : null)),
@@ -169,6 +179,10 @@ function AdminContent() {
         fetch('/api/brands').then((r) => (r.ok ? r.json() : null)),
         fetch('/api/admin/audit-logs', { headers }).then((r) => (r.ok ? r.json() : null))
       ]);
+
+      if (permsRes.status === 'fulfilled' && Array.isArray(permsRes.value?.permissions)) {
+        setUserPermissions(permsRes.value.permissions);
+      }
 
       if (statsRes.status === 'fulfilled') {
         if (statsRes.value.ok && statsRes.value.data?.overview) {
@@ -301,7 +315,7 @@ function AdminContent() {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, dateRange, customDateFrom, customDateTo]);
 
   useEffect(() => {
     if (authChecked) {
@@ -334,13 +348,23 @@ function AdminContent() {
     pendingVendors: platformOverview?.pendingStores ?? vendors.filter((v) => !v.isApproved).length,
     totalResellers: platformOverview?.totalResellers ?? 0,
     totalDeliveryMen: platformOverview?.totalDeliveryMen ?? 0,
+    totalDeliveryRiders: platformOverview?.totalDeliveryRiders ?? 0,
+    totalDeliveryManagers: platformOverview?.totalDeliveryManagers ?? 0,
     totalStaff: platformOverview?.totalStaff ?? adminUsers.length,
     totalProducts: platformOverview?.totalProducts ?? products.length,
+    approvedProducts: platformOverview?.approvedProducts ?? 0,
     pendingProducts:
       platformOverview?.pendingProducts ?? products.filter((p) => p.status === 'PENDING_APPROVAL').length,
+    lowStockProducts: platformOverview?.lowStockProducts ?? 0,
+    openTickets: platformOverview?.openTickets ?? 0,
+    refundRequestsCount: platformOverview?.refundRequestsCount ?? 0,
     pendingWithdrawals: platformOverview?.pendingWithdrawals ?? 0,
+    pendingWithdrawalsAmount: platformOverview?.pendingWithdrawalsAmount ?? 0,
     pendingVerifications: platformOverview?.pendingVerifications ?? 0,
     platformCommission: platformOverview?.platformCommission ?? 0,
+    sellerEarningsTotal: platformOverview?.sellerEarningsTotal ?? 0,
+    resellerEarningsTotal: platformOverview?.resellerEarningsTotal ?? 0,
+    deliveryPaymentsTotal: platformOverview?.deliveryPaymentsTotal ?? 0,
     commissionGrowth: 0,
     orderStatusCounts: {
       pending: platformOverview?.pendingOrders ?? orders.filter((o) => o.status === 'PENDING').length,
@@ -434,7 +458,11 @@ function AdminContent() {
       headers: getHeaders(),
       body: JSON.stringify({ orderId, status })
     });
-    if (res.ok) await fetchData();
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to transition order status.');
+    }
+    await fetchData();
   };
 
   const handleAddCategory = async (cat: Partial<CategoryItem>) => {
@@ -474,13 +502,21 @@ function AdminContent() {
       onSelectModule={handleSelectModule}
       dateRange={dateRange}
       onDateRangeChange={setDateRange}
+      customDateFrom={customDateFrom}
+      customDateTo={customDateTo}
+      onCustomDateChange={(f, t) => {
+        setCustomDateFrom(f);
+        setCustomDateTo(t);
+      }}
       adminUser={adminUser}
+      userPermissions={userPermissions}
       onLogout={() => {
         logout();
         router.push('/admin/login');
       }}
       pendingApprovalsCount={kpiStats.pendingVendors + kpiStats.pendingProducts}
       pendingOrdersCount={kpiStats.orderStatusCounts.pending}
+      openTicketsCount={kpiStats.openTickets || 0}
     >
       {activeModule === 'dashboard' && (
         <DashboardModule
@@ -574,6 +610,7 @@ function AdminContent() {
         <OrderModule
           orders={orders}
           isLoading={loading}
+          initialStatusFilter={activeModule === 'refunds' ? 'RETURNED' : 'ALL'}
           onUpdateStatus={handleUpdateOrderStatus}
           onRefresh={fetchData}
         />
@@ -618,8 +655,14 @@ function AdminContent() {
           vendors={vendors}
           customers={customers}
           products={products}
+          platformCommission={kpiStats.platformCommission}
+          sellerEarnings={kpiStats.sellerEarningsTotal || 0}
         />
       )}
+
+      {activeModule === 'support' && <SupportModule onRefresh={fetchData} />}
+
+      {activeModule === 'cms' && <CmsModule />}
 
       {activeModule === 'audit' && <AuditModule logs={auditLogs} />}
 
@@ -628,8 +671,6 @@ function AdminContent() {
       {activeModule === 'notifications' && <NotificationModule />}
 
       {activeModule === 'settings' && <SettingsModule />}
-
-      {activeModule === 'future' && <FuturePreviewModule />}
     </AdminLayout>
   );
 }

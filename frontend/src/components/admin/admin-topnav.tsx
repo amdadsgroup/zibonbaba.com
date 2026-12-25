@@ -178,8 +178,28 @@ export default function AdminTopNav({
                 }}
                 className="w-full text-left px-3.5 py-2 hover:bg-neutral-50 hover:text-neutral-900 flex items-center justify-between"
               >
-                <span>Invite Admin</span>
+                <span>Add User / Staff</span>
                 <span className="text-[10px] text-neutral-400 font-mono">U</span>
+              </button>
+              <button
+                onClick={() => {
+                  onNavigate('cms');
+                  setQuickActionOpen(false);
+                }}
+                className="w-full text-left px-3.5 py-2 hover:bg-neutral-50 hover:text-neutral-900 flex items-center justify-between"
+              >
+                <span>Edit Website CMS</span>
+                <span className="text-[10px] text-neutral-400 font-mono">W</span>
+              </button>
+              <button
+                onClick={() => {
+                  onNavigate('support');
+                  setQuickActionOpen(false);
+                }}
+                className="w-full text-left px-3.5 py-2 hover:bg-neutral-50 hover:text-neutral-900 flex items-center justify-between"
+              >
+                <span>Support Queue</span>
+                <span className="text-[10px] text-neutral-400 font-mono">S</span>
               </button>
             </div>
           )}
