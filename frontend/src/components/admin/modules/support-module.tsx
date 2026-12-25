@@ -66,20 +66,17 @@ export function SupportModule({ onRefresh }: { onRefresh?: () => void }) {
       }
       const list: SupportTicketRow[] = Array.isArray(data?.tickets) ? data.tickets : [];
       setTickets(list);
-      if (selected) {
-        const refreshed = list.find((t) => t.id === selected.id) || null;
-        setSelected(refreshed);
-      }
+      setSelected((prev) => (prev ? list.find((t) => t.id === prev.id) || null : null));
     } catch {
       setError('Network error while loading support tickets.');
     } finally {
       setLoading(false);
     }
-  }, [selected?.id]);
+  }, []);
 
   useEffect(() => {
     loadTickets();
-  }, []);
+  }, [loadTickets]);
 
   const handleUpdateTicket = async (ticketId: string, nextStatus: string, reply?: string) => {
     setSubmitting(true);

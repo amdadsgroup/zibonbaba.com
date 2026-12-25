@@ -135,14 +135,6 @@ export default function AdminSidebar({
     });
   };
 
-  const canSee = (perm?: string) => {
-    if (!perm) return true;
-    const normalized = (userRole || '').toUpperCase();
-    if (normalized === 'ADMIN' || normalized === 'SUPER_ADMIN') return true;
-    if (userPermissions.length === 0) return true;
-    return userPermissions.includes(perm);
-  };
-
   const navigationGroups: NavGroup[] = useMemo(
     () => [
       {
@@ -260,12 +252,19 @@ export default function AdminSidebar({
 
   const filteredGroups = useMemo(() => {
     const q = navSearch.trim().toLowerCase();
+    const normalizedRole = (userRole || '').toUpperCase();
+    const isAllowed = (perm?: string) => {
+      if (!perm) return true;
+      if (normalizedRole === 'ADMIN' || normalizedRole === 'SUPER_ADMIN') return true;
+      if (userPermissions.length === 0) return true;
+      return userPermissions.includes(perm);
+    };
     return navigationGroups
       .map((grp) => ({
         ...grp,
         items: grp.items.filter(
           (it) =>
-            canSee(it.requiredPermission) &&
+            isAllowed(it.requiredPermission) &&
             (!q || it.label.toLowerCase().includes(q) || grp.group.toLowerCase().includes(q))
         )
       }))

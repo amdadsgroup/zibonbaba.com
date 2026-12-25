@@ -86,9 +86,14 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Zibonbaba" />
       </head>
       <body className={`flex flex-col min-h-screen zb-ambient-bg text-[#1F2937] ${inter.className}`}>
-        <LayoutClient>
-          {children}
-        </LayoutClient>
+        <a href="#main-content" className="skip-to-content">
+          Skip to main content
+        </a>
+        <div id="main-content" className="flex flex-col min-h-screen flex-1">
+          <LayoutClient>
+            {children}
+          </LayoutClient>
+        </div>
       </body>
     </html>
   );

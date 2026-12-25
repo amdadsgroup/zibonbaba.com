@@ -52,6 +52,37 @@
   h1, h2, h3, .heading-tight {
     letter-spacing: -0.025em;
   }
+
+  /* Accessible Keyboard Focus Rings */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--zb-primary-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Skip to main content accessibility link */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--zb-primary);
+  color: var(--zb-ink);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: var(--zb-glass-shadow-elevated);
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus {
+  top: 12px;
 }
 
 /* Zero Horizontal Overflow Safeguard */
@@ -286,31 +317,7 @@ html, body {
   animation: shimmer 1.5s infinite;
 }
 
-/* Enterprise Design Tokens & Utilities */
-:root {
-  --color-brand-amber: #FFB800;
-  --color-slate-950: #090D16;
-  --color-slate-900: #0F172A;
-  --color-slate-850: #141E33;
-  --color-slate-800: #1E293B;
-  --color-slate-400: #94A3B8;
-  --color-slate-200: #E2E8F0;
-}
-
-.glass-panel {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-card {
-  background: rgba(30, 41, 59, 0.5);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-}
-
+/* Semantic Glow Utilities */
 .glow-amber {
   box-shadow: 0 0 25px -5px rgba(255, 184, 0, 0.25);
 }

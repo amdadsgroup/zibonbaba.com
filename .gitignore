@@ -50,6 +50,8 @@ tmp_gh_check/
 prisma/backups/
 frontend/prisma/backups/
 backend/prisma/backups/
+mcp_config.json
+admin prompt.txt
 
 # OS and Editor files
 .DS_Store

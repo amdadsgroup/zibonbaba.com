@@ -1,195 +1,140 @@
-# 🛍️ Zibonbaba.com — Enterprise Multi-Vendor E-Commerce & SaaS ERP Platform
+# Zibonbaba.com — Multi-Vendor E-Commerce & SaaS ERP Platform
 
-[![Production Status](https://img.shields.io/badge/Production-Live-success?style=for-the-badge&logo=vercel)](https://zibonbaba.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js-15.0-black?style=for-the-badge&logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org)
-[![Prisma](https://img.shields.io/badge/Prisma-5.22-teal?style=for-the-badge&logo=prisma)](https://prisma.io)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%2017-green?style=for-the-badge&logo=supabase)](https://supabase.com)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
-
-**Zibonbaba.com** is a production-grade, multi-vendor e-commerce marketplace and SaaS enterprise resource planning (ERP & POS) platform built for Bangladesh (a "Daraz-style" ecosystem). It connects shoppers, merchant vendors, independent resellers, delivery couriers, and platform administrators through a real-time, event-driven architecture.
+**Zibonbaba.com** is a full-stack multi-vendor marketplace, SaaS ERP/POS, reseller, and courier delivery platform built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Prisma ORM**, **PostgreSQL (Supabase)**, and **Tailwind CSS** (Light Glassmorphism design system).
 
 ---
 
-## 🌐 Live Production Deployments
+## Architecture Overview
 
-* **Live Marketplace URL**: [https://zibonbaba.vercel.app](https://zibonbaba.vercel.app)
-* **Target Custom Domain**: [https://zibonbaba.com](https://zibonbaba.com)
-* **Vercel Project Dashboard**: [vercel.com/amdadsgroup-4131/zibonbaba](https://vercel.com/amdadsgroup-4131/zibonbaba)
-* **Supabase Cloud Database**: PostgreSQL 17 cluster (Seoul region `ap-northeast-2`)
-
----
-
-## 🧩 Core Ecosystem Subsystems
-
-```
-                               ┌────────────────────────────────────────────────────────┐
-                               │                    ZIBONBABA.COM                       │
-                               └──────────────────────────┬─────────────────────────────┘
-                                                          │
-          ┌───────────────────────┬───────────────────────┼───────────────────────┬───────────────────────┐
-          ▼                       ▼                       ▼                       ▼                       ▼
-  🛒 Shopper Portal       🏪 Vendor ERP & POS    📦 Reseller Dropship     🚴 Courier Logistics    🛡️ Unified Admin Panel
-  • Responsive Storefront • POS Cashier Grid      • Custom Margins        • Rider Availability    • 22 Unified Modules
-  • Native Mobile PWA     • Barcode Scanning      • Order Forwarding      • OTP Handover Verify   • Vendor KYC Approval
-  • 64-District Checkout  • Multi-Warehouse Sync  • Commission Wallet     • Parcel Hub Dispatch   • Commission Engine
-  • Live Order Tracker    • Staff Permissions     • Payout Withdrawals    • Rider Earnings Wallet • RBAC Role Matrix
-```
-
-### 1. Customer Marketplace Storefront (`frontend/src/app`)
-* **Dynamic Search & Filtering**: Multi-attribute filtering (Brand, Rating, Price Slider, In-Stock, Category Hierarchy).
-* **Multi-Vendor Cart & Checkout**: Automatic per-store cart grouping, local tax (5% VAT), and dynamic shipping fee calculations across all 64 districts of Bangladesh.
-* **Native Mobile PWA Experience**: Auto-detects mobile devices to render a native app experience with bottom navigation (`Home`, `Categories`, `Cart`, `Orders`, `Account`).
-* **Live Shipment Tracking**: 5-step visual tracking roadmap from order placement to final courier handover.
-
-### 2. Vendor SaaS ERP & Point of Sale (`frontend/src/app/erp`)
-* **POS Cashier Register**: Fast barcode scanning, customer loyalty linking, automated discount engine, and instant receipt printing.
-* **Multi-Warehouse & Branch Inventory**: Real-time stock reservation upon sale, inter-branch stock transfers, and automated reorder threshold alerts.
-* **Supplier & Expense Ledgers**: Vendor purchase orders, supplier profiles, and operational expense tracking.
-
-### 3. Reseller & Dropshipping Hub (`frontend/src/app/reseller`)
-* **Margin Pricing Engine**: Resellers set custom retail prices above wholesale vendor prices.
-* **Escrow Commission Settlement**: Once customer delivery is verified via OTP, reseller profit is automatically credited to their wallet.
-
-### 4. Delivery & Courier Logistics (`frontend/src/app/delivery`)
-* **Rider Task View**: Availability duty toggle (Online/Offline), turn-by-turn customer address routing, and customer calling shortcuts.
-* **OTP Handover Verification**: Secure customer-received SMS OTP required to transition orders to `DELIVERED` status and release escrow.
-* **Hub Routing**: District hub receiving and bulk rider parcel assignments (`/api/hubs`).
-
-### 5. Unified Admin Panel (`frontend/src/app/admin`)
-* **22 Enterprise Modules**: Products, Orders, KYC Approvals, Resellers, Logistics, Inventory, Finance, HRM, Audit Logs, and AI Forecasting.
-* **Role-Based Access Control (RBAC)**: Fine-grained permissions across 14 platform roles.
+- **Primary Full-Stack Application (`frontend/`)**: Next.js 15 App Router serving both the responsive customer/role web portals and REST API routes (`/api/*`), backed directly by PostgreSQL via Prisma ORM.
+- **Standalone Legacy Backend (`backend/`)**: Optional Express.js + WebSocket server (`backend/src/server.ts`) preserved for standalone microservice deployments.
+- **Database (`frontend/prisma/schema.prisma`)**: PostgreSQL schema covering users, profiles, addresses, RBAC roles & permissions, multi-vendor stores, products, variants, warehouses, branches, inventory, orders, payments, 8-category financial ledger entries, resellers, delivery hubs/riders, support tickets, notifications, platform settings, CMS configuration, and audit logs.
+- **Unified Admin Control Center (`/admin`)**: Single consolidated management interface for all platform roles and operations. Legacy `/superadmin*` routes redirect server-side (`307`) to `/admin`.
 
 ---
 
-## 📁 Repository Directory Structure
+## Platform Subsystems
 
-```
-Zibonbaba.com/
-├── frontend/                     # Primary Full-Stack Application (Next.js 15)
-│   ├── prisma/                   # PostgreSQL schema & migration history
-│   │   ├── schema.prisma         # 48 relational data models
-│   │   └── seed.ts               # Complete system seed dataset
-│   ├── public/                   # Static assets, PWA manifests, icons
-│   ├── scripts/                  # Diagnostics, verification & audit tools
-│   │   └── archive/              # Archived migration batch payloads
+1. **Storefront & Customer Portal** (`/`, `/product`, `/cart`, `/checkout`, `/tracking`, `/account`, `/dashboard`): Responsive multi-vendor catalog, verified reviews, real DB coupon validation, order tracking, wishlist, addresses, wallet, and support tickets.
+2. **Unified Admin Control Center** (`/admin`, `/admin/users/[id]`, `/admin/finance`, `/admin/hierarchy`, `/admin/delivery-network`, `/admin/identity`, `/admin/system-health`):
+   - Period-filtered Platform Overview (Today / Weekly / Monthly / Yearly / Custom)
+   - Centralized All-Role User Management & Dedicated User Details Page
+   - Granular RBAC (13 active platform roles, 48 permissions, custom role CRUD, role audit logs)
+   - Seller & Store KYC Approvals, Product Moderation, Categories & Brands
+   - Order Lifecycle & Refunds (server-side state-transition validation)
+   - Delivery Network, Resellers, Payments & Withdrawals, 8-Category Financial Ledger
+   - Marketing (Banners, Campaigns, Coupons), Website CMS & Static Pages, Support & Tickets Desk
+   - CSV / Excel / Print Reports, Platform Settings, Security Center & Audit Logs
+   - Cross-entity Global Search (`Ctrl+K`)
+3. **Seller Portal & SaaS ERP / POS** (`/seller`, `/erp`, `/erp/pos`): Storefront catalog, order fulfillment, warehouse & branch stock management, CRM, expenses, and POS cashier terminal.
+4. **Reseller Portal** (`/reseller`, `/member`): Margin catalog, referral attribution, commission tracking, and withdrawal requests.
+5. **Delivery & Logistics Portal** (`/delivery`, `/staff/*`): Rider duty status, assigned deliveries, COD tracking, earnings, and operational staff views.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── frontend/                   # Primary Next.js 15 full-stack application
+│   ├── prisma/
+│   │   ├── schema.prisma       # PostgreSQL Prisma schema
+│   │   ├── migrations/         # SQL migration history
+│   │   ├── backups/            # Local gitignored DB snapshots
+│   │   └── seed.ts             # Guarded dev seed (requires ALLOW_DESTRUCTIVE_DEMO_SEED=true)
+│   ├── scripts/                # Operational migration & verification scripts
 │   ├── src/
-│   │   ├── app/                  # Next.js App Router (Storefront, Portals & APIs)
-│   │   │   ├── (storefront)/     # Customer pages (cart, checkout, product, tracking)
-│   │   │   ├── admin/            # 22-module Admin dashboard
-│   │   │   ├── api/              # RESTful API route handlers
-│   │   │   ├── delivery/         # Courier delivery rider interface
-│   │   │   ├── erp/              # Vendor SaaS ERP & POS register
-│   │   │   ├── reseller/         # Reseller dropshipping dashboard
-│   │   │   ├── seller/           # Merchant store management portal
-│   │   ├── components/           # Reusable UI & mobile-first components
-│   │   ├── hooks/                # Custom React hooks (usePlatformSync, useIsMobile)
-│   │   ├── lib/                  # Core services, auth, state machine, rate limits
-│   │   ├── store/                # Global state store (Zustand useStore)
-│   │   └── utils/                # Localization (EN/BN) and helpers
-│   ├── next.config.ts            # Security headers, rewrites & image domains
-│   ├── package.json              # Frontend scripts & dependencies
-│   └── vercel.json               # Vercel build command specifications
-│
-├── backend/                      # Optional Standalone Microservice (Express.js)
-│   ├── prisma/                   # Backend database models
-│   ├── scripts/                  # Standalone maintenance scripts
-│   ├── src/
-│   │   ├── server.ts             # Express & WebSocket monolithic server (~3000 lines)
-│   │   └── tests/                # System integration test suites
-│   ├── Dockerfile                # Backend container definition
-│   └── package.json              # Backend scripts & dependencies
-│
-├── docs/                         # Platform Documentation & Specifications
-│   ├── accounts/                 # Seed accounts & default credentials
-│   ├── prompts/                  # System prompts & UX architecture briefs
-│   ├── proposals/                # Client proposals & platform specification PDFs/DOCXs
-│   ├── 01_prd.md                 # Product Requirement Document (PRD)
-│   ├── 07_database_schema.md     # Relational database schema reference
-│   ├── 08_api_documentation.md   # API endpoint catalog & request/response specs
-│   └── 10_development_roadmap.md # Development milestones & delivery roadmap
-│
-├── .gitignore                    # Root Git ignore rules
-├── DEPLOYMENT_GUIDE.md           # Production launch, domain mapping & security checklist
-├── docker-compose.yml            # Local PostgreSQL, Backend & Frontend multi-container
-├── mcp_config.json               # MCP server integrations config
-├── package.json                  # Root monorepo workspace task runner
-└── README.md                     # Project master documentation
+│   │   ├── app/                # App Router pages & REST API route handlers
+│   │   ├── components/         # Shared UI, marketplace & Admin Control Center modules
+│   │   ├── hooks/              # Client hooks (sync, responsive detection)
+│   │   ├── lib/                # Auth, RBAC, Prisma client, commission & order transition services
+│   │   ├── store/              # Zustand client state
+│   │   └── utils/              # Role routing & EN/BN localization
+│   ├── next.config.ts          # Security headers, strict TypeScript build, image config
+│   └── package.json
+├── backend/                    # Optional standalone Express microservice
+├── docs/                       # Product specifications, schema & API notes
+├── docker-compose.yml          # Local multi-container setup
+└── package.json                # Root workspace runner
 ```
 
 ---
 
-## 👥 Demo Accounts & Roles
+## Environment Configuration
 
-All demo accounts use password: `Password123!`
+Copy `.env.example` to `frontend/.env.local` (never commit `.env*` or `mcp_config.json` to Git).
 
-| Role Type | Email / Username | Direct Portal URL |
-| :--- | :--- | :--- |
-| **Platform Admin** | `admin@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Platform Admin** | `admin@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Operations Manager** | `manager@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Senior Accountant** | `accountant@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Customer Support** | `support@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Marketing Lead** | `marketing@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Warehouse Manager** | `warehouse@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Inventory Manager** | `inventory@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Delivery Manager** | `delivery@zibonbaba.com` | [`/admin/login`](https://zibonbaba.vercel.app/admin/login) |
-| **Merchant Store Owner** | `vendor@zibonbaba.com` | [`/seller/login`](https://zibonbaba.vercel.app/seller/login) |
-| **Seller Store Staff** | `staff@zibonbaba.com` | [`/seller/login`](https://zibonbaba.vercel.app/seller/login) |
-| **End Shopper / Customer** | `customer@zibonbaba.com` | [`/customer/login`](https://zibonbaba.vercel.app/customer/login) |
-| **Reseller PRO** | `reseller@zibonbaba.com` | [`/reseller`](https://zibonbaba.vercel.app/reseller) |
-| **Delivery Courier (Rider)**| `courier@zibonbaba.com` | [`/delivery`](https://zibonbaba.vercel.app/delivery) |
+Required variables:
+- `DATABASE_URL` — Pooled PostgreSQL connection string
+- `DIRECT_URL` — Direct PostgreSQL connection string for Prisma migrations
+- `JWT_SECRET` — Cryptographically strong secret for signing/verifying JWT sessions (required in production)
+- `NEXT_PUBLIC_BASE_URL` — Public site URL (e.g., `https://zibonbaba.com`)
+- Optional payment/SMTP/SMS gateway credentials configured strictly via server environment variables
 
 ---
 
-## 🚀 Quick Start & Development
+## Installation & Local Development
 
-### 1. Prerequisites
-* **Node.js**: `v20.x` or `v24.x`
-* **npm** or **pnpm**
-* **PostgreSQL** instance or active Supabase project
-
-### 2. Setup Environment
-In `frontend/`:
 ```bash
-cp .env.example .env.local
-```
-Fill in your database connection string and Supabase credentials.
-
-### 3. Run the Next.js Frontend (Full-Stack Mode)
-```bash
+# Install dependencies
 cd frontend
 npm install
-npm run build    # Generates Prisma client and compiles Next.js
-npm run dev      # Starts local development server on http://localhost:3000
+
+# Generate Prisma Client
+npx prisma generate
+
+# Type-check & start dev server
+npx tsc --noEmit
+npm run dev
 ```
 
-### 4. Optional: Run Backend Microservice
-```bash
-cd backend
-npm install
-npm run dev      # Starts Express & WebSocket server on http://localhost:5000
-```
+For production builds:
 
-### 5. Multi-Container Docker Environment
 ```bash
-docker-compose up -d
+cd frontend
+npm run build
+npm run start
 ```
 
 ---
 
-## 🔒 Security Hardening
+## Authentication & Authorization (RBAC)
 
-* **Sliding-Window Rate Limiting**: Dynamic IP rate-limiting applied across `/api/auth/*`, `/api/orders`, and `/api/payments/*`.
-* **Idempotency Protection**: 15-second collision window preventing duplicate charges or accidental double checkout clicks.
-* **HTTP Security Headers**: HSTS (`max-age=63072000`), X-Frame-Options (`SAMEORIGIN`), X-Content-Type-Options (`nosniff`), Referrer-Policy, and Permissions-Policy configured in `next.config.ts`.
-* **Outbox Event Consistency**: Transactional `OutboxEvent` table decouples business events from asynchronous notification deliveries and inventory deductions.
+- **Authentication**: Password hashing via `bcryptjs`, JWT tokens verified against active database `Session` records and live `User.status` (suspended/blocked users are rejected immediately server-side).
+- **Authorization**: Server-side `requireAdminRole`, `requireAdminPermission`, `requireSeller`, `requireReseller`, and `requireDeliveryMan` guards in `frontend/src/lib/auth.ts`.
+- **Role Governance**:
+  - 13 active system roles (`ADMIN`, `MANAGER`, `ACCOUNTANT`, `CUSTOMER_SUPPORT`, `MARKETING`, `WAREHOUSE_MANAGER`, `INVENTORY_MANAGER`, `DELIVERY_MANAGER`, `VENDOR_ADMIN`, `VENDOR_STAFF`, `RESELLER`, `DELIVERY_MAN`, `CUSTOMER`) plus admin-created custom roles.
+  - 48 granular permissions enforced against `Role.isActive` and `RolePermission` records.
+  - Protections prevent privilege escalation, self-deletion, deactivating `ADMIN`, or removing the last active administrator.
+- **Official Customer Care**: Centrally configured in `frontend/src/lib/constants/customerCare.ts` (`01834424723`).
 
 ---
 
-## 📄 License & Ownership
+## Database Migrations, Seeding & Backup Safety
 
-Copyright © 2026 Zibonbaba.com. All Rights Reserved.  
-Proprietary multi-vendor e-commerce and SaaS ERP platform.
+- **Seed Safeguard**: `frontend/prisma/seed.ts` and `backend/prisma/seed-master.ts` refuse to execute unless `ALLOW_DESTRUCTIVE_DEMO_SEED=true` is explicitly set, protecting production databases from accidental truncation or demo data injection.
+- **Backups**: Store pre-migration JSON/SQL backups in `frontend/prisma/backups/` (gitignored) before executing schema or data migrations.
+- **Audit Trail**: Administrative actions (role/permission changes, suspensions, seller approvals, settings/CMS updates, data cleanups) are recorded in `AuditLog`.
 
+---
+
+## Testing & Verification
+
+```bash
+# TypeScript verification
+cd frontend && npx tsc --noEmit
+cd backend && npx tsc --noEmit
+
+# ESLint check
+cd frontend && npm run lint
+
+# Production build check
+cd frontend && npm run build
+```
+
+---
+
+## Deployment
+
+- **Vercel Production**: Connected to GitHub (`main` branch) with root directory `frontend`. Every verified push to `main` builds (`prisma generate && next build`) and deploys automatically to `https://zibonbaba.vercel.app` and aliased custom domains.
+- **Security Headers**: HSTS, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy` are configured in `frontend/next.config.ts`.

@@ -9,7 +9,18 @@ import {
   normalizeRole
 } from '@/lib/constants/roles';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'zibonbaba_super_secure_jwt_session_secret_token_123';
+const JWT_SECRET =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === 'production'
+    ? ''
+    : 'zibonbaba_local_dev_only_jwt_secret');
+
+function getJwtSecret(): string {
+  if (!JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable must be configured in production.');
+  }
+  return JWT_SECRET;
+}
 
 export interface AuthUser {
   id: string;
@@ -64,7 +75,7 @@ export async function getAuthUser(req?: Request): Promise<AuthUser | null> {
   if (!token) return null;
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const decoded = jwt.verify(token, getJwtSecret()) as any;
     if (decoded && decoded.id && decoded.email) {
       // Check database to ensure user is not suspended or deleted
       const dbUser = await prisma.user.findUnique({
