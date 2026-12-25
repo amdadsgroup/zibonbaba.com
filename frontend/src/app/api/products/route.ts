@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireSeller } from '@/lib/auth';
+import {
+  normalizeImageInputs,
+  resolveProductImages,
+  syncProductImages
+} from '@/lib/services/productImageService';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -42,6 +47,7 @@ export async function GET(request: Request) {
         description: true,
         store: { select: { name: true } },
         category: { select: { name: true } },
+        images: { orderBy: { sortOrder: 'asc' } },
         variants: {
           select: {
             sku: true,
@@ -59,17 +65,7 @@ export async function GET(request: Request) {
 
       const mainVariant = p.variants[0];
       const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
-
-      let customImage: string | null = null;
-      try {
-        if (mainVariant?.attributes) {
-          const parsed = typeof mainVariant.attributes === 'string' ? JSON.parse(mainVariant.attributes) : mainVariant.attributes;
-          if (parsed?.image) customImage = parsed.image;
-          else if (Array.isArray(parsed?.images) && parsed.images[0]) customImage = parsed.images[0];
-        }
-      } catch (_) {}
-
-      const displayImage = customImage || '';
+      const resolved = resolveProductImages(p);
 
       return {
         id: p.id,
@@ -77,7 +73,9 @@ export async function GET(request: Request) {
         price: p.basePrice,
         category: p.category?.name || 'Uncategorized',
         rating: null,
-        image: displayImage,
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery,
         sku,
         stock: totalStock,
         vendor: p.store?.name || 'Verified Seller',
@@ -107,7 +105,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, price, category, stock, sku, description, attributes, storeId } = body;
+    const { name, price, category, stock, sku, description, attributes, storeId, image, images } = body;
     
     if (!name || !price || !sku) {
       return NextResponse.json({ error: 'Name, Base Price and SKU are required.' }, { status: 400 });
@@ -169,6 +167,9 @@ export async function POST(request: Request) {
           reorderPoint: 10
         }
       });
+
+      const normalized = normalizeImageInputs(images, image, name);
+      await syncProductImages(tx, prod.id, normalized, name);
 
       return prod;
     });

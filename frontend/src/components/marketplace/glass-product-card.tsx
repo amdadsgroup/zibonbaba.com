@@ -21,6 +21,7 @@ export default function GlassProductCard({
   badgeText
 }: GlassProductCardProps) {
   const [added, setAdded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -41,14 +42,15 @@ export default function GlassProductCard({
       {/* Crisp Product Image Container (no blur over product photography) */}
       <Link
         href={`/product/${product.id}`}
-        className="relative aspect-[4/3] w-full bg-slate-50 overflow-hidden flex items-center justify-center"
+        className="relative aspect-[4/3] w-full bg-white overflow-hidden flex items-center justify-center"
       >
-        {product.image ? (
+        {product.image && !imgFailed ? (
           <img
             src={product.image}
             alt={product.name}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="flex flex-col items-center justify-center text-slate-300 gap-1">

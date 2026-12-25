@@ -20,6 +20,10 @@ import {
   DollarSign
 } from 'lucide-react';
 import { ProductItem } from '../types';
+import ProductImageManager, {
+  GalleryImageEntry,
+  normalizeGalleryState
+} from '@/components/shared/product-image-manager';
 
 interface ProductModuleProps {
   products: ProductItem[];
@@ -44,6 +48,8 @@ export default function ProductModule({
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [editGallery, setEditGallery] = useState<GalleryImageEntry[]>([]);
+  const [editGalleryDirty, setEditGalleryDirty] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -54,6 +60,25 @@ export default function ProductModule({
   const [newProdStock, setNewProdStock] = useState('20');
   const [newProdCategory, setNewProdCategory] = useState(categories[0] || 'Electronics');
   const [newProdDesc, setNewProdDesc] = useState('');
+  const [newProdGallery, setNewProdGallery] = useState<GalleryImageEntry[]>([]);
+
+  const openEditProduct = (prod: ProductItem) => {
+    setEditingProduct({ ...prod });
+    const initial: GalleryImageEntry[] =
+      Array.isArray(prod.gallery) && prod.gallery.length > 0
+        ? prod.gallery
+        : (prod.images && prod.images.length > 0 ? prod.images : prod.image ? [prod.image] : []).map(
+            (url, idx) => ({
+              imageUrl: url,
+              altText: prod.name,
+              sortOrder: idx,
+              isPrimary: idx === 0,
+              sourceType: 'UPLOAD'
+            })
+          );
+    setEditGallery(normalizeGalleryState(initial));
+    setEditGalleryDirty(false);
+  };
 
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
@@ -78,11 +103,15 @@ export default function ProductModule({
     try {
       await onUpdateProduct(editingProduct.id, {
         name: editingProduct.name,
+        description: editingProduct.description,
         price: editingProduct.price,
         stock: editingProduct.stock,
-        status: editingProduct.status
+        status: editingProduct.status,
+        ...(editGalleryDirty ? { images: editGallery as any } : {})
       });
       setEditingProduct(null);
+      setEditGallery([]);
+      setEditGalleryDirty(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -99,12 +128,15 @@ export default function ProductModule({
         price: newProdPrice,
         stock: newProdStock,
         category: newProdCategory,
-        description: newProdDesc
+        description: newProdDesc,
+        images: newProdGallery
       });
       setCreateModalOpen(false);
       setNewProdName('');
       setNewProdSku('');
       setNewProdPrice('');
+      setNewProdDesc('');
+      setNewProdGallery([]);
     } finally {
       setIsSubmitting(false);
     }
@@ -146,6 +178,32 @@ export default function ProductModule({
           >
             Refresh
           </button>
+        </div>
+      </div>
+
+      {/* Bulk Image Health Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="glass-primary px-4 py-3 rounded-xl border border-neutral-200/80">
+          <span className="text-[10px] font-bold uppercase text-neutral-400">Total Products</span>
+          <p className="text-lg font-black text-neutral-900">{products.length}</p>
+        </div>
+        <div className="glass-primary px-4 py-3 rounded-xl border border-neutral-200/80">
+          <span className="text-[10px] font-bold uppercase text-neutral-400">Total Gallery Images</span>
+          <p className="text-lg font-black text-amber-600">
+            {products.reduce((s, p) => s + (p.imageCount ?? (p.images?.length || (p.image ? 1 : 0))), 0)}
+          </p>
+        </div>
+        <div className="glass-primary px-4 py-3 rounded-xl border border-neutral-200/80">
+          <span className="text-[10px] font-bold uppercase text-neutral-400">Multi-Image Products</span>
+          <p className="text-lg font-black text-emerald-600">
+            {products.filter((p) => (p.imageCount ?? (p.images?.length || (p.image ? 1 : 0))) > 1).length}
+          </p>
+        </div>
+        <div className="glass-primary px-4 py-3 rounded-xl border border-neutral-200/80">
+          <span className="text-[10px] font-bold uppercase text-neutral-400">Missing Images</span>
+          <p className="text-lg font-black text-rose-600">
+            {products.filter((p) => (p.imageCount ?? (p.images?.length || (p.image ? 1 : 0))) === 0).length}
+          </p>
         </div>
       </div>
 
@@ -293,10 +351,13 @@ export default function ProductModule({
                       {/* Actions */}
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-600 mr-1">
+                            {p.imageCount ?? (p.images?.length || (p.image ? 1 : 0))} img
+                          </span>
                           <button
-                            onClick={() => setEditingProduct({ ...p })}
+                            onClick={() => openEditProduct(p)}
                             className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-900 transition-colors"
-                            title="Edit Product Details"
+                            title="Edit Product & Image Gallery"
                           >
                             <Edit size={15} />
                           </button>
@@ -321,7 +382,7 @@ export default function ProductModule({
       {/* Edit Product Modal */}
       {editingProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-lg glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-100 mb-5">
               <h3 className="font-black text-base text-neutral-900">Modify Product Listing</h3>
               <button
@@ -390,13 +451,23 @@ export default function ProductModule({
                   }
                   className="w-full p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-amber-400 text-neutral-800"
                 >
-                  <option value="PUBLISHED">Published & Live</option>
+                  <option value="PUBLISHED">Published &amp; Live</option>
                   <option value="PENDING_APPROVAL">Pending Review</option>
                   <option value="DRAFT">Draft</option>
                   <option value="REJECTED">Rejected</option>
                   <option value="SUSPENDED">Suspended</option>
                 </select>
               </div>
+
+              <ProductImageManager
+                images={editGallery}
+                onChange={(next) => {
+                  setEditGallery(next);
+                  setEditGalleryDirty(true);
+                }}
+                productName={editingProduct.name}
+                folder="admin-products"
+              />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-5 border-t border-neutral-100 mt-6">
@@ -421,7 +492,7 @@ export default function ProductModule({
       {/* Add Product Modal */}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-lg glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto glass-primary rounded-2xl shadow-2xl border border-neutral-200 p-6">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-100 mb-5">
               <h3 className="font-black text-base text-neutral-900">Add New Marketplace Product</h3>
               <button
@@ -518,6 +589,13 @@ export default function ProductModule({
                   className="w-full p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl outline-none focus:border-amber-400 text-neutral-800"
                 />
               </div>
+
+              <ProductImageManager
+                images={newProdGallery}
+                onChange={setNewProdGallery}
+                productName={newProdName}
+                folder="admin-products"
+              />
 
               <div className="flex items-center justify-end gap-2 pt-4 border-t border-neutral-100">
                 <button

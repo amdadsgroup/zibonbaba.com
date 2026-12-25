@@ -119,6 +119,20 @@ export interface ProductItem {
   salesCount: number;
   status: 'DRAFT' | 'PENDING_APPROVAL' | 'PUBLISHED' | 'REJECTED' | 'SUSPENDED' | 'OUT_OF_STOCK';
   image: string;
+  images?: string[];
+  gallery?: Array<{
+    id?: string;
+    imageUrl: string;
+    storageKey?: string | null;
+    originalFilename?: string | null;
+    altText?: string | null;
+    mimeType?: string | null;
+    fileSize?: number | null;
+    sortOrder: number;
+    isPrimary: boolean;
+    sourceType: string;
+  }>;
+  imageCount?: number;
   description?: string;
   createdAt: string;
   rejectionReason?: string;

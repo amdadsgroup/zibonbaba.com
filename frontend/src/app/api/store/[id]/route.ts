@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { resolveProductImages } from '@/lib/services/productImageService';
 
 export async function GET(
   request: Request,
@@ -29,6 +30,7 @@ export async function GET(
           where: { status: 'PUBLISHED' },
           include: {
             category: true,
+            images: { orderBy: { sortOrder: 'asc' } },
             variants: {
               include: { inventory: true }
             }
@@ -50,17 +52,7 @@ export async function GET(
         });
       });
       const firstVariant = p.variants[0];
-      let customImage = '';
-      try {
-        if (firstVariant?.attributes) {
-          const parsed =
-            typeof firstVariant.attributes === 'string'
-              ? JSON.parse(firstVariant.attributes)
-              : firstVariant.attributes;
-          if (parsed?.image) customImage = parsed.image;
-          else if (Array.isArray(parsed?.images) && parsed.images[0]) customImage = parsed.images[0];
-        }
-      } catch (_) {}
+      const resolved = resolveProductImages(p);
       return {
         id: p.id,
         name: p.name,
@@ -70,7 +62,8 @@ export async function GET(
         stock: totalStock,
         description: p.description || '',
         vendor: store.name,
-        image: customImage,
+        image: resolved.primaryImage,
+        images: resolved.images,
         rating: null
       };
     });

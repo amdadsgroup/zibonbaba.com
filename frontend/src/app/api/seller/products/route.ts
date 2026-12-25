@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireSeller } from '@/lib/auth';
+import {
+  normalizeImageInputs,
+  resolveProductImages,
+  syncProductImages
+} from '@/lib/services/productImageService';
 
 export async function GET(request: Request) {
   try {
@@ -13,6 +18,7 @@ export async function GET(request: Request) {
       where: { storeId: context.store.id },
       include: {
         category: true,
+        images: { orderBy: { sortOrder: 'asc' } },
         variants: {
           include: {
             inventory: true
@@ -31,15 +37,7 @@ export async function GET(request: Request) {
       });
 
       const firstVariant = p.variants[0];
-      let variantAttrs: any = {};
-      try {
-        if (firstVariant?.attributes) {
-          variantAttrs = typeof firstVariant.attributes === 'string' ? JSON.parse(firstVariant.attributes) : firstVariant.attributes;
-        }
-      } catch (_) {}
-
-      const mainImage = variantAttrs.image || (Array.isArray(variantAttrs.images) && variantAttrs.images[0]) || null;
-      const galleryImages = Array.isArray(variantAttrs.images) ? variantAttrs.images : (mainImage ? [mainImage] : []);
+      const resolved = resolveProductImages(p);
 
       return {
         id: p.id,
@@ -51,8 +49,9 @@ export async function GET(request: Request) {
         status: p.status,
         sku: firstVariant?.sku || p.id.substring(0, 8).toUpperCase(),
         stock: totalStock,
-        image: mainImage,
-        images: galleryImages,
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery,
         createdAt: p.createdAt
       };
     });
@@ -115,53 +114,69 @@ export async function POST(request: Request) {
     const numPrice = typeof price === 'string' ? parseFloat(price) : price;
     const numStock = typeof stock === 'string' ? parseInt(stock, 10) : stock;
 
-    const primaryImage = image ? image.trim() : (Array.isArray(images) && images.length > 0 ? images[0] : null);
-    const gallery = Array.isArray(images) && images.length > 0 ? images : (primaryImage ? [primaryImage] : []);
+    const normalizedImages = normalizeImageInputs(images, image, name.trim()) || [];
+    const primaryImage = normalizedImages.find((i) => i.isPrimary)?.imageUrl || normalizedImages[0]?.imageUrl || null;
+    const galleryUrls = normalizedImages.map((i) => i.imageUrl);
 
     const variantAttributes = JSON.stringify({
       variant: 'Standard',
       image: primaryImage,
-      images: gallery
+      images: galleryUrls
     });
 
-    // Create product, variant, and inventory
-    const newProduct = await prisma.product.create({
-      data: {
-        storeId: context.store.id,
-        categoryId: targetCategoryId,
-        name: name.trim(),
-        description: description ? description.trim() : '',
-        basePrice: numPrice,
-        status: context.store.isApproved ? 'PUBLISHED' : 'PENDING_APPROVAL',
-        variants: {
-          create: {
-            sku: generatedSku,
-            price: numPrice,
-            attributes: variantAttributes,
-            inventory: {
-              create: {
-                quantity: isNaN(numStock) ? 20 : numStock,
-                reorderPoint: 5
+    const newProduct = await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({
+        data: {
+          storeId: context.store!.id,
+          categoryId: targetCategoryId,
+          name: name.trim(),
+          description: description ? description.trim() : '',
+          basePrice: numPrice,
+          status: context.store!.isApproved ? 'PUBLISHED' : 'PENDING_APPROVAL',
+          variants: {
+            create: {
+              sku: generatedSku,
+              price: numPrice,
+              attributes: variantAttributes,
+              inventory: {
+                create: {
+                  quantity: isNaN(numStock) ? 20 : numStock,
+                  reorderPoint: 5
+                }
               }
             }
           }
+        },
+        include: {
+          category: true,
+          variants: {
+            include: { inventory: true }
+          }
         }
-      },
-      include: {
-        category: true,
-        variants: {
-          include: { inventory: true }
+      });
+
+      await syncProductImages(tx, created.id, normalizedImages, created.name);
+
+      return tx.product.findUnique({
+        where: { id: created.id },
+        include: {
+          category: true,
+          images: { orderBy: { sortOrder: 'asc' } },
+          variants: { include: { inventory: true } }
         }
-      }
+      });
     });
+
+    const resolved = newProduct ? resolveProductImages(newProduct) : { primaryImage: '', images: [], gallery: [] };
 
     return NextResponse.json({
       success: true,
-      message: 'Product SKU created successfully with image.',
+      message: 'Product created successfully.',
       product: {
         ...newProduct,
-        image: primaryImage,
-        images: gallery
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery
       }
     }, { status: 201 });
   } catch (err: any) {

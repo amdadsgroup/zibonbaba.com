@@ -7,6 +7,10 @@ import {
   Upload, Image as ImageIcon, Link as LinkIcon, Camera, CheckCircle2, Loader2, Boxes, FileSpreadsheet, Star
 } from 'lucide-react';
 import Link from 'next/link';
+import ProductImageManager, {
+  GalleryImageEntry,
+  normalizeGalleryState
+} from '@/components/shared/product-image-manager';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import {
@@ -40,6 +44,7 @@ interface SellerProduct {
   status: string;
   image?: string | null;
   images?: string[];
+  gallery?: GalleryImageEntry[];
   createdAt: string;
 }
 
@@ -116,10 +121,7 @@ export default function SellerPortalPage() {
   const [newProdStock, setNewProdStock] = useState('20');
   const [newProdCategory, setNewProdCategory] = useState('Electronics & Gadgets');
   const [newProdDesc, setNewProdDesc] = useState('');
-  const [newProdImage, setNewProdImage] = useState('');
-  const [newProdImages, setNewProdImages] = useState<string[]>([]);
-  const [prodImageUploadMode, setProdImageUploadMode] = useState<'upload' | 'url'>('upload');
-  const [isUploadingProdImage, setIsUploadingProdImage] = useState(false);
+  const [newProdGallery, setNewProdGallery] = useState<GalleryImageEntry[]>([]);
   const [isSubmittingProd, setIsSubmittingProd] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -130,14 +132,8 @@ export default function SellerPortalPage() {
   const [editPrice, setEditPrice] = useState('');
   const [editStock, setEditStock] = useState('');
   const [editDesc, setEditDesc] = useState('');
-  const [editProdImage, setEditProdImage] = useState('');
-  const [editProdImages, setEditProdImages] = useState<string[]>([]);
-  const [editProdImageUploadMode, setEditProdImageUploadMode] = useState<'upload' | 'url'>('upload');
-  const [isUploadingEditImage, setIsUploadingEditImage] = useState(false);
-
-  // File input refs
-  const addImageFileInputRef = useRef<HTMLInputElement | null>(null);
-  const editImageFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [editProdGallery, setEditProdGallery] = useState<GalleryImageEntry[]>([]);
+  const [editGalleryDirty, setEditGalleryDirty] = useState(false);
 
   // Store Settings Form State
   const [storeNameInput, setStoreNameInput] = useState('');
@@ -386,88 +382,6 @@ export default function SellerPortalPage() {
     );
   }
 
-  // Upload image helper function
-  const uploadImageFile = async (file: File): Promise<string | null> => {
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('bucket', 'products');
-      formData.append('folder', 'seller-products');
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData
-      });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        return data.url;
-      }
-      // Fallback to Base64 Data URL if storage bucket is not configured yet
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      });
-    } catch (err) {
-      console.error('Image upload failed, generating preview URL:', err);
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      });
-    }
-  };
-
-  // Handle image file selection for Add Product
-  const handleImageFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate size (5MB max)
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('Image file size must be less than 5MB.');
-      return;
-    }
-
-    setIsUploadingProdImage(true);
-    setErrorMsg('');
-    try {
-      const imageUrl = await uploadImageFile(file);
-      if (imageUrl) {
-        setNewProdImage(imageUrl);
-        setNewProdImages(prev => prev.includes(imageUrl) ? prev : [imageUrl, ...prev]);
-      }
-    } catch (err) {
-      setErrorMsg('Failed to process image file.');
-    } finally {
-      setIsUploadingProdImage(false);
-    }
-  };
-
-  // Handle image file selection for Edit Product
-  const handleEditImageFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Image file size must be less than 5MB.');
-      return;
-    }
-
-    setIsUploadingEditImage(true);
-    try {
-      const imageUrl = await uploadImageFile(file);
-      if (imageUrl) {
-        setEditProdImage(imageUrl);
-        setEditProdImages(prev => prev.includes(imageUrl) ? prev : [imageUrl, ...prev]);
-      }
-    } catch (err) {
-      alert('Failed to process image file.');
-    } finally {
-      setIsUploadingEditImage(false);
-    }
-  };
-
   // Handle Add Product
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -481,6 +395,7 @@ export default function SellerPortalPage() {
     setIsSubmittingProd(true);
     setErrorMsg('');
     try {
+      const normalized = normalizeGalleryState(newProdGallery);
       const res = await fetch('/api/seller/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -491,8 +406,7 @@ export default function SellerPortalPage() {
           sku: newProdSKU.trim() || undefined,
           stock: parseInt(newProdStock, 10) || 20,
           description: newProdDesc.trim() || undefined,
-          image: newProdImage.trim() || undefined,
-          images: newProdImages.length > 0 ? newProdImages : (newProdImage.trim() ? [newProdImage.trim()] : [])
+          images: normalized
         })
       });
       const data = await res.json();
@@ -505,10 +419,8 @@ export default function SellerPortalPage() {
       setNewProdPrice('');
       setNewProdSKU('');
       setNewProdDesc('');
-      setNewProdImage('');
-      setNewProdImages([]);
-      if (addImageFileInputRef.current) addImageFileInputRef.current.value = '';
-      setSuccessMsg('Product SKU with photo registered successfully in your store catalog!');
+      setNewProdGallery([]);
+      setSuccessMsg('Product created with permanent image gallery!');
       setTimeout(() => setSuccessMsg(''), 4000);
       await fetchSellerProducts();
     } catch {
@@ -525,8 +437,20 @@ export default function SellerPortalPage() {
     setEditPrice(prod.price.toString());
     setEditStock(prod.stock.toString());
     setEditDesc(prod.description || '');
-    setEditProdImage(prod.image || '');
-    setEditProdImages(prod.images || (prod.image ? [prod.image] : []));
+    const initial: GalleryImageEntry[] =
+      Array.isArray(prod.gallery) && prod.gallery.length > 0
+        ? prod.gallery
+        : (prod.images && prod.images.length > 0 ? prod.images : prod.image ? [prod.image] : []).map(
+            (url, idx) => ({
+              imageUrl: url,
+              altText: prod.name,
+              sortOrder: idx,
+              isPrimary: idx === 0,
+              sourceType: 'UPLOAD'
+            })
+          );
+    setEditProdGallery(normalizeGalleryState(initial));
+    setEditGalleryDirty(false);
   };
 
   // Handle Save Edit Product
@@ -537,20 +461,25 @@ export default function SellerPortalPage() {
     if (!token) return;
 
     try {
+      const payload: Record<string, any> = {
+        name: editName.trim(),
+        price: parseFloat(editPrice),
+        stock: parseInt(editStock, 10),
+        description: editDesc.trim()
+      };
+      if (editGalleryDirty) {
+        payload.images = normalizeGalleryState(editProdGallery);
+      }
+
       const res = await fetch(`/api/seller/products/${editingProduct.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          name: editName.trim(),
-          price: parseFloat(editPrice),
-          stock: parseInt(editStock, 10),
-          description: editDesc.trim(),
-          image: editProdImage.trim() || undefined,
-          images: editProdImages.length > 0 ? editProdImages : (editProdImage.trim() ? [editProdImage.trim()] : [])
-        })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         setEditingProduct(null);
+        setEditProdGallery([]);
+        setEditGalleryDirty(false);
         setSuccessMsg('Product SKU updated successfully!');
         setTimeout(() => setSuccessMsg(''), 3500);
         await fetchSellerProducts();
@@ -1074,123 +1003,12 @@ export default function SellerPortalPage() {
                   </span>
                 </h3>
                 <form onSubmit={handleAddProduct} className="space-y-3 text-xs font-bold">
-                  {/* PRODUCT IMAGE UPLOAD SECTION */}
-                  <div className="bg-white/75 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
-                        <ImageIcon className="w-3.5 h-3.5 text-primary" />
-                        <span>Product Photo</span>
-                      </label>
-                      <div className="flex items-center gap-1 glass-secondary p-0.5 rounded-lg border border-gray-200/80">
-                        <button
-                          type="button"
-                          onClick={() => setProdImageUploadMode('upload')}
-                          className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                            prodImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
-                          }`}
-                        >
-                          Upload File
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setProdImageUploadMode('url')}
-                          className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                            prodImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
-                          }`}
-                        >
-                          Image URL
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Image Preview or Dropzone */}
-                    {newProdImage ? (
-                      <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 glass-secondary p-2 flex items-center gap-3">
-                        <img
-                          src={newProdImage}
-                          alt="Uploaded Preview"
-                          className="w-16 h-16 rounded-lg object-cover border border-gray-200/80 shrink-0"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
-                          }}
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1 text-emerald-400 text-[10px] font-bold">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>Photo Attached</span>
-                          </div>
-                          <p className="text-[10px] text-gray-500 truncate mt-0.5">{newProdImage}</p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (addImageFileInputRef.current) addImageFileInputRef.current.value = '';
-                              addImageFileInputRef.current?.click();
-                            }}
-                            className="text-[10px] text-primary hover:underline font-bold mt-1 inline-block cursor-pointer"
-                          >
-                            Replace photo
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setNewProdImage('');
-                            setNewProdImages([]);
-                            if (addImageFileInputRef.current) addImageFileInputRef.current.value = '';
-                          }}
-                          className="p-1.5 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 rounded-lg transition-colors cursor-pointer"
-                          title="Remove Photo"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        {prodImageUploadMode === 'upload' ? (
-                          <div
-                            onClick={() => addImageFileInputRef.current?.click()}
-                            className={`border-2 border-dashed border-gray-200/80 hover:border-primary/50 hover:glass-secondary rounded-xl p-4 text-center cursor-pointer transition-all ${
-                              isUploadingProdImage ? 'opacity-50 pointer-events-none' : ''
-                            }`}
-                          >
-                            <input
-                              ref={addImageFileInputRef}
-                              type="file"
-                              accept="image/png, image/jpeg, image/webp, image/gif"
-                              onChange={handleImageFileSelected}
-                              className="hidden"
-                            />
-                            {isUploadingProdImage ? (
-                              <div className="flex flex-col items-center gap-2 text-gray-500 py-1">
-                                <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                                <span className="text-[11px] font-bold">Uploading product image...</span>
-                              </div>
-                            ) : (
-                              <div className="flex flex-col items-center gap-1.5 text-gray-500 py-1">
-                                <Upload className="w-6 h-6 text-primary mb-0.5" />
-                                <p className="text-[11px] font-bold text-[#1F2937]">Click or Drop Photo Here</p>
-                                <span className="text-[9px] text-slate-500">Supports JPG, PNG, WEBP (Max 5MB)</span>
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="space-y-1.5">
-                            <div className="relative">
-                              <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-3 text-gray-500" />
-                              <input
-                                type="url"
-                                placeholder="https://example.com/product-image.jpg"
-                                value={newProdImage}
-                                onChange={e => setNewProdImage(e.target.value)}
-                                className="w-full glass-secondary border border-gray-200/80 rounded-xl py-2 pl-9 pr-3 text-[#1F2937] text-xs outline-none focus:border-primary"
-                              />
-                            </div>
-                            <span className="text-[9px] text-slate-500 block">Paste any public web image URL or CDN link</span>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </div>
+                  <ProductImageManager
+                    images={newProdGallery}
+                    onChange={setNewProdGallery}
+                    productName={newProdName}
+                    folder="seller-products"
+                  />
 
                   <div>
                     <label className="block text-[10px] text-gray-500 uppercase mb-1">Product Name *</label>
@@ -1262,7 +1080,7 @@ export default function SellerPortalPage() {
                   </div>
                   <button
                     type="submit"
-                    disabled={isSubmittingProd || isUploadingProdImage}
+                    disabled={isSubmittingProd}
                     className="w-full bg-primary hover:bg-primary-accent text-gray-950 text-xs font-black py-3 rounded-xl transition-all shadow-glow cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {isSubmittingProd ? (
@@ -1615,122 +1433,15 @@ export default function SellerPortalPage() {
                 Edit SKU: {editingProduct.sku}
               </h3>
               <form onSubmit={handleSaveEditProduct} className="space-y-3 text-xs font-bold">
-                {/* EDIT PRODUCT IMAGE UPLOAD SECTION */}
-                <div className="bg-white/75 border border-gray-200/80 rounded-2xl p-3.5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-gray-700 uppercase tracking-wider font-extrabold flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-primary" />
-                      <span>Product Photo</span>
-                    </label>
-                    <div className="flex items-center gap-1 glass-secondary p-0.5 rounded-lg border border-gray-200/80">
-                      <button
-                        type="button"
-                        onClick={() => setEditProdImageUploadMode('upload')}
-                        className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                          editProdImageUploadMode === 'upload' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
-                        }`}
-                      >
-                        Upload File
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditProdImageUploadMode('url')}
-                        className={`px-2 py-0.5 rounded text-[9px] font-extrabold transition-all cursor-pointer ${
-                          editProdImageUploadMode === 'url' ? 'bg-primary text-gray-950 shadow-sm' : 'text-gray-500 hover:text-[#1F2937]'
-                        }`}
-                      >
-                        Image URL
-                      </button>
-                    </div>
-                  </div>
-
-                  {editProdImage ? (
-                    <div className="relative group rounded-xl overflow-hidden border border-emerald-500/30 glass-secondary p-2 flex items-center gap-3">
-                      <img
-                        src={editProdImage}
-                        alt="Product Photo"
-                        className="w-14 h-14 rounded-lg object-cover border border-gray-200/80 shrink-0"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
-                        }}
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1 text-emerald-400 text-[10px] font-bold">
-                          <CheckCircle2 className="w-3 h-3" />
-                          <span>Photo Linked</span>
-                        </div>
-                        <p className="text-[10px] text-gray-500 truncate mt-0.5">{editProdImage}</p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (editImageFileInputRef.current) editImageFileInputRef.current.value = '';
-                            editImageFileInputRef.current?.click();
-                          }}
-                          className="text-[10px] text-primary hover:underline font-bold mt-1 inline-block cursor-pointer"
-                        >
-                          Change photo
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditProdImage('');
-                          setEditProdImages([]);
-                          if (editImageFileInputRef.current) editImageFileInputRef.current.value = '';
-                        }}
-                        className="p-1.5 bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 rounded-lg transition-colors cursor-pointer"
-                        title="Remove Photo"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      {editProdImageUploadMode === 'upload' ? (
-                        <div
-                          onClick={() => editImageFileInputRef.current?.click()}
-                          className={`border-2 border-dashed border-gray-200/80 hover:border-primary/50 hover:glass-secondary rounded-xl p-3 text-center cursor-pointer transition-all ${
-                            isUploadingEditImage ? 'opacity-50 pointer-events-none' : ''
-                          }`}
-                        >
-                          <input
-                            ref={editImageFileInputRef}
-                            type="file"
-                            accept="image/png, image/jpeg, image/webp, image/gif"
-                            onChange={handleEditImageFileSelected}
-                            className="hidden"
-                          />
-                          {isUploadingEditImage ? (
-                            <div className="flex flex-col items-center gap-1.5 text-gray-500 py-1">
-                              <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                              <span className="text-[10px] font-bold">Uploading new image...</span>
-                            </div>
-                          ) : (
-                            <div className="flex flex-col items-center gap-1 text-gray-500 py-1">
-                              <Upload className="w-5 h-5 text-primary mb-0.5" />
-                              <p className="text-[10px] font-bold text-[#1F2937]">Click or Drop New Photo</p>
-                              <span className="text-[8px] text-slate-500">Supports JPG, PNG, WEBP</span>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <div className="relative">
-                            <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-500" />
-                            <input
-                              type="url"
-                              placeholder="https://example.com/product-image.jpg"
-                              value={editProdImage}
-                              onChange={e => setEditProdImage(e.target.value)}
-                              className="w-full glass-secondary border border-gray-200/80 rounded-xl py-1.5 pl-9 pr-3 text-[#1F2937] text-xs outline-none focus:border-primary"
-                            />
-                          </div>
-                          <span className="text-[8px] text-slate-500 block">Enter web image URL</span>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
+                <ProductImageManager
+                  images={editProdGallery}
+                  onChange={(next) => {
+                    setEditProdGallery(next);
+                    setEditGalleryDirty(true);
+                  }}
+                  productName={editName}
+                  folder="seller-products"
+                />
 
                 <div>
                   <label className="block text-[10px] text-gray-500 uppercase mb-1">Product Name</label>
@@ -1784,17 +1495,9 @@ export default function SellerPortalPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={isUploadingEditImage}
-                    className="flex-1 bg-primary hover:bg-primary-accent text-gray-950 font-black py-2.5 rounded-xl transition-all shadow-glow flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="flex-1 bg-primary hover:bg-primary-accent text-gray-950 font-black py-2.5 rounded-xl transition-all shadow-glow flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    {isUploadingEditImage ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Uploading...</span>
-                      </>
-                    ) : (
-                      <span>Save Changes</span>
-                    )}
+                    <span>Save Changes</span>
                   </button>
                 </div>
               </form>

@@ -5,6 +5,7 @@ import { getAuthUser, logAdminAction } from '@/lib/auth';
 import { sendNotification } from '@/lib/services/eventBus';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { communicationService } from '@/lib/services/communicationService';
+import { resolveProductImages } from '@/lib/services/productImageService';
 
 export async function POST(req: Request) {
   // 1. Rate limiting check
@@ -216,7 +217,7 @@ export async function GET(req: Request) {
         include: {
           customer: { include: { profile: true } },
           store: true,
-          items: { include: { variant: { include: { product: true } } } }
+          items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
       });
@@ -229,7 +230,7 @@ export async function GET(req: Request) {
         include: {
           customer: { include: { profile: true } },
           store: true,
-          items: { include: { variant: { include: { product: true } } } }
+          items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
       });
@@ -238,23 +239,32 @@ export async function GET(req: Request) {
         where: { customerId: user.id },
         include: {
           store: true,
-          items: { include: { variant: { include: { product: true } } } }
+          items: { include: { variant: { include: { product: { include: { images: { orderBy: { sortOrder: 'asc' } } } } } } } }
         },
         orderBy: { createdAt: 'desc' }
       });
     }
 
     const formattedOrders = dbOrders.map((o: any) => {
-      const cartItems = o.items.map((it: any) => ({
-        product: {
-          id: it.variant?.product?.id || it.id,
-          name: it.variant?.product?.name || 'Product Item',
-          price: it.price,
-          sku: it.variant?.sku || 'SKU',
-          image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500'
-        },
-        quantity: it.quantity
-      }));
+      const cartItems = o.items.map((it: any) => {
+        const resolved = resolveProductImages({
+          id: it.variant?.product?.id,
+          name: it.variant?.product?.name,
+          images: it.variant?.product?.images || [],
+          variants: it.variant ? [{ attributes: it.variant.attributes }] : []
+        });
+        return {
+          product: {
+            id: it.variant?.product?.id || it.id,
+            name: it.variant?.product?.name || 'Product Item',
+            price: it.price,
+            sku: it.variant?.sku || 'SKU',
+            image: resolved.primaryImage,
+            images: resolved.images
+          },
+          quantity: it.quantity
+        };
+      });
 
       return {
         id: o.id,

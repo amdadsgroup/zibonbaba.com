@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireSeller } from '@/lib/auth';
+import {
+  normalizeImageInputs,
+  resolveProductImages,
+  syncProductImages
+} from '@/lib/services/productImageService';
 
 export async function PUT(
   request: Request,
@@ -50,59 +55,64 @@ export async function PUT(
 
     const numPrice = price !== undefined ? (typeof price === 'string' ? parseFloat(price) : price) : undefined;
     const numStock = stock !== undefined ? (typeof stock === 'string' ? parseInt(stock, 10) : stock) : undefined;
+    const normalizedImages = normalizeImageInputs(images, image, name ? name.trim() : product.name);
 
-    const updatedProduct = await prisma.product.update({
-      where: { id },
-      data: {
-        ...(name ? { name: name.trim() } : {}),
-        ...(description !== undefined ? { description: description.trim() } : {}),
-        ...(numPrice !== undefined ? { basePrice: numPrice } : {}),
-        ...(productStatus ? { status: productStatus } : {}),
-        ...(targetCategoryId ? { categoryId: targetCategoryId } : {})
-      }
-    });
-
-    // Update variant price / stock / image attributes if provided
-    if (product.variants[0]) {
-      const primaryVariant = product.variants[0];
-      const variantId = primaryVariant.id;
-      
-      let existingAttrs: any = {};
-      try {
-        if (primaryVariant.attributes) {
-          existingAttrs = typeof primaryVariant.attributes === 'string' ? JSON.parse(primaryVariant.attributes) : primaryVariant.attributes;
-        }
-      } catch (_) {}
-
-      if (image !== undefined || images !== undefined) {
-        if (image !== undefined) existingAttrs.image = image;
-        if (images !== undefined) existingAttrs.images = images;
-        else if (image && !existingAttrs.images) existingAttrs.images = [image];
-      }
-
-      await prisma.productVariant.update({
-        where: { id: variantId },
+    const updatedProduct = await prisma.$transaction(async (tx) => {
+      const prod = await tx.product.update({
+        where: { id },
         data: {
-          ...(numPrice !== undefined ? { price: numPrice } : {}),
-          attributes: JSON.stringify(existingAttrs)
+          ...(name ? { name: name.trim() } : {}),
+          ...(description !== undefined ? { description: description.trim() } : {}),
+          ...(numPrice !== undefined ? { basePrice: numPrice } : {}),
+          ...(productStatus ? { status: productStatus } : {}),
+          ...(targetCategoryId ? { categoryId: targetCategoryId } : {})
         }
       });
 
-      if (numStock !== undefined) {
-        const inv = await prisma.inventory.findFirst({ where: { variantId } });
-        if (inv) {
-          await prisma.inventory.update({
-            where: { id: inv.id },
-            data: { quantity: numStock }
+      if (product.variants[0]) {
+        const variantId = product.variants[0].id;
+        if (numPrice !== undefined) {
+          await tx.productVariant.update({
+            where: { id: variantId },
+            data: { price: numPrice }
           });
         }
+        if (numStock !== undefined) {
+          const inv = await tx.inventory.findFirst({ where: { variantId } });
+          if (inv) {
+            await tx.inventory.update({
+              where: { id: inv.id },
+              data: { quantity: numStock }
+            });
+          }
+        }
       }
-    }
+
+      // Only modifies ProductImage rows when images/image is explicitly supplied; preserves gallery on unrelated edits
+      await syncProductImages(tx, id, normalizedImages, prod.name);
+
+      return tx.product.findUnique({
+        where: { id },
+        include: {
+          images: { orderBy: { sortOrder: 'asc' } },
+          variants: { include: { inventory: true } }
+        }
+      });
+    });
+
+    const resolved = updatedProduct ? resolveProductImages(updatedProduct) : { primaryImage: '', images: [], gallery: [] };
 
     return NextResponse.json({
       success: true,
       message: 'Product updated successfully.',
       product: updatedProduct
+        ? {
+            ...updatedProduct,
+            image: resolved.primaryImage,
+            images: resolved.images,
+            gallery: resolved.gallery
+          }
+        : null
     });
   } catch (err: any) {
     console.error('Seller Product PUT API Error:', err);

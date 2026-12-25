@@ -35,8 +35,17 @@ export interface Product {
   name: string;
   price: number;
   category: string;
-  rating: number;
+  rating: number | null;
   image: string;
+  images?: string[];
+  gallery?: Array<{
+    id?: string;
+    imageUrl: string;
+    altText?: string | null;
+    sortOrder?: number;
+    isPrimary?: boolean;
+    sourceType?: string;
+  }>;
   sku: string;
   stock: number;
   vendor: string;

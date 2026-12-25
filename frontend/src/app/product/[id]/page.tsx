@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useStore, Product } from '@/store/useStore';
-import { Star, ShieldAlert, CheckCircle, ShoppingCart, ArrowLeft, Send } from 'lucide-react';
+import { Star, ShieldAlert, CheckCircle, ShoppingCart, ArrowLeft, Send, ChevronLeft, ChevronRight, Package, ZoomIn, X } from 'lucide-react';
 import Link from 'next/link';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import MobileProductPage from '@/components/mobile-product-page';
@@ -17,6 +17,7 @@ export default function ProductDetailPage() {
   const [liveProduct, setLiveProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [zoomOpen, setZoomOpen] = useState(false);
 
   const { isMobile, isMounted } = useIsMobile();
 
@@ -115,9 +116,17 @@ export default function ProductDetailPage() {
 
   const priceNum = Number(product.price) || 0;
   const vendorName = product.vendor || 'Verified Merchant';
-  const defaultImg = product.image || '';
-  const mainImg = selectedImage || defaultImg;
-  const galleryImages = defaultImg ? [defaultImg] : [];
+  const galleryImages = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(product.images) ? product.images : []),
+        ...(product.image ? [product.image] : [])
+      ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+    )
+  );
+  const defaultImg = galleryImages[0] || '';
+  const mainImg = selectedImage && galleryImages.includes(selectedImage) ? selectedImage : defaultImg;
+  const activeIdx = mainImg ? Math.max(0, galleryImages.indexOf(mainImg)) : 0;
   const stockCount = typeof product.stock === 'number' ? product.stock : 0;
   const displayRating = avgRating !== null ? avgRating.toFixed(1) : (product.rating ? Number(product.rating).toFixed(1) : null);
 
@@ -133,32 +142,102 @@ export default function ProductDetailPage() {
 
       {/* Main product columns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 glass-primary p-6 lg:p-10 rounded-2xl border border-neutral-light shadow-card">
-        {/* Left Column: Image Container */}
+        {/* Left Column: Ordered Product Image Gallery */}
         <div className="space-y-4">
-          <div className="relative aspect-square bg-neutral-light rounded-xl overflow-hidden border border-neutral-light flex items-center justify-center">
+          <div className="relative aspect-square bg-white rounded-xl overflow-hidden border border-neutral-light flex items-center justify-center group">
             {mainImg ? (
-              <img src={mainImg} alt={product.name || 'Product'} className="object-cover w-full h-full transition-all duration-300" />
+              <>
+                <img
+                  src={mainImg}
+                  alt={product.name || 'Product'}
+                  onClick={() => setZoomOpen(true)}
+                  className="object-contain w-full h-full transition-all duration-300 cursor-zoom-in"
+                />
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  className="absolute top-3 right-3 p-2 rounded-full bg-white/90 hover:bg-white border border-neutral-200 shadow-xs text-neutral-700"
+                  aria-label="Zoom product image"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedImage(
+                          galleryImages[(activeIdx - 1 + galleryImages.length) % galleryImages.length]
+                        )
+                      }
+                      aria-label="Previous image"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 hover:bg-white border border-neutral-200 shadow-sm text-neutral-800"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedImage(galleryImages[(activeIdx + 1) % galleryImages.length])
+                      }
+                      aria-label="Next image"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 hover:bg-white border border-neutral-200 shadow-sm text-neutral-800"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <span className="absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-neutral-900/75 text-white text-[10px] font-bold">
+                      {activeIdx + 1} / {galleryImages.length}
+                    </span>
+                  </>
+                )}
+              </>
             ) : (
-              <span className="text-xs font-semibold text-neutral-muted">No product image uploaded</span>
+              <div className="flex flex-col items-center gap-2 text-neutral-400">
+                <Package className="w-10 h-10" />
+                <span className="text-xs font-semibold">No product image provided</span>
+              </div>
             )}
           </div>
           {galleryImages.length > 1 && (
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
               {galleryImages.map((img, idx) => (
                 <button
-                  key={idx}
+                  key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImage(img)}
-                  className={`aspect-square bg-neutral-light rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                    mainImg === img ? 'border-amber-500 shadow-sm scale-102' : 'border-neutral-light hover:border-amber-300 opacity-70 hover:opacity-100'
+                  className={`aspect-square bg-white rounded-xl overflow-hidden border-2 transition-all cursor-pointer flex items-center justify-center p-1 ${
+                    mainImg === img ? 'border-amber-500 shadow-sm' : 'border-neutral-light hover:border-amber-300 opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={`Thumbnail ${idx + 1}`} className="object-cover w-full h-full" />
+                  <img src={img} alt={`${product.name} view ${idx + 1}`} className="object-contain w-full h-full" />
                 </button>
               ))}
             </div>
           )}
         </div>
+
+        {/* Lightbox Zoom Modal */}
+        {zoomOpen && mainImg && (
+          <div
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setZoomOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              className="absolute top-5 right-5 p-2 rounded-full bg-white/90 text-neutral-900"
+              aria-label="Close zoom preview"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={mainImg}
+              alt={product.name || 'Product'}
+              className="max-w-full max-h-[88vh] object-contain rounded-xl bg-white p-2"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        )}
 
         {/* Right Column: Meta details and checkout options */}
         <div className="space-y-6">

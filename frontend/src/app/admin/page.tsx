@@ -262,6 +262,10 @@ function AdminContent() {
           salesCount: p.salesCount || 0,
           status: p.status || 'PENDING_APPROVAL',
           image: p.image || '',
+          images: Array.isArray(p.images) ? p.images : p.image ? [p.image] : [],
+          gallery: Array.isArray(p.gallery) ? p.gallery : [],
+          imageCount: p.imageCount ?? (Array.isArray(p.gallery) ? p.gallery.length : p.image ? 1 : 0),
+          description: p.description || '',
           createdAt: p.createdAt || '',
           rejectionReason: p.rejectionReason
         }));

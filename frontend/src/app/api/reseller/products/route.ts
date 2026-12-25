@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireReseller } from '@/lib/auth';
+import { resolveProductImages } from '@/lib/services/productImageService';
 
 export async function GET(request: Request) {
   try {
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
       include: {
         category: true,
         store: true,
+        images: { orderBy: { sortOrder: 'asc' } },
         variants: {
           include: {
             inventory: true
@@ -63,6 +65,8 @@ export async function GET(request: Request) {
       const resellerPrice = resellerItem?.resellerPrice || Math.round(basePrice * 1.1); // Default 10% markup if not set
       const profit = Math.max(0, resellerPrice - basePrice);
 
+      const resolved = resolveProductImages(p);
+
       return {
         id: p.id,
         name: p.name,
@@ -83,7 +87,8 @@ export async function GET(request: Request) {
           price: v.price,
           stock: v.inventory.reduce((sum, inv) => sum + inv.quantity, 0)
         })),
-        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500'
+        image: resolved.primaryImage,
+        images: resolved.images
       };
     });
 

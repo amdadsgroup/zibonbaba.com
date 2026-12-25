@@ -84,8 +84,14 @@ export default function MobileProductPage({ product }: { product: Product }) {
     ? products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 3) 
     : [];
 
-  const mainImg = product.image || '';
-  const galleryImages = mainImg ? [mainImg] : [];
+  const galleryImages = Array.from(
+    new Set(
+      [
+        ...(Array.isArray(product.images) ? product.images : []),
+        ...(product.image ? [product.image] : [])
+      ].filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+    )
+  );
   const stockCount = typeof product.stock === 'number' ? product.stock : 0;
   const displayRating = avgRating !== null ? avgRating.toFixed(1) : (product.rating ? Number(product.rating).toFixed(1) : null);
 

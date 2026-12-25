@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
+import {
+  normalizeImageInputs,
+  resolveProductImages,
+  syncProductImages
+} from '@/lib/services/productImageService';
 
 export async function GET(request: Request) {
   try {
@@ -48,6 +53,7 @@ export async function GET(request: Request) {
         include: {
           store: { select: { id: true, name: true } },
           category: { select: { id: true, name: true } },
+          images: { orderBy: { sortOrder: 'asc' } },
           variants: {
             include: {
               inventory: { select: { quantity: true } },
@@ -69,8 +75,8 @@ export async function GET(request: Request) {
 
       const mainVariant = p.variants[0];
       const sku = mainVariant?.sku || 'SKU-NONE';
+      const resolved = resolveProductImages(p);
 
-      let image = '';
       let rejectionReason = '';
       try {
         if (mainVariant?.attributes) {
@@ -78,8 +84,6 @@ export async function GET(request: Request) {
             typeof mainVariant.attributes === 'string'
               ? JSON.parse(mainVariant.attributes)
               : mainVariant.attributes;
-          if (parsed?.image) image = parsed.image;
-          else if (Array.isArray(parsed?.images) && parsed.images[0]) image = parsed.images[0];
           if (parsed?.rejectionReason) rejectionReason = parsed.rejectionReason;
         }
       } catch (_) {}
@@ -95,16 +99,27 @@ export async function GET(request: Request) {
         stock: totalStock,
         salesCount: realSalesCount,
         status: p.status,
-        image,
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery,
+        imageCount: resolved.gallery.length,
         description: p.description,
         rejectionReason,
         createdAt: p.createdAt.toISOString()
       };
     });
 
+    const imageAudit = {
+      totalProducts: formatted.length,
+      missingImagesCount: formatted.filter((f) => f.imageCount === 0).length,
+      multiImageCount: formatted.filter((f) => f.imageCount > 1).length,
+      totalImagesCount: formatted.reduce((s, f) => s + f.imageCount, 0)
+    };
+
     return NextResponse.json({
       success: true,
       total: totalCount,
+      imageAudit,
       products: formatted
     });
   } catch (err: any) {
@@ -121,7 +136,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, sku, price, stock, category, description, storeId, image } = body;
+    const { name, sku, price, stock, category, description, storeId, image, images } = body;
 
     if (!name || !sku || price === undefined) {
       return NextResponse.json({ error: 'name, sku, and price are required.' }, { status: 400 });
@@ -189,6 +204,9 @@ export async function POST(request: Request) {
         }
       });
 
+      const normalized = normalizeImageInputs(images, image, String(name).trim());
+      await syncProductImages(tx, prod.id, normalized, String(name).trim());
+
       return prod;
     });
 
@@ -209,7 +227,7 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const { id, status, name, basePrice, price, stock, rejectionReason } = body;
+    const { id, status, name, description, basePrice, price, stock, rejectionReason, image, images } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'Product ID is required.' }, { status: 400 });
@@ -227,49 +245,71 @@ export async function PATCH(request: Request) {
     const updateData: any = {};
     if (status) updateData.status = status;
     if (name) updateData.name = name;
+    if (description !== undefined) updateData.description = description;
     const nextPrice = basePrice !== undefined ? basePrice : price;
     if (nextPrice !== undefined && !Number.isNaN(parseFloat(nextPrice))) {
       updateData.basePrice = parseFloat(nextPrice);
     }
 
-    if (rejectionReason && existingProduct.variants[0]) {
-      const v = existingProduct.variants[0];
-      let attrs: any = {};
-      try {
-        attrs = typeof v.attributes === 'string' ? JSON.parse(v.attributes) : v.attributes || {};
-      } catch (_) {}
-      attrs.rejectionReason = rejectionReason;
-      await prisma.productVariant.update({
-        where: { id: v.id },
-        data: { attributes: JSON.stringify(attrs) }
-      });
-    }
+    const normalizedImages = normalizeImageInputs(images, image, name || existingProduct.name);
 
-    if (stock !== undefined && existingProduct.variants[0]) {
-      const v = existingProduct.variants[0];
-      const inv = await prisma.inventory.findFirst({ where: { variantId: v.id } });
-      if (inv) {
-        await prisma.inventory.update({
-          where: { id: inv.id },
-          data: { quantity: Math.max(0, parseInt(stock, 10) || 0) }
+    const updated = await prisma.$transaction(async (tx) => {
+      if (rejectionReason && existingProduct.variants[0]) {
+        const v = existingProduct.variants[0];
+        let attrs: any = {};
+        try {
+          attrs = typeof v.attributes === 'string' ? JSON.parse(v.attributes) : v.attributes || {};
+        } catch (_) {}
+        attrs.rejectionReason = rejectionReason;
+        await tx.productVariant.update({
+          where: { id: v.id },
+          data: { attributes: JSON.stringify(attrs) }
         });
       }
-    }
 
-    const updated = await prisma.product.update({
-      where: { id },
-      data: updateData
+      if (stock !== undefined && existingProduct.variants[0]) {
+        const v = existingProduct.variants[0];
+        const inv = await tx.inventory.findFirst({ where: { variantId: v.id } });
+        if (inv) {
+          await tx.inventory.update({
+            where: { id: inv.id },
+            data: { quantity: Math.max(0, parseInt(stock, 10) || 0) }
+          });
+        }
+      }
+
+      const prod = await tx.product.update({
+        where: { id },
+        data: updateData
+      });
+
+      // Only updates ProductImage rows if images/image was explicitly provided in payload
+      await syncProductImages(tx, id, normalizedImages, prod.name);
+
+      return tx.product.findUnique({
+        where: { id },
+        include: { images: { orderBy: { sortOrder: 'asc' } }, variants: true }
+      });
     });
 
     await logAdminAction(
       auth.user?.id || null,
-      `PRODUCT_UPDATED: "${updated.name}" status="${status || updated.status}"`
+      `PRODUCT_UPDATED: "${updated?.name}" status="${status || updated?.status}"`
     );
+
+    const resolved = updated ? resolveProductImages(updated) : { primaryImage: '', images: [], gallery: [] };
 
     return NextResponse.json({
       success: true,
       message: 'Product updated successfully.',
       product: updated
+        ? {
+            ...updated,
+            image: resolved.primaryImage,
+            images: resolved.images,
+            gallery: resolved.gallery
+          }
+        : null
     });
   } catch (err: any) {
     console.error('Admin Product Update Error:', err);

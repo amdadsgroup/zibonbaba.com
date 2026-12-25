@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { resolveProductImages } from '@/lib/services/productImageService';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,7 @@ export async function GET() {
           description: true,
           category: { select: { name: true } },
           store: { select: { id: true, name: true } },
+          images: { orderBy: { sortOrder: 'asc' } },
           variants: {
             take: 1,
             select: {
@@ -70,19 +72,7 @@ export async function GET() {
 
       const mainVariant = p.variants[0];
       const sku = mainVariant ? mainVariant.sku : 'SKU-NONE';
-      let customImage: string | null = null;
-      try {
-        if (mainVariant?.attributes) {
-          const parsed =
-            typeof mainVariant.attributes === 'string'
-              ? JSON.parse(mainVariant.attributes)
-              : mainVariant.attributes;
-          if (parsed?.image) customImage = parsed.image;
-          else if (Array.isArray(parsed?.images) && parsed.images[0]) customImage = parsed.images[0];
-        }
-      } catch (_) {}
-
-      const img = customImage || '';
+      const resolved = resolveProductImages(p);
 
       return {
         id: p.id,
@@ -90,7 +80,9 @@ export async function GET() {
         price: p.basePrice,
         category: p.category?.name || 'General',
         rating: null,
-        image: img,
+        image: resolved.primaryImage,
+        images: resolved.images,
+        gallery: resolved.gallery,
         sku,
         stock: totalStock,
         vendor: p.store?.name || 'Verified Seller',

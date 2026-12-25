@@ -393,11 +393,32 @@ model Product {
   basePrice   Float
   status      String           @default("PUBLISHED")
   variants    ProductVariant[]
+  images      ProductImage[]
   resellerProducts ResellerProduct[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
   @@index([storeId, categoryId])
+}
+
+model ProductImage {
+  id               String   @id @default(uuid())
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  storageKey       String?
+  imageUrl         String
+  originalFilename String?
+  altText          String?
+  mimeType         String?
+  fileSize         Int?
+  sortOrder        Int      @default(0)
+  isPrimary        Boolean  @default(false)
+  sourceType       String   @default("UPLOAD") // UPLOAD | URL_IMPORT | EXTERNAL_URL | LEGACY_MIGRATED
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([productId, sortOrder])
+  @@index([productId, isPrimary])
 }
 
 model ProductVariant {

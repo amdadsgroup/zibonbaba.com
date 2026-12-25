@@ -234,10 +234,12 @@ export default function WishlistPage() {
                         product.category === 'Home & Kitchen' ? 'হোম ও কিচেন' :
                         product.category === 'Apparel' ? 'পোশাক' : product.category}
                     </span>
-                    <div className="flex items-center gap-0.5">
-                      <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                      <span className="text-[10px] font-bold text-gray-500">{product.rating.toFixed(1)}</span>
-                    </div>
+                    {product.rating !== null && product.rating !== undefined && (
+                      <div className="flex items-center gap-0.5">
+                        <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                        <span className="text-[10px] font-bold text-gray-500">{Number(product.rating).toFixed(1)}</span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Product Name */}
