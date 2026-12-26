@@ -115,6 +115,11 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
           <span className="text-xs font-mono glass-secondary text-amber-400 px-2.5 py-1 rounded-lg border border-gray-200/80 font-semibold">
             {filteredData.length} records
           </span>
+          {isLoading && data.length > 0 && (
+            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+              Updating...
+            </span>
+          )}
         </div>
 
         {/* Search input */}
@@ -162,7 +167,7 @@ export default function EnterpriseDataTable<T extends { id: string | number }>({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200/70">
-            {isLoading ? (
+            {isLoading && data.length === 0 ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   <td className="p-3.5"><div className="w-4 h-4 glass-secondary rounded"></div></td>

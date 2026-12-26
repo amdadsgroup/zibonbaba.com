@@ -345,9 +345,17 @@ export function DashboardLoadingState({
   label?: string;
 }) {
   return (
-    <GlassSurface variant="subtle" className="p-10 flex flex-col items-center justify-center gap-3 text-center">
-      <div className="w-9 h-9 rounded-full border-4 border-[#FFC107] border-t-transparent animate-spin" />
-      <p className="text-xs font-semibold text-gray-500">{label}</p>
+    <GlassSurface variant="subtle" className="p-5 space-y-3" aria-busy="true" aria-label={label}>
+      <div className="flex items-center justify-between">
+        <div className="h-4 w-40 rounded bg-slate-200/80 animate-pulse" />
+        <span className="text-[11px] font-medium text-slate-400">{label}</span>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="h-16 rounded-xl bg-slate-200/60 animate-pulse" />
+        <div className="h-16 rounded-xl bg-slate-200/60 animate-pulse" />
+        <div className="h-16 rounded-xl bg-slate-200/60 animate-pulse" />
+      </div>
+      <div className="h-24 rounded-xl bg-slate-200/50 animate-pulse" />
     </GlassSurface>
   );
 }

@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
+import { getOrSetCache, invalidateCachePrefix, privateNoStoreHeaders } from '@/lib/cache';
 import bcrypt from 'bcryptjs';
 
 export async function GET(request: Request) {
+  const startedAt = Date.now();
   try {
     const auth = await requireAdminRole(request);
     if (auth.error) {
@@ -22,99 +24,118 @@ export async function GET(request: Request) {
       ? Math.max(0, parseInt(searchParams.get('offset') || '0', 10))
       : (page - 1) * limit;
 
-    const whereClause: any = {};
+    const cacheKey = `admin:users:${role || 'ALL'}:${status || 'ALL'}:${(search || '').trim().toLowerCase()}:${dateFrom || ''}:${dateTo || ''}:${page}:${limit}:${offset}`;
 
-    if (role && role !== 'ALL') {
-      const upperRole = role.toUpperCase();
-      whereClause.role = upperRole === 'ADMIN' ? { in: ['ADMIN', 'SUPER_ADMIN'] } : upperRole;
-    }
+    const { data: payload, hit } = await getOrSetCache(cacheKey, 15_000, async () => {
+      const whereClause: any = {};
 
-    if (status && status !== 'ALL') {
-      const upperStatus = status.toUpperCase();
-      whereClause.status = upperStatus === 'DISABLED' ? { in: ['SUSPENDED', 'BLOCKED', 'DEACTIVATED'] } : upperStatus;
-    }
-
-    if (dateFrom || dateTo) {
-      whereClause.createdAt = {};
-      if (dateFrom) {
-        const dFrom = new Date(dateFrom);
-        if (!Number.isNaN(dFrom.getTime())) whereClause.createdAt.gte = dFrom;
+      if (role && role !== 'ALL') {
+        const upperRole = role.toUpperCase();
+        whereClause.role = upperRole === 'ADMIN' ? { in: ['ADMIN', 'SUPER_ADMIN'] } : upperRole;
       }
-      if (dateTo) {
-        const dTo = new Date(dateTo);
-        if (!Number.isNaN(dTo.getTime())) {
-          dTo.setHours(23, 59, 59, 999);
-          whereClause.createdAt.lte = dTo;
+
+      if (status && status !== 'ALL') {
+        const upperStatus = status.toUpperCase();
+        whereClause.status = upperStatus === 'DISABLED' ? { in: ['SUSPENDED', 'BLOCKED', 'DEACTIVATED'] } : upperStatus;
+      }
+
+      if (dateFrom || dateTo) {
+        whereClause.createdAt = {};
+        if (dateFrom) {
+          const dFrom = new Date(dateFrom);
+          if (!Number.isNaN(dFrom.getTime())) whereClause.createdAt.gte = dFrom;
+        }
+        if (dateTo) {
+          const dTo = new Date(dateTo);
+          if (!Number.isNaN(dTo.getTime())) {
+            dTo.setHours(23, 59, 59, 999);
+            whereClause.createdAt.lte = dTo;
+          }
         }
       }
-    }
 
-    if (search) {
-      whereClause.OR = [
-        { email: { contains: search, mode: 'insensitive' } },
-        { phone: { contains: search } },
-        { profile: { fullName: { contains: search, mode: 'insensitive' } } },
-        { stores: { some: { name: { contains: search, mode: 'insensitive' } } } }
-      ];
-    }
+      if (search) {
+        whereClause.OR = [
+          { email: { contains: search, mode: 'insensitive' } },
+          { phone: { contains: search } },
+          { profile: { fullName: { contains: search, mode: 'insensitive' } } },
+          { stores: { some: { name: { contains: search, mode: 'insensitive' } } } }
+        ];
+      }
 
-    const [total, users, roleGroups] = await Promise.all([
-      prisma.user.count({ where: whereClause }),
-      prisma.user.findMany({
-        where: whereClause,
-        include: {
-          profile: true,
-          stores: { select: { id: true, name: true, isApproved: true, commissionRate: true } },
-          resellerProfile: { select: { status: true, businessName: true, commissionRate: true } },
-          deliveryProfile: { select: { status: true, vehicleType: true, preferredZone: true, isOnline: true } },
-          _count: { select: { orders: true, addresses: true, supportTickets: true } }
-        },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        skip: offset
-      }),
-      prisma.user.groupBy({
-        by: ['role'],
-        _count: { id: true }
-      })
-    ]);
+      const [total, users, roleGroups] = await Promise.all([
+        prisma.user.count({ where: whereClause }),
+        prisma.user.findMany({
+          where: whereClause,
+          select: {
+            id: true,
+            email: true,
+            phone: true,
+            role: true,
+            status: true,
+            walletBalance: true,
+            loyaltyPoints: true,
+            twoFactorEnabled: true,
+            lastLoginAt: true,
+            suspendedReason: true,
+            createdAt: true,
+            profile: { select: { fullName: true } },
+            stores: { select: { id: true, name: true, isApproved: true, commissionRate: true } },
+            resellerProfile: { select: { status: true, businessName: true, commissionRate: true } },
+            deliveryProfile: { select: { status: true, vehicleType: true, preferredZone: true, isOnline: true } },
+            _count: { select: { orders: true, addresses: true, supportTickets: true } }
+          },
+          orderBy: { createdAt: 'desc' },
+          take: limit,
+          skip: offset
+        }),
+        prisma.user.groupBy({
+          by: ['role'],
+          _count: { id: true }
+        })
+      ]);
 
-    const roleCounts: Record<string, number> = {};
-    for (const rg of roleGroups) {
-      const key = rg.role.toUpperCase() === 'SUPER_ADMIN' ? 'ADMIN' : rg.role.toUpperCase();
-      roleCounts[key] = (roleCounts[key] || 0) + rg._count.id;
-    }
+      const roleCounts: Record<string, number> = {};
+      for (const rg of roleGroups) {
+        const key = rg.role.toUpperCase() === 'SUPER_ADMIN' ? 'ADMIN' : rg.role.toUpperCase();
+        roleCounts[key] = (roleCounts[key] || 0) + rg._count.id;
+      }
 
-    const formattedUsers = users.map((u) => ({
-      id: u.id,
-      email: u.email,
-      phone: u.phone || 'N/A',
-      name: u.profile?.fullName || u.email.split('@')[0],
-      role: u.role === 'SUPER_ADMIN' ? 'ADMIN' : u.role,
-      status: u.status,
-      ordersCount: u._count.orders,
-      addressesCount: u._count.addresses,
-      ticketsCount: u._count.supportTickets,
-      stores: u.stores,
-      resellerProfile: u.resellerProfile,
-      deliveryProfile: u.deliveryProfile,
-      walletBalance: u.walletBalance,
-      loyaltyPoints: u.loyaltyPoints,
-      twoFactorEnabled: u.twoFactorEnabled,
-      lastLoginAt: u.lastLoginAt,
-      suspendedReason: u.suspendedReason,
-      createdAt: u.createdAt
-    }));
+      const formattedUsers = users.map((u) => ({
+        id: u.id,
+        email: u.email,
+        phone: u.phone || 'N/A',
+        name: u.profile?.fullName || u.email.split('@')[0],
+        role: u.role === 'SUPER_ADMIN' ? 'ADMIN' : u.role,
+        status: u.status,
+        ordersCount: u._count.orders,
+        addressesCount: u._count.addresses,
+        ticketsCount: u._count.supportTickets,
+        stores: u.stores,
+        resellerProfile: u.resellerProfile,
+        deliveryProfile: u.deliveryProfile,
+        walletBalance: u.walletBalance,
+        loyaltyPoints: u.loyaltyPoints,
+        twoFactorEnabled: u.twoFactorEnabled,
+        lastLoginAt: u.lastLoginAt,
+        suspendedReason: u.suspendedReason,
+        createdAt: u.createdAt
+      }));
 
-    return NextResponse.json({
-      success: true,
-      total,
-      page,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
-      limit,
-      offset,
-      roleCounts,
-      users: formattedUsers
+      return {
+        success: true,
+        total,
+        page,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+        limit,
+        offset,
+        roleCounts,
+        users: formattedUsers
+      };
+    });
+
+    return NextResponse.json(payload, {
+      headers: privateNoStoreHeaders(Date.now() - startedAt, hit)
     });
   } catch (err: any) {
     console.error('Admin Get Users Error:', err);
@@ -209,6 +230,9 @@ export async function POST(request: Request) {
         })
         .catch(() => {});
     }
+
+    invalidateCachePrefix('admin:users:');
+    invalidateCachePrefix('admin:platform-stats:');
 
     await logAdminAction(
       auth.user?.id || null,

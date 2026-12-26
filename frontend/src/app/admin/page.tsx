@@ -259,7 +259,7 @@ function AdminContent() {
         ['dashboard', 'orders', 'refunds', 'reports'].includes(mod) &&
         (force || !loaded.has('orders'));
       const needUsers =
-        ['customers', 'admin-users', 'reports'].includes(mod) && (force || !loaded.has('users'));
+        ['customers', 'reports'].includes(mod) && (force || !loaded.has('users'));
       const needProducts =
         ['products', 'product-approval', 'reports'].includes(mod) &&
         (force || !loaded.has('products'));

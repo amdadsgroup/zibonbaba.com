@@ -10,42 +10,43 @@ export async function GET(request: Request) {
     }
 
     const userId = context.user.id;
-
-    // Fetch user with delivery profile, user profile, and stationed hub
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        profile: true,
-        deliveryProfile: {
-          include: { hub: true }
-        }
-      }
-    });
-
-    const dProfile = user?.deliveryProfile;
     const deliveryManId = `DM-${userId.replace(/-/g, '').substring(0, 6).toUpperCase()}`;
 
-    // Fetch all assignments for this delivery partner
-    const assignments = await prisma.deliveryAssignment.findMany({
-      where: { deliveryManId: userId },
-      include: {
-        hub: true,
-        order: {
-          include: {
-            customer: { include: { profile: true } },
-            store: true,
-            hub: true,
-            resellerOrder: true,
-            items: {
-              include: {
-                variant: { include: { product: true } }
+    // Parallelize independent user profile and delivery assignments queries (eliminates 1 full sequential RTT)
+    const [user, assignments] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        include: {
+          profile: true,
+          deliveryProfile: {
+            include: { hub: true }
+          }
+        }
+      }),
+      prisma.deliveryAssignment.findMany({
+        where: { deliveryManId: userId },
+        take: 150,
+        include: {
+          hub: true,
+          order: {
+            include: {
+              customer: { include: { profile: true } },
+              store: true,
+              hub: true,
+              resellerOrder: true,
+              items: {
+                include: {
+                  variant: { include: { product: true } }
+                }
               }
             }
           }
-        }
-      },
-      orderBy: { assignedAt: 'desc' }
-    });
+        },
+        orderBy: { assignedAt: 'desc' }
+      })
+    ]);
+
+    const dProfile = user?.deliveryProfile;
 
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { invalidateDashboardClientCache } from '@/lib/dashboardFetch';
 
 export interface Notification {
   id: string;
@@ -403,6 +404,7 @@ export const useStore = create<StoreState>((set, get) => {
       } catch (_) {}
 
       if (typeof window !== 'undefined') {
+        invalidateDashboardClientCache();
         localStorage.removeItem('zibonbaba_token');
         localStorage.removeItem('zibonbaba_user');
         localStorage.removeItem('zibonbaba_role');

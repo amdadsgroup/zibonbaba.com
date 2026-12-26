@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
+import { invalidateAuthUserCache, requireAdminRole, requireAdminPermission, logAdminAction } from '@/lib/auth';
+import { invalidateCachePrefix } from '@/lib/cache';
 import bcrypt from 'bcryptjs';
 
 export async function GET(
@@ -247,6 +248,10 @@ export async function PATCH(
       await prisma.session.deleteMany({ where: { userId: id } }).catch(() => {});
     }
 
+    invalidateAuthUserCache(id);
+    invalidateCachePrefix('admin:users:');
+    invalidateCachePrefix('admin:platform-stats:');
+
     await logAdminAction(
       auth.user?.id || null,
       `USER_UPDATED: ${existingUser.email} status=[${updatedUser.status}], role=[${updatedUser.role}]`
@@ -331,6 +336,10 @@ export async function DELETE(
     }
 
     await prisma.user.delete({ where: { id } });
+
+    invalidateAuthUserCache(id);
+    invalidateCachePrefix('admin:users:');
+    invalidateCachePrefix('admin:platform-stats:');
 
     await logAdminAction(auth.user?.id || null, `USER_DELETED: ${existingUser.email}`);
 

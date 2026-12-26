@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireReseller } from '@/lib/auth';
+import { getOrSetCache, privateNoStoreHeaders } from '@/lib/cache';
 
 export async function GET(request: Request) {
+  const startedAt = Date.now();
   try {
     const { context, error, status } = await requireReseller(request);
     if (error || !context) {
@@ -11,30 +13,31 @@ export async function GET(request: Request) {
 
     const userId = context.user.id;
 
-    // Fetch reseller user with profile and wallet balance
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: { resellerProfile: true }
-    });
-
-    // Fetch all reseller orders
-    const resellerOrders = await prisma.resellerOrder.findMany({
-      where: { resellerId: userId },
-      include: {
-        order: {
-          include: {
-            items: {
-              include: {
-                variant: {
-                  include: { product: true }
+    // Parallelize independent user & reseller order queries (eliminates 1 full sequential RTT)
+    const [user, resellerOrders] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        include: { resellerProfile: true }
+      }),
+      prisma.resellerOrder.findMany({
+        where: { resellerId: userId },
+        take: 200,
+        include: {
+          order: {
+            include: {
+              items: {
+                include: {
+                  variant: {
+                    include: { product: true }
+                  }
                 }
               }
             }
           }
-        }
-      },
-      orderBy: { createdAt: 'desc' }
-    });
+        },
+        orderBy: { createdAt: 'desc' }
+      })
+    ]);
 
     // Calculate aggregated metrics
     let totalSales = 0;

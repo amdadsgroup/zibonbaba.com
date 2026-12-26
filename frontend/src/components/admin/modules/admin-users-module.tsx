@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import {
   Users,
@@ -24,6 +24,11 @@ import {
   UserX
 } from 'lucide-react';
 import { AdminUserItem } from '../types';
+import {
+  dashboardFetch,
+  getCachedDashboardData,
+  invalidateDashboardClientCache
+} from '@/lib/dashboardFetch';
 
 interface ManagedUserRecord {
   id: string;
@@ -88,8 +93,11 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const hasLoadedOnceRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
 
   // Modals & Inspector
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -122,46 +130,92 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
     };
   };
 
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      params.set('page', String(page));
-      params.set('limit', String(limit));
-      if (roleFilter !== 'ALL') params.set('role', roleFilter);
-      if (statusFilter !== 'ALL') params.set('status', statusFilter);
-      if (searchTerm.trim()) params.set('search', searchTerm.trim());
-      if (dateFrom) params.set('dateFrom', dateFrom);
-      if (dateTo) params.set('dateTo', dateTo);
-
-      const res = await fetch(`/api/admin/users?${params.toString()}`, { headers: getHeaders() });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to load user accounts');
-
-      setUsers(data.users || []);
-      setTotal(data.total || 0);
-      setTotalPages(data.totalPages || 1);
-      setRoleCounts(data.roleCounts || {});
-      setSelectedIds([]);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch user directory.');
-    } finally {
-      setLoading(false);
-    }
+  const buildUsersUrl = useCallback(() => {
+    const params = new URLSearchParams();
+    params.set('page', String(page));
+    params.set('limit', String(limit));
+    if (roleFilter !== 'ALL') params.set('role', roleFilter);
+    if (statusFilter !== 'ALL') params.set('status', statusFilter);
+    if (searchTerm.trim()) params.set('search', searchTerm.trim());
+    if (dateFrom) params.set('dateFrom', dateFrom);
+    if (dateTo) params.set('dateTo', dateTo);
+    return `/api/admin/users?${params.toString()}`;
   }, [page, roleFilter, statusFilter, searchTerm, dateFrom, dateTo]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchUsers();
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [fetchUsers]);
+  const fetchUsers = useCallback(
+    async (forceRefresh = false) => {
+      const url = buildUsersUrl();
 
-  // Also fetch custom roles from DB for dropdowns
+      // Hydrate synchronously from client SWR cache so returning to this tab is instant
+      if (!forceRefresh) {
+        const cached = getCachedDashboardData<any>(url);
+        if (cached) {
+          setUsers(cached.users || []);
+          setTotal(cached.total || 0);
+          setTotalPages(cached.totalPages || 1);
+          setRoleCounts(cached.roleCounts || {});
+          setLoading(false);
+          hasLoadedOnceRef.current = true;
+        }
+      }
+
+      if (abortRef.current) abortRef.current.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      if (hasLoadedOnceRef.current) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+
+      try {
+        const data = await dashboardFetch<any>(url, {
+          ttlMs: 15_000,
+          timeoutMs: 12_000,
+          forceRefresh,
+          signal: controller.signal
+        });
+
+        setUsers(data.users || []);
+        setTotal(data.total || 0);
+        setTotalPages(data.totalPages || 1);
+        setRoleCounts(data.roleCounts || {});
+        setSelectedIds([]);
+        hasLoadedOnceRef.current = true;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+        setError(err.message || 'Failed to fetch user directory.');
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [buildUsersUrl]
+  );
+
+  // Fetch immediately on mount/filter/page change; debounce only when typing search
   useEffect(() => {
-    fetch('/api/admin/roles', { headers: getHeaders() })
-      .then((r) => (r.ok ? r.json() : null))
+    const delay = searchTerm.trim() ? 220 : 0;
+    if (delay === 0) {
+      fetchUsers(false);
+      return () => {
+        if (abortRef.current) abortRef.current.abort();
+      };
+    }
+    const timer = setTimeout(() => {
+      fetchUsers(false);
+    }, delay);
+    return () => {
+      clearTimeout(timer);
+      if (abortRef.current) abortRef.current.abort();
+    };
+  }, [fetchUsers, searchTerm]);
+
+  // Fetch custom roles via cached dashboardFetch (60s TTL)
+  useEffect(() => {
+    dashboardFetch<any>('/api/admin/roles', { ttlMs: 60_000, timeoutMs: 10_000 })
       .then((data) => {
         if (data?.roles && Array.isArray(data.roles)) {
           const names = Array.from(
@@ -199,7 +253,8 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
       setFormEmail('');
       setFormPhone('');
       setFormPassword('');
-      await fetchUsers();
+      invalidateDashboardClientCache('/api/admin/users');
+      await fetchUsers(true);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -242,7 +297,8 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
       if (!res.ok) throw new Error(data.error || 'Failed to update user');
       setNotice(data.message || `Updated ${editingUser.email}.`);
       setEditingUser(null);
-      await fetchUsers();
+      invalidateDashboardClientCache('/api/admin/users');
+      await fetchUsers(true);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -269,7 +325,8 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Status update failed');
       setNotice(`Account ${u.email} is now ${nextStatus}.`);
-      await fetchUsers();
+      invalidateDashboardClientCache('/api/admin/users');
+      await fetchUsers(true);
     } catch (err: any) {
       setError(err.message);
     }
@@ -289,7 +346,8 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to delete user');
       setNotice(data.message || `Deleted ${u.email}.`);
-      await fetchUsers();
+      invalidateDashboardClientCache('/api/admin/users');
+      await fetchUsers(true);
     } catch (err: any) {
       setError(err.message);
     }
@@ -327,7 +385,8 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Bulk operation failed');
       setNotice(data.message || 'Bulk action completed.');
-      await fetchUsers();
+      invalidateDashboardClientCache('/api/admin/users');
+      await fetchUsers(true);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -361,7 +420,7 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={fetchUsers}
+            onClick={() => fetchUsers(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 glass-secondary border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
@@ -569,10 +628,32 @@ export function AdminUsersModule({}: AdminUsersModuleProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? (
+              {loading && users.length === 0 ? (
+                Array.from({ length: 6 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="py-3.5 px-4"><div className="w-4 h-4 rounded bg-slate-200" /></td>
+                    <td className="py-3.5 px-4"><div className="h-3.5 w-36 rounded bg-slate-200 mb-1.5" /><div className="h-2.5 w-24 rounded bg-slate-100" /></td>
+                    <td className="py-3.5 px-4"><div className="h-5 w-20 rounded-full bg-slate-200" /></td>
+                    <td className="py-3.5 px-4"><div className="h-3 w-32 rounded bg-slate-200" /></td>
+                    <td className="py-3.5 px-4"><div className="h-5 w-16 rounded-full bg-slate-200" /></td>
+                    <td className="py-3.5 px-4"><div className="h-3 w-20 rounded bg-slate-200" /></td>
+                    <td className="py-3.5 px-4 text-right"><div className="h-6 w-20 rounded bg-slate-200 ml-auto" /></td>
+                  </tr>
+                ))
+              ) : error && users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
-                    Loading platform accounts...
+                  <td colSpan={7} className="py-10 px-4 text-center">
+                    <div className="inline-flex flex-col items-center gap-2.5 max-w-md">
+                      <AlertCircle className="w-6 h-6 text-rose-500" />
+                      <p className="text-xs font-semibold text-rose-600">{error}</p>
+                      <button
+                        type="button"
+                        onClick={() => fetchUsers(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#FFC107] hover:bg-[#FFB800] text-slate-900 text-xs font-bold"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" /> Retry
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ) : users.length === 0 ? (
